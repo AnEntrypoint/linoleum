@@ -6,6 +6,15 @@ A single-file, dependency-free video editor that runs entirely in the browser. D
 
 Open `index.html` in a browser. That's it — no `npm install`, no dev server.
 
+## Install as an app
+
+Served over HTTPS (GitHub Pages, for example), the editor is an installable PWA. Install it from the browser menu on Android Chrome or desktop Chromium.
+
+- **Open with:** choose Linoleum from the "Open with" list for a `.mp4`, `.webm`, `.mov`, `.m4v` or `.ogv` file.
+- **Share:** share a video from another app to Linoleum. Each shared video is queued into the import prompt, one after another.
+
+iOS Safari does not implement the Web Share Target or file handler APIs, so sharing into Linoleum needs Android or desktop Chromium.
+
 ## Features
 
 - **Load a video** by file drop or URL. Each import prompts for how to add it — load as-is (one uncut scene), split into scenes, or split and mark speech — so raw and pre-processed clips can sit side by side in the same stack.

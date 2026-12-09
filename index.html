@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1115">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Linoleum">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Linear Scene Editor</title>
 <style>
   :root{
@@ -45,7 +54,6 @@
 
   .main{flex:1; display:flex; overflow:hidden; min-height:0;}
 
-  /* LEFT STACK */
   .stack-panel{
     width:280px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border);
     display:flex; flex-direction:column; overflow:hidden;
@@ -86,7 +94,6 @@
 
   .stack-footer{padding:10px 12px; border-top:1px solid var(--border); font-size:12px; color:var(--sub);}
 
-  /* CENTER PREVIEW */
   .preview-panel{flex:1; display:flex; flex-direction:column; min-width:0; background:#000;}
   .preview-stage{flex:1; display:flex; align-items:center; justify-content:center; position:relative; min-height:0; background:#000;}
   .preview-stage video{max-width:100%; max-height:100%;}
@@ -112,7 +119,6 @@
   .timeline .seg.disabled{opacity:.25;}
   .timeline-labels{display:flex; justify-content:space-between; font-size:11px; color:var(--sub);}
 
-  /* OVERLAY TRACKS B/C + AUDIO METER */
   .overlay-canvas{position:absolute; inset:0; max-width:100%; max-height:100%; margin:auto; pointer-events:none;}
   .offscreen-track-video{display:none;}
   .level-meter{width:70px; height:14px; border-radius:3px; border:1px solid var(--border); flex-shrink:0;}
@@ -121,11 +127,9 @@
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:16px; flex-shrink:0; font-size:11px; font-weight:700; color:var(--sub); text-align:center;}
   .timeline-bc{position:relative; height:14px; background:var(--panel2); border-radius:4px; flex:1;}
-  /* spans the full height of .tracks-col, positioned by JS-computed left% */
   .shared-playhead{position:absolute; top:0; bottom:0; width:2px; background:#fff; pointer-events:none;}
   .seg-bc{position:absolute; top:0; height:100%; border-radius:3px; cursor:grab; box-shadow:inset 0 0 0 1px var(--bg);}
 
-  /* RIGHT TRIM PANEL */
   .trim-panel{
     width:320px; flex-shrink:0; background:var(--panel); border-left:1px solid var(--border);
     display:flex; flex-direction:column; overflow-y:auto;
@@ -220,6 +224,9 @@
 <body>
 <div id="app"></div>
 
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
 <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
 <script type="text/jsx-module" id="app-source">
@@ -227,7 +234,6 @@ import { applyDiff, createElement, Fragment } from "https://esm.sh/webjsx@0.0.73
 import createRNNWasmModuleSync from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/generated/rnnoise-sync.js";
 import RnnoiseProcessor, { RNNOISE_SAMPLE_LENGTH } from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/RnnoiseProcessor.js";
 
-/* ---------------- State ---------------- */
 
 const CANVAS_RATIOS = [
   { id: "16:9", w: 16, h: 9, label: "16:9 Landscape" },
@@ -236,10 +242,6 @@ const CANVAS_RATIOS = [
   { id: "4:3", w: 4, h: 3, label: "4:3 Classic" },
 ];
 
-// The set of choices offered by the per-import mode modal. Centralized here
-// (instead of the mode id string being repeated separately in the modal's
-// buttons and in resolvePendingImport's branching) so a typo in one place
-// can't silently no-op a mode instead of erroring.
 const IMPORT_MODES = [
   { id: "asis", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
   { id: "split", title: "Split into scenes", desc: "Auto-detect cuts and break the clip into scenes." },
@@ -247,61 +249,48 @@ const IMPORT_MODES = [
 ];
 
 const state = {
-  sources: [],          // {id, url, name, width, height} — one entry per loaded video file/URL
+  sources: [],
   status: "Drop a video file or paste a URL to begin",
   busy: false,
   progress: 0,
-  scenes: [],          // {id, sourceId, start, end, enabled, thumb, fit}
-  order: [],           // array of scene ids, defines stack order
+  scenes: [],
+  order: [],
   activeSceneId: null,
-  playingIndex: -1,    // index into enabledOrder during sequential playback
+  playingIndex: -1,
   isPlaying: false,
   dragId: null,
-  trimDragHandle: null, // 'in' | 'out' | null
+  trimDragHandle: null,
   canvasRatio: "16:9",
   exporting: false,
   exportProgress: 0,
   speechScanning: false,
   speechScanProgress: 0,
-  pendingImport: null, // {kind: 'file'|'url', file, url, name} — awaiting an import-mode choice
+  pendingImport: null,
 
-  // Overlay tracks B and C: simultaneous clips composited over/mixed into
-  // track A (state.scenes/order above) during preview and export. Deliberately
-  // a separate, simpler subsystem rather than a generalized "N tracks" model --
-  // track A's playback/export/undo/drag code is mature and untouched; B/C reuse
-  // its scene shape ({id, sourceId, start, end, trimIn, trimOut, enabled, thumb,
-  // fit}) but have their own state and their own (lighter-weight) UI/sync code.
   tracksBC: {
     B: { scenes: [], order: [] },
     C: { scenes: [], order: [] },
   },
 };
 
-/* ---------------- Undo/redo: 50-step history over {scenes, order, activeSceneId} ---------------- */
 
 const HISTORY_LIMIT = 50;
-// history[historyIndex] is always the snapshot matching the CURRENT state.
-// Undo moves historyIndex back and restores; redo moves it forward and restores.
-// Sources/blob URLs are never part of a snapshot (undo only reorders/edits/removes
-// scenes referencing them, it never needs to recreate a source), and scene objects
-// are deep-cloned so a later in-place mutation (e.g. a trim drag) can't reach back
-// and corrupt an already-pushed snapshot.
 const history = [];
 let historyIndex = -1;
 let lastSnapshotJSON = null;
-let restoringHistory = false; // true while applying an undo/redo, so it isn't re-captured as a new step
+let restoringHistory = false;
 
 function snapshotUndoSlice() {
   return { scenes: state.scenes, order: state.order, activeSceneId: state.activeSceneId, tracksBC: state.tracksBC };
 }
 
 function captureHistoryIfChanged() {
-  if (restoringHistory || state.trimDragHandle) return; // mid-drag frames coalesce into one step at drag end
+  if (restoringHistory || state.trimDragHandle) return;
   const snap = snapshotUndoSlice();
   const json = JSON.stringify(snap);
   if (json === lastSnapshotJSON) return;
   const cloned = JSON.parse(json);
-  history.splice(historyIndex + 1); // discard any redo-forward branch
+  history.splice(historyIndex + 1);
   history.push(cloned);
   if (history.length > HISTORY_LIMIT) history.shift();
   historyIndex = history.length - 1;
@@ -316,8 +305,6 @@ function applyHistorySnapshot(snap) {
   state.scenes = JSON.parse(JSON.stringify(snap.scenes));
   state.order = snap.order.slice();
   state.activeSceneId = snap.activeSceneId;
-  // Older history entries captured before tracksBC existed won't have it --
-  // fall back to empty tracks rather than leaving state.tracksBC undefined.
   state.tracksBC = snap.tracksBC
     ? JSON.parse(JSON.stringify(snap.tracksBC))
     : { B: { scenes: [], order: [] }, C: { scenes: [], order: [] } };
@@ -343,8 +330,6 @@ function canvasRatioValue() {
   return r.w / r.h;
 }
 
-// A scene needs a fit control only when its source's aspect ratio doesn't already
-// match the output canvas — an exact match has nothing to crop/letterbox/stretch.
 function sceneNeedsFit(scene) {
   const src = sourceFor(scene);
   if (!src || !src.width || !src.height) return false;
@@ -364,22 +349,14 @@ function getScene(id) {
   return state.scenes.find(s => s.id === id) || null;
 }
 
-// webjsx's diffing can replace the <video id="mainVideo"> DOM node across
-// renders, so every caller must re-look it up fresh rather than cache a
-// reference (see the safe pattern documented at syncActiveVideo/beginTrimDrag).
-// Centralized here so that invariant lives in one place instead of being
-// re-documented at every call site.
 function mainVideoEl() {
   return document.getElementById("mainVideo");
 }
 
-// Same re-fetch-fresh rationale as mainVideoEl() -- trackVideoB/trackVideoC
-// are separate DOM elements webjsx can also replace across renders.
 function trackVideoEl(trackId) {
   return document.getElementById(trackId === "B" ? "trackVideoB" : "trackVideoC");
 }
 
-/* ---------------- Offscreen helpers ---------------- */
 
 const offVideo = document.createElement("video");
 offVideo.muted = true;
@@ -389,11 +366,6 @@ offVideo.preload = "auto";
 const offCanvas = document.createElement("canvas");
 const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
 
-// Separate canvas for thumbnail capture during the detection sweep, so
-// grabFrameData's per-sample diff-analysis size and grabThumbFrame's larger
-// thumbnail size don't thrash the same canvas's dimensions (a canvas resize
-// clears its content, so doing both back-to-back on offCanvas would resize
-// it twice per sample for no reason).
 const thumbCanvas = document.createElement("canvas");
 const thumbCtx = thumbCanvas.getContext("2d");
 
@@ -425,17 +397,6 @@ class TaintedCanvasError extends Error {}
 const HIST_BINS = 16;
 
 function colorHistogram(data) {
-  // 3 channels x HIST_BINS bins, normalized to sum to 1 per channel. Histograms
-  // describe the overall color distribution of a frame while ignoring WHERE
-  // colors sit spatially — this makes the comparison robust to camera pans,
-  // handheld shake, and motion within a shot, which a raw per-pixel diff is not.
-  //
-  // HIST_BINS is 16 = 256 >> 4, so bin index is a right-shift, not a divide --
-  // a real per-pixel cost cut confirmed by profiling (colorHistogram was the
-  // single largest self-time cost after the seek->RVFC rewrite eliminated the
-  // seek overhead that used to dominate). An 8-bit channel value's top 4 bits
-  // (0-255 >> 4 = 0-15) always land in range, so the old Math.min clamp never
-  // actually fired and is dropped.
   const hist = new Float32Array(HIST_BINS * 3);
   let count = 0;
   for (let i = 0; i < data.length; i += 4) {
@@ -449,8 +410,6 @@ function colorHistogram(data) {
 }
 
 function frameDiff(a, b) {
-  // Sum of absolute differences between normalized histograms, scaled to be
-  // roughly comparable in magnitude to the old raw-pixel-diff thresholds.
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
   return sum * 100;
@@ -470,31 +429,14 @@ function thumbAt(t) {
   });
 }
 
-/* ---------------- Scene detection ---------------- */
 
-const SAMPLE_FPS = 4; // samples per second for diffing
-const THUMB_W = 160; // thumbnail-quality capture width, grabbed during the sweep
-const THUMB_SAMPLE_GAP = 0.25; // seconds between thumbnail captures during the sweep -- coarser than SAMPLE_FPS since only one thumb per scene is ever used; scenes shorter than this fall back to a targeted seek (thumbAt) for their thumbnail. Kept below MIN_LEN so short scenes still get a reused sample instead of a per-scene seek.
+const SAMPLE_FPS = 4;
+const THUMB_W = 160;
+const THUMB_SAMPLE_GAP = 0.25;
 
-// Sweeps offVideo through [0, duration) ONCE via a fast muted playback pass,
-// sampling frames with requestVideoFrameCallback instead of the old
-// seek-per-sample approach (one real seek+decode round-trip per sample,
-// ~4/sec, which a Chrome performance trace against the deployed build
-// confirmed as the dominant cost for long-video import: drawImage/onSeeked
-// were the top CPU-profile hotspots). RVFC fires at native frame rate as the
-// video plays through, avoiding the keyframe-seek decode cost seeking pays
-// on every call. Playback runs at an elevated rate where the browser allows
-// it (offVideo is already muted, so audio-mute-at-speed is a non-issue) to
-// shorten the sweep further. Falls back to 1x if the browser rejects a
-// higher playbackRate outright (some engines throw on very high multiples).
-// Captures a thumbnail-quality frame (THUMB_W wide) alongside every kept
-// diff sample so a second seek-per-scene thumbnail pass isn't needed
-// afterward -- capture-thumbnails-during-detection-sweep.
 async function sweepVideoFrames(duration, w, h, onSample) {
   const hasRVFC = typeof offVideo.requestVideoFrameCallback === "function";
   if (!hasRVFC) {
-    // Older/non-Chromium engine without RVFC support -- fall back to the
-    // original seek-per-sample loop, still correct just slower.
     const sampleInterval = 1 / SAMPLE_FPS;
     const totalSamples = Math.max(2, Math.floor(duration / sampleInterval));
     for (let i = 0; i < totalSamples; i++) {
@@ -514,17 +456,8 @@ async function sweepVideoFrames(duration, w, h, onSample) {
   }
 
   offVideo.currentTime = 0;
-  offVideo.playbackRate = 8; // muted; browsers commonly cap effective decode throughput below this, which is fine -- it only sets an upper bound
+  offVideo.playbackRate = 8;
   const minSampleGap = 1 / SAMPLE_FPS;
-  // grabThumbFrame is far more expensive to skip needlessly than grabFrameData
-  // would suggest at a glance -- a second profile (Firefox) taken after the
-  // seek->RVFC rewrite showed grabFrameData and grabThumbFrame as the two
-  // remaining hot paths inside onFrame, both running once per diff-sample.
-  // Only ONE thumbnail per detected scene is ever actually used (nearest to
-  // that scene's midpoint), so capturing one on every diff-sample (up to
-  // SAMPLE_FPS/sec) is mostly wasted work -- capture at a much coarser
-  // interval instead; scenes shorter than THUMB_SAMPLE_GAP fall back to a
-  // targeted seek (thumbAt) rather than always having a nearby candidate.
   let lastSampledAt = -Infinity;
   let lastThumbAt = -Infinity;
   let corsBlocked = false;
@@ -533,11 +466,6 @@ async function sweepVideoFrames(duration, w, h, onSample) {
   await new Promise((resolve, reject) => {
     let settled = false;
     const finish = () => { if (!settled) { settled = true; offVideo.removeEventListener("ended", onEnded); resolve(); } };
-    // "ended" is the authoritative completion signal -- RVFC is not guaranteed
-    // to fire again once the video reaches its end (reproduced: the sweep hung
-    // at 100% forever waiting on one more callback that never came, once a cut
-    // near the tail meant the last onSample already reported frac~1 before the
-    // video actually finished playing out).
     const onEnded = () => finish();
     offVideo.addEventListener("ended", onEnded);
     const onFrame = (now, metadata) => {
@@ -574,8 +502,6 @@ async function sweepVideoFrames(duration, w, h, onSample) {
     };
     offVideo.requestVideoFrameCallback(onFrame);
     offVideo.play().catch((e) => {
-      // Some engines reject an elevated playbackRate outright rather than
-      // silently clamping it -- retry once at normal speed before giving up.
       if (offVideo.playbackRate !== 1) {
         offVideo.playbackRate = 1;
         offVideo.play().catch(reject);
@@ -596,7 +522,7 @@ function grabThumbFrame() {
   try {
     return thumbCanvas.toDataURL("image/jpeg", 0.6);
   } catch (e) {
-    return null; // tainted canvas -- thumbnails just stay null, not fatal
+    return null;
   }
 }
 
@@ -623,8 +549,8 @@ async function detectScenes(url, sourceId, sourceLabel) {
   const w = 96, h = Math.round(96 * (offVideo.videoHeight / offVideo.videoWidth || 0.5625));
 
   let prevData = null;
-  const samples = []; // {t, diff}
-  const thumbSamples = []; // {t, thumb} -- reused for capture-thumbnails-during-detection-sweep
+  const samples = [];
+  const thumbSamples = [];
 
   const { corsBlocked } = await sweepVideoFrames(duration, w, h, (t, data, thumb, frac) => {
     if (prevData) samples.push({ t, diff: frameDiff(prevData, data) });
@@ -632,45 +558,25 @@ async function detectScenes(url, sourceId, sourceLabel) {
     if (thumb) thumbSamples.push({ t, thumb });
     state.progress = Math.round(frac * 100);
     state.status = `Analyzing ${sourceLabel}... ${state.progress}%`;
-    // Update the progress bar/status text directly instead of calling the
-    // full render() from inside the tight RVFC sample loop. A Chrome trace
-    // taken while this OOM'd showed jsEventListeners climbing steadily
-    // (linear growth, ~40-60/tick) on a FIXED set of DOM nodes (node count
-    // never changed) while re-rendering the whole App() tree here every
-    // ~150ms during the sweep -- pointing at rapid/re-entrant render() calls
-    // as the trigger regardless of the exact internal cause. These two nodes
-    // are already mounted (detectScenes sets state.busy=true and calls
-    // render() once before the sweep starts), so a direct, listener-free DOM
-    // write is both cheaper and structurally can't leak listeners the way a
-    // full re-render apparently did.
     updateSweepProgressDOM();
   });
 
   let cutTimes = [0];
 
   if (corsBlocked) {
-    // Source doesn't allow cross-origin pixel access (no CORS headers) — fall back
-    // to fixed-interval chunking so the editor still works, just without cut detection.
     const CHUNK_LEN = 5;
     for (let t = CHUNK_LEN; t < duration; t += CHUNK_LEN) cutTimes.push(t);
   } else if (samples.length) {
-    // Adaptive thresholding: a real cut is a spike far above the LOCAL baseline
-    // (recent motion/lighting level), not just a high absolute diff value. This
-    // keeps continuous handheld/panning footage from being chopped into dozens
-    // of false "scenes" while still catching genuine hard cuts.
-    const WINDOW = 10; // samples of local history considered for the baseline
-    const MIN_ABS = 60; // floor below which nothing is ever considered a cut (compression noise lives well under this)
-    const SPIKE_MULT = 2.5; // must exceed baseline by this multiple
+    const WINDOW = 10;
+    const MIN_ABS = 60;
+    const SPIKE_MULT = 2.5;
     const recent = [];
     for (const s of samples) {
-      // Use the MAX of recent history (not the mean) as baseline: a mean is dragged
-      // down by mostly-quiet frames, which lets a single noisy-but-non-cut frame
-      // look like a huge multiple of it. Max tracks "how noisy has it gotten lately".
-      const baseline = recent.length ? Math.max(...recent) : Infinity; // no history yet -> never auto-cut during warmup
+      const baseline = recent.length ? Math.max(...recent) : Infinity;
       const isCut = s.diff >= MIN_ABS && s.diff > baseline * SPIKE_MULT;
       if (isCut) {
         cutTimes.push(s.t);
-        recent.length = 0; // reset baseline after a cut so it isn't skewed by the jump
+        recent.length = 0;
       } else {
         recent.push(s.diff);
         if (recent.length > WINDOW) recent.shift();
@@ -679,7 +585,6 @@ async function detectScenes(url, sourceId, sourceLabel) {
   }
 
   cutTimes.push(duration);
-  // dedupe / enforce min scene length
   const MIN_LEN = 0.3;
   const cleaned = [cutTimes[0]];
   for (let i = 1; i < cutTimes.length; i++) {
@@ -703,18 +608,10 @@ async function detectScenes(url, sourceId, sourceLabel) {
     });
   }
 
-  // Reuses the thumbnail-quality frames captured during the sweep instead of
-  // seeking again per scene (capture-thumbnails-during-detection-sweep) --
-  // picks whichever sampled frame lands closest to each scene's target
-  // midpoint. Falls back to a single targeted seek (thumbAt) only for a
-  // scene whose nearest sample isn't close enough to be representative
-  // (corsBlocked skips the sweep entirely, or a scene shorter than one
-  // sample interval could have no nearby sample), so long-video imports
-  // with many scenes don't regress to one seek per scene.
   state.status = `Generating thumbnails for ${sourceLabel}...`;
   render();
 
-  const THUMB_MATCH_TOLERANCE = THUMB_SAMPLE_GAP; // a sample this close to the target time is close enough to reuse
+  const THUMB_MATCH_TOLERANCE = THUMB_SAMPLE_GAP;
   for (let i = 0; i < scenes.length; i++) {
     const mid = scenes[i].start + Math.min(0.15, (scenes[i].end - scenes[i].start) / 3);
     let best = null, bestDist = Infinity;
@@ -724,10 +621,6 @@ async function detectScenes(url, sourceId, sourceLabel) {
     }
     scenes[i].thumb = best && bestDist <= THUMB_MATCH_TOLERANCE ? best.thumb : await thumbAt(mid);
     state.progress = Math.round(((i + 1) / scenes.length) * 100);
-    // Direct DOM write instead of a full render() per scene -- same fix as
-    // the sweep loop above, for the same reason: this loop can now run over
-    // many more (much shorter) scenes, and a full re-render per iteration
-    // reproduced the same freeze-at-100% the sweep loop was fixed for.
     updateSweepProgressDOM();
   }
   render();
@@ -743,8 +636,6 @@ async function detectScenes(url, sourceId, sourceLabel) {
   return scenes;
 }
 
-// Loads a source as a single scene spanning its full duration, with no cut
-// detection -- for imports the user explicitly wants to keep uncut.
 async function loadAsIs(url, sourceId, sourceLabel) {
   state.busy = true;
   state.progress = 0;
@@ -785,7 +676,6 @@ async function loadAsIs(url, sourceId, sourceLabel) {
   return [scene];
 }
 
-/* ---------------- File / URL loading ---------------- */
 
 function addSource(url, name) {
   const source = { id: nextId(), url, name };
@@ -793,18 +683,8 @@ function addSource(url, name) {
   return source;
 }
 
-// Stages a file/URL for import: creates the source, but defers BOTH scene
-// creation and audio decode until the user picks an import mode via the
-// pending-import modal. decodeSourceAudioMono44100 is only ever triggered
-// on-demand from inside speechSplitEdit when Speech Only actually runs
-// (never speculatively here) -- for a large file, eagerly decoding the
-// entire audio track (full-file ArrayBuffer + native-samplerate AudioBuffer
-// + a re-rendered 44100Hz buffer + a copy of that) concurrently with
-// detectScenes's own video-frame sweep was a real OOM cause, confirmed
-// against a large real source file: several full-length buffers held in
-// memory at once on top of the sweep's own per-frame work.
 function loadFile(file) {
-  if (state.pendingImport) return; // one import choice at a time; resolve the modal first
+  if (state.pendingImport) return;
   if (!file || !file.type.startsWith("video/")) {
     state.status = "Please provide a valid video file";
     render();
@@ -817,7 +697,7 @@ function loadFile(file) {
 }
 
 function loadURL(url) {
-  if (state.pendingImport) return; // one import choice at a time; resolve the modal first
+  if (state.pendingImport) return;
   if (!url) return;
   const name = url.split("/").pop().split("?")[0] || url;
   const source = addSource(url, name);
@@ -825,8 +705,6 @@ function loadURL(url) {
   render();
 }
 
-// Runs the chosen import mode for the staged pendingImport, then clears it.
-// mode is one of IMPORT_MODES' ids ("asis" | "split" | "split-speech").
 async function resolvePendingImport(mode) {
   const pending = state.pendingImport;
   if (!pending) return;
@@ -848,9 +726,9 @@ async function resolvePendingImport(mode) {
     state.status = "Error: " + err.message;
     render();
   }
+  drainShareQueue();
 }
 
-/* ---------------- Ordering / editing ---------------- */
 
 function orderedScenes() {
   return state.order
@@ -874,7 +752,6 @@ function moveScene(dragId, dropId) {
   render();
 }
 
-/* ---------------- Overlay tracks B/C ---------------- */
 
 function trackBCState(trackId) {
   return state.tracksBC[trackId] || null;
@@ -918,11 +795,6 @@ function removeSceneBC(trackId, id) {
   render();
 }
 
-// Copies a track-A scene onto track B or C at its own current timeline
-// position (same start/trimIn/trimOut as the source scene), so it lines up
-// under whatever's already on A at that point. The scene keeps its own
-// independent id/enabled/trim state from then on -- moving it is a copy, not
-// a relink, since a scene object can only belong to one track's array.
 function copySceneToTrack(sceneId, trackId) {
   const source = getScene(sceneId);
   const t = trackBCState(trackId);
@@ -958,17 +830,6 @@ function removeScene(id) {
   render();
 }
 
-// Points <video id="mainVideo"> at the scene's source (swapping .src only when the
-// source actually differs, since a <video> reload drops playback position) and
-// resolves once it's safe to seek — immediately if no swap was needed, or after
-// loadedmetadata if it was. Scenes from different source files are stitched into
-// one linear sequence this way, one physical <video> element reused across them.
-//
-// The loaded source id is tracked as a DOM attribute on the element itself (not a
-// JS variable) because webjsx's diffing can replace the underlying <video> node
-// across renders (e.g. when the DOM tree structure changes elsewhere), silently
-// resetting .src to empty — a JS-side "currently loaded" variable would then be
-// stale and never notice the element lost its source.
 function ensureVideoSource(mainVideo, scene) {
   const src = sourceFor(scene);
   if (!src) return Promise.resolve();
@@ -980,11 +841,6 @@ function ensureVideoSource(mainVideo, scene) {
   });
 }
 
-// B/C scenes reference track A's state.sources the same way A's own scenes
-// do, so this reuses sourceFor by constructing the same {sourceId} shape
-// ensureVideoSource expects; kept as a separate function (not a trackId
-// parameter on ensureVideoSource) since B/C scenes live in a different array
-// that sourceFor doesn't search.
 function ensureVideoSourceBC(videoEl, scene) {
   const src = state.sources.find(s => s.id === scene.sourceId);
   if (!src) return Promise.resolve();
@@ -996,16 +852,6 @@ function ensureVideoSourceBC(videoEl, scene) {
   });
 }
 
-// Called from track A's playback tick (watchSceneBoundary's onFrame, the only
-// per-frame "clock" the app has) with the current position expressed as
-// sequence-time-within-track-A. For each of B/C, finds whichever of that
-// track's OWN enabled scenes overlaps this same absolute source-relative
-// position (tracks share track A's start/end absolute time axis, not a
-// separate one), and seeks/plays or pauses/hides that track's video element
-// to match. This is a best-effort per-tick sync, not a hard frame-lock --
-// acceptable for a preview/export tool with no professional-grade genlock
-// requirement, and it reuses the exact same rAF cadence track A already
-// polls at, so it never drifts far.
 function syncTracksBC(sequenceTimeOnA) {
   const listA = enabledOrderedScenes();
   let absoluteTime = null;
@@ -1050,7 +896,6 @@ function selectScene(id) {
   render();
 }
 
-/* ---------------- Sequential playback ---------------- */
 
 function playFromStart() {
   const list = enabledOrderedScenes();
@@ -1060,11 +905,6 @@ function playFromStart() {
   playCurrentSegment();
 }
 
-// Resumes playback from wherever the user last scrubbed/clicked/selected --
-// the active scene at its current preview time -- instead of always jumping
-// back to the sequence start. Falls back to the sequence start when the active
-// scene isn't in the enabled sequence (e.g. it's disabled) or there's nothing
-// parked yet.
 function playFromCurrentPosition() {
   const list = enabledOrderedScenes();
   if (!list.length) return;
@@ -1084,20 +924,10 @@ function playFromCurrentPosition() {
   playCurrentSegment(startTime);
 }
 
-// Shared boundary-crossing watcher used by BOTH live preview playback and
-// export recording, so the two can never drift apart again the way they did
-// when preview used the coarse ~250ms `timeupdate` event (which could overshoot
-// trimOut by up to that long) while export used its own separate step loop that
-// dropped the final frame instead of drawing it. Polls on requestAnimationFrame
-// (paint-rate precision) and calls onFrame() before checking the boundary, so
-// the very last valid frame always gets a chance to be observed/drawn.
 function watchSceneBoundary(videoEl, scene, { onFrame, onBoundary }) {
   let cancelled = false;
   const step = () => {
     if (cancelled) return;
-    // Draw/observe THIS frame first, even if currentTime has already reached or
-    // passed trimOut — otherwise the last valid frame before the cut is silently
-    // dropped instead of shown/recorded. Only stop advancing after that.
     if (onFrame) onFrame();
     if (videoEl.currentTime >= scene.trimOut || videoEl.ended) {
       onBoundary();
@@ -1111,15 +941,7 @@ function watchSceneBoundary(videoEl, scene, { onFrame, onBoundary }) {
 
 let cancelBoundaryWatch = null;
 
-/* ---------------- Live audio-level meter ---------------- */
 
-// Lazily created on first playback (not at page load) so the AudioContext's
-// user-gesture requirement is satisfied by the same click that starts
-// playback, and so a page that never plays anything never pays for it.
-// createMediaElementSource may only be called once per <video> element ever
-// (same constraint documented at exportVideo's sourceNode/connectedEl), so
-// meterSourceVideo tracks which element is currently wired, matching the
-// export code's connectedEl pattern.
 let meterCtx = null;
 let meterAnalyser = null;
 let meterSourceVideo = null;
@@ -1132,7 +954,7 @@ function ensureLevelMeter(mainVideo) {
   meterAnalyser = meterCtx.createAnalyser();
   meterAnalyser.fftSize = 256;
   source.connect(meterAnalyser);
-  meterAnalyser.connect(meterCtx.destination); // pass-through, otherwise mainVideo goes silent
+  meterAnalyser.connect(meterCtx.destination);
   meterSourceVideo = mainVideo;
 }
 
@@ -1150,7 +972,7 @@ function startLevelMeterLoop() {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#2a2f3a";
       ctx.fillRect(0, 0, w, h);
-      const level = Math.min(1, peak * 1.8); // headroom so typical dialog isn't pinned at max
+      const level = Math.min(1, peak * 1.8);
       ctx.fillStyle = level > 0.85 ? "#ff5c5c" : "#4ade80";
       ctx.fillRect(0, 0, w * level, h);
     }
@@ -1163,8 +985,6 @@ function startLevelMeterLoop() {
   meterRAF = requestAnimationFrame(step);
 }
 
-// Sequence-time-within-track-A for whatever A is currently playing, used to
-// drive syncTracksBC -- same accumulation Timeline()'s playhead already does.
 function currentSequenceTimeOnA() {
   const list = enabledOrderedScenes();
   const scene = list[state.playingIndex];
@@ -1182,44 +1002,26 @@ async function playCurrentSegment(startTime = null) {
   if (!scene || !mainVideo) { stopPlayback(); return; }
   state.activeSceneId = scene.id;
 
-  // Pause before touching src/currentTime for the next segment, same as
-  // export's exportVideoEl.pause() in onBoundary -- otherwise the previous
-  // segment can keep decoding/playing a sliver past its trimOut while this
-  // segment's source swap and seek are still in flight, which is what
-  // produced live playback's little overlap/stutter at scene boundaries
-  // that export (which always pauses first) never had.
   mainVideo.pause();
   await ensureVideoSource(mainVideo, scene);
-  if (!state.isPlaying) return; // stopped while the source was loading
+  if (!state.isPlaying) return;
 
   const target = startTime != null ? startTime : scene.trimIn;
   mainVideo.currentTime = target;
-  // Await the seek landing before playing, same as export's
-  // `await new Promise(onseeked)` before `await exportVideoEl.play()` --
-  // without this, play() and watchSceneBoundary's rAF poll can both start
-  // while the element is still mid-seek, reading/showing a stale frame from
-  // the previous position (or previous source, if src was just swapped).
-  // Checked via .seeking (not currentTime equality) because a seek to a
-  // position the element already coalesces as "current" never fires
-  // 'seeked' in some browsers, which would hang this await forever.
   if (mainVideo.seeking) {
     await new Promise((resolve) => { mainVideo.onseeked = resolve; });
-    if (!state.isPlaying) return; // stopped while the seek was in flight
+    if (!state.isPlaying) return;
   }
 
   try {
     ensureLevelMeter(mainVideo);
     startLevelMeterLoop();
   } catch (e) {
-    // AudioContext creation/connection can fail in odd embedding contexts --
-    // the meter is a nice-to-have, never worth blocking playback over.
   }
   await mainVideo.play().catch(() => {
-    // e.g. AbortError from a backgrounded tab's power-saving pause — surface as
-    // stopped rather than leaving playback silently stuck mid-sequence.
     if (state.isPlaying) stopPlayback();
   });
-  if (!state.isPlaying) return; // stopped while play() was settling
+  if (!state.isPlaying) return;
   render();
 
   if (cancelBoundaryWatch) cancelBoundaryWatch();
@@ -1241,11 +1043,6 @@ async function playCurrentSegment(startTime = null) {
   });
 }
 
-// Seeks playback to an absolute time within the enabled-scene sequence (as
-// shown by the timeline bar) -- maps sequence time to (scene, in-scene time),
-// then either jumps a live play-through to that scene/offset or just parks
-// the preview there when stopped. The timeline previously rendered a playhead
-// but had no click/drag handler at all, so scrubbing did nothing.
 function seekToSequenceTime(seqTime) {
   const list = enabledOrderedScenes();
   if (!list.length) return;
@@ -1330,44 +1127,16 @@ function togglePlay() {
   }
 }
 
-/* ---------------- Speech split: re-cut scenes into speech/silence segments, keeping both ---------------- */
 
-// Gate: RNNoise VAD score below this counts as non-speech. Empirically tuned
-// against 5 real recordings spanning 6s-573s and mean levels -26.4dB to -12.5dB
-// (Node.js offline harness replaying the exact compress->normalize->RNNoise
-// pipeline): kept-speech fraction is nearly flat between 0.4-0.5 on every
-// clip, then drops meaningfully by 0.8-0.9 on at least one clip (86.6% vs
-// 99.9% kept on a 42s clip) -- i.e. higher thresholds start cutting real
-// dialog before lower ones show any corresponding benefit. Erring low
-// favors keeping a little extra ambient audio around speech over ever
-// cutting real dialog.
 const VAD_THRESHOLD = 0.5;
-const VAD_SMOOTH_FRAMES = 3; // rolling-average window (frames) to reduce per-frame VAD flicker
-const SPEECH_PAD = 0.7; // seconds of lead-in/lead-out padding added around each kept region
-// Silence shorter than this is kept rather than cut. Must comfortably exceed
-// 2*SPEECH_PAD — padding is capped at half the real gap to the next region, so a
-// too-small MIN_GAP would silently cap padding below SPEECH_PAD in the common case.
+const VAD_SMOOTH_FRAMES = 3;
+const SPEECH_PAD = 0.7;
 const SPEECH_MIN_GAP = 2 * SPEECH_PAD + 0.2;
-// Reject any input scene or detected speech region shorter than this outright
-// -- too short to be a meaningfully usable clip or to run detection on.
 const MIN_CLIP_LENGTH = 1.0;
-// Silence sub-ranges get their own, much smaller floor: a silence clip only
-// needs to exist and be visible in the stack (so the trimmed-away, non-speech
-// portion of a scene is never silently discarded), it doesn't need to be long
-// enough to comfortably watch/scrub the way a real speech clip does. Using
-// MIN_CLIP_LENGTH for silence too meant any sub-1s gap between speech regions
-// vanished entirely instead of appearing as its own speechless clip.
 const MIN_SILENCE_CLIP_LENGTH = 0.05;
 
-// Decode a source URL's full audio track once (mono, resampled to RNNoise's
-// required 44100Hz) and cache it — multiple scenes on the same source clip
-// reuse this instead of re-decoding/re-running RNNoise per scene.
-const decodedAudioCache = new Map(); // sourceId -> Promise<Float32Array | null>
+const decodedAudioCache = new Map();
 
-// Peak-normalizes samples in place to target dBFS (0 = full scale) and
-// returns the applied linear gain. A silent/near-silent buffer is left
-// untouched (gain 1) rather than amplified toward infinity. Analysis-only:
-// never applied to the exported/rendered audio.
 function peakNormalize(samples, targetDb = 0) {
   let peak = 0;
   for (let i = 0; i < samples.length; i++) {
@@ -1382,14 +1151,6 @@ function peakNormalize(samples, targetDb = 0) {
   return gain;
 }
 
-// Decodes a source's audio for SPEECH DETECTION ONLY, at 44100Hz mono, run
-// through a slow-attack/slow-release compressor so quiet-but-real dialog
-// within a dynamically-varying recording gets brought up toward the same
-// effective level as louder sections instead of sitting under the gate.
-// The compressor + normalization below exist purely to make speech easier
-// to detect; the exported/downloaded audio always uses the untouched
-// original source (see exportVideo's gainNode.gain.value = 1) and never
-// sees this processing.
 async function decodeSourceAudioMono44100(source) {
   if (decodedAudioCache.has(source.id)) return decodedAudioCache.get(source.id);
 
@@ -1400,9 +1161,6 @@ async function decodeSourceAudioMono44100(source) {
       if (!resp.ok) throw new Error(`fetch failed: ${resp.status}`);
       arrayBuffer = await resp.arrayBuffer();
     } catch (e) {
-      // A transient network failure shouldn't permanently poison the cache --
-      // evict this rejected entry so the next call retries instead of reusing
-      // a dead promise forever.
       decodedAudioCache.delete(source.id);
       throw e;
     }
@@ -1411,13 +1169,13 @@ async function decodeSourceAudioMono44100(source) {
     try {
       audioBuffer = await tmpCtx.decodeAudioData(arrayBuffer);
     } catch (e) {
-      return null; // no audio track / undecodable
+      return null;
     } finally {
       tmpCtx.close();
     }
     if (!audioBuffer.numberOfChannels) return null;
 
-    const REQUIRED_HZ = 44100; // fixed by RNNoise's model, not configurable
+    const REQUIRED_HZ = 44100;
     const offlineCtx = new OfflineAudioContext(
       1,
       Math.ceil(audioBuffer.duration * REQUIRED_HZ),
@@ -1426,11 +1184,6 @@ async function decodeSourceAudioMono44100(source) {
     const bufferSrc = offlineCtx.createBufferSource();
     bufferSrc.buffer = audioBuffer;
 
-    // Slow release keeps the compressor from pumping on every syllable (which
-    // would distort the signal RNNoise/VAD sees); the goal here is to level
-    // out whole quiet-vs-loud SECTIONS of a clip, not aggressively squash
-    // moment-to-moment dynamics. Ratio 4:1 with a low threshold brings quiet
-    // dialog up without fully flattening louder speech into the noise floor.
     const compressor = offlineCtx.createDynamicsCompressor();
     compressor.threshold.value = -40;
     compressor.knee.value = 30;
@@ -1442,10 +1195,8 @@ async function decodeSourceAudioMono44100(source) {
     compressor.connect(offlineCtx.destination);
     bufferSrc.start();
     const rendered = await offlineCtx.startRendering();
-    const mono = rendered.getChannelData(0).slice(); // mono Float32Array @ 44100Hz, compressed
+    const mono = rendered.getChannelData(0).slice();
 
-    // Peak-normalize the compressed buffer so the VAD/level gate measures a
-    // consistent reference regardless of how hot/quiet the source was overall.
     peakNormalize(mono, 0);
     return mono;
   })();
@@ -1454,36 +1205,9 @@ async function decodeSourceAudioMono44100(source) {
   return promise;
 }
 
-// Runs RNNoise across [rangeStart, rangeEnd) seconds of a decoded 44100Hz mono
-// buffer and returns the list of speech regions (in seconds, absolute source
-// time) that stay above the VAD gate after merging gaps shorter than
-// SPEECH_MIN_GAP.
-//
-// Gates on RNNoise's own voice-activity-detection score (processAudioFrame's
-// return value, a 0-1 speech probability the model was directly trained to
-// output) rather than a fixed dBFS threshold on the denoised signal. A level
-// threshold is fundamentally level-dependent -- a peak-normalized-but-quiet
-// recording can still have real dialog sitting under a fixed dB gate even
-// after normalization, since normalization only calibrates the single
-// loudest sample, not the RMS level of quieter speech elsewhere in the clip.
-// VAD score has no such dependency: it reflects how speech-like the frame's
-// spectral shape is, independent of its absolute level. VAD_SMOOTH_FRAMES
-// averages a short rolling window of scores (RNNoise's per-frame VAD can
-// flicker frame-to-frame even within continuous speech) to avoid choppy
-// region boundaries from single noisy frames.
-//
-// Takes an already-created `processor` rather than making its own: the
-// underlying WASM build's RnnoiseProcessor.destroy() reliably crashes with a
-// "memory access out of bounds" RuntimeError once its processor has handled a
-// few hundred frames (reproduced directly against the library — processing
-// itself stays correct indefinitely, only its free/destroy path is unsafe
-// after sustained use). Since this runs once per scene, creating-and-destroying
-// per scene would hit that crash on any multi-scene edit. The fix: the caller
-// creates ONE processor for the whole speechSplitEdit() run and never destroys
-// it — WASM memory for a single page-lifetime instance is not a real leak risk.
 async function findSpeechRegions(samples, rangeStart, rangeEnd, processor) {
   const REQUIRED_HZ = 44100;
-  const frameLen = RNNOISE_SAMPLE_LENGTH; // 480
+  const frameLen = RNNOISE_SAMPLE_LENGTH;
 
   const startSample = Math.floor(rangeStart * REQUIRED_HZ);
   const endSample = Math.min(samples.length, Math.ceil(rangeEnd * REQUIRED_HZ));
@@ -1498,7 +1222,7 @@ async function findSpeechRegions(samples, rangeStart, rangeEnd, processor) {
     const chunkLen = Math.min(frameLen, endSample - i);
     frame.set(samples.subarray(i, i + chunkLen));
 
-    const vad = processor.processAudioFrame(frame, true); // denoise in place, returns 0-1 VAD score
+    const vad = processor.processAudioFrame(frame, true);
     recentVad.push(vad);
     if (recentVad.length > VAD_SMOOTH_FRAMES) recentVad.shift();
     const smoothedVad = recentVad.reduce((a, b) => a + b, 0) / recentVad.length;
@@ -1516,8 +1240,6 @@ async function findSpeechRegions(samples, rangeStart, rangeEnd, processor) {
   }
   if (isSpeech && regionStart != null) regions.push([regionStart, endSample / REQUIRED_HZ]);
 
-  // Merge regions separated by a gap shorter than SPEECH_MIN_GAP so natural
-  // pauses between words/breaths don't get chopped into a choppy staccato edit.
   const merged = [];
   for (const [s, e] of regions) {
     const last = merged[merged.length - 1];
@@ -1528,13 +1250,6 @@ async function findSpeechRegions(samples, rangeStart, rangeEnd, processor) {
     }
   }
 
-  // Pad each region with a little lead-in/lead-out: the VAD gate fires right at
-  // the threshold crossing, which tends to clip the soft onset/tail of a word.
-  // Padding is capped at most of the ACTUAL silence gap to the neighboring region
-  // (or the scene edge), not just half — two regions that are already contiguous,
-  // or separated by only a sliver of silence, have nothing to pad into and must
-  // stay as-is rather than having padding manufacture a cut that was never there,
-  // but when a real gap exists each side can claim the bulk of it.
   const GAP_CAP_FRACTION = 0.9;
   const rangeStartS = startSample / REQUIRED_HZ;
   const rangeEndS = endSample / REQUIRED_HZ;
@@ -1548,10 +1263,6 @@ async function findSpeechRegions(samples, rangeStart, rangeEnd, processor) {
   return final;
 }
 
-// Turns a scene's detected speech regions into an ordered list of
-// [start, end, isSilence] sub-ranges covering the WHOLE scene span, so the
-// caller never has to drop time -- gaps between/around speech regions become
-// their own silence sub-ranges instead of being discarded.
 function speechAndSilenceRanges(regions, rangeStart, rangeEnd) {
   const ranges = [];
   let cursor = rangeStart;
@@ -1578,7 +1289,7 @@ async function speechSplitEdit(sceneIds = null) {
   let processor;
   try {
     const wasmModule = await createRNNWasmModuleSync();
-    processor = new RnnoiseProcessor(wasmModule); // one shared instance for the whole run, see findSpeechRegions
+    processor = new RnnoiseProcessor(wasmModule);
   } catch (e) {
     state.speechScanning = false;
     state.status = "Error: could not load speech detector — " + e.message;
@@ -1599,9 +1310,6 @@ async function speechSplitEdit(sceneIds = null) {
 
     if (!src) continue;
     if (scene.trimOut - scene.trimIn < MIN_CLIP_LENGTH) {
-      // Too short to meaningfully run speech detection on -- reject from this
-      // Speech Only pass and leave the scene exactly as-is in the stack,
-      // rather than feeding a sliver into RNNoise/VAD or silently deleting it.
       rejectedTooShortIds.add(scene.id);
       continue;
     }
@@ -1609,13 +1317,9 @@ async function speechSplitEdit(sceneIds = null) {
     try {
       samples = await decodeSourceAudioMono44100(src);
     } catch (e) {
-      // Network/decode failure -- treat like "no audio track" rather than
-      // aborting the whole batch; the scene is kept as silence, untouched.
       samples = null;
     }
     if (!samples) {
-      // No audio track at all on this clip -- the whole scene counts as silence,
-      // kept in the stack and highlighted rather than dropped.
       newScenesBySlot.push({
         id: nextId(),
         sourceId: scene.sourceId,
@@ -1637,7 +1341,7 @@ async function speechSplitEdit(sceneIds = null) {
 
     for (const [start, end, isSilence] of ranges) {
       const floor = isSilence ? MIN_SILENCE_CLIP_LENGTH : MIN_CLIP_LENGTH;
-      if (end - start < floor) continue; // sliver too short even for its own (lower, for silence) floor
+      if (end - start < floor) continue;
       newScenesBySlot.push({
         id: nextId(),
         sourceId: scene.sourceId,
@@ -1654,19 +1358,6 @@ async function speechSplitEdit(sceneIds = null) {
     }
   }
 
-  // Replace only the scenes that were actually processed, preserving the
-  // position of any disabled scenes AND any too-short rejected scenes
-  // (rejectedTooShortIds) left untouched in the stack.
-  //
-  // All newly split scenes are inserted as one contiguous block at the FIRST
-  // processed scene's position in state.order -- this only reproduces the
-  // original layout when the processed scenes were themselves contiguous in
-  // the stack. If the caller passes a non-contiguous sceneIds selection (e.g.
-  // the user reordered scenes so processed and untouched scenes interleave),
-  // the split results still collapse into one block, silently changing the
-  // stack's interleaving. Nothing currently constructs a non-contiguous
-  // selection (sceneIds is always a fresh detectScenes() batch or the whole
-  // enabled set), so this is a latent assumption rather than an observed bug.
   const processedIds = new Set(scenesToProcess.filter(s => !rejectedTooShortIds.has(s.id)).map(s => s.id));
   const rebuiltOrder = [];
   const rebuiltScenes = state.scenes.filter(s => !processedIds.has(s.id));
@@ -1700,7 +1391,6 @@ async function speechSplitEdit(sceneIds = null) {
   render();
 }
 
-/* ---------------- Export / render to downloadable video ---------------- */
 
 function drawSceneFrame(ctx, video, scene, canvasW, canvasH, opaqueBackground = true) {
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -1717,8 +1407,6 @@ function drawSceneFrame(ctx, video, scene, canvasW, canvasH, opaqueBackground = 
     return;
   }
 
-  // cover: scale so the frame fully fills the canvas, cropping overflow.
-  // contain: scale so the whole frame fits inside the canvas, letterboxed.
   const scale = fit === "cover"
     ? Math.max(canvasW / vw, canvasH / vh)
     : Math.min(canvasW / vw, canvasH / vh);
@@ -1727,14 +1415,6 @@ function drawSceneFrame(ctx, video, scene, canvasW, canvasH, opaqueBackground = 
   ctx.drawImage(video, 0, 0, vw, vh, dx, dy, drawW, drawH);
 }
 
-// Export-time equivalent of syncTracksBC/drawOverlayCanvas combined: for each
-// overlay track, finds whichever of that track's own enabled scenes covers
-// absoluteTime, seeks/plays that track's offscreen export video element to
-// match, connects its audio into the mix (once per element, same constraint
-// as track A's sourceNode/connectedEl), and draws its frame on top of
-// whatever track A already drew this tick. A track with nothing at this
-// position is paused and simply not drawn -- video/audio silently absent,
-// not an error.
 async function syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH) {
   for (const trackId of Object.keys(exportVideoElBC)) {
     const el = exportVideoElBC[trackId];
@@ -1755,7 +1435,7 @@ async function syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, 
       node.connect(gainNodeBC[trackId]);
       connectedElBC[trackId] = el;
     }
-    gainNodeBC[trackId].gain.value = 1; // same untouched-original-level rule as track A
+    gainNodeBC[trackId].gain.value = 1;
 
     if (Math.abs(el.currentTime - absoluteTime) > 0.3) el.currentTime = absoluteTime;
     if (el.paused) await el.play().catch(() => {});
@@ -1786,8 +1466,6 @@ async function exportVideo() {
   exportVideoEl.playsInline = true;
   exportVideoEl.preload = "auto";
 
-  // One offscreen export element per overlay track, created only if that
-  // track actually has scenes -- an unused track costs nothing.
   const exportVideoElBC = {};
   for (const trackId of ["B", "C"]) {
     if (orderedScenesBC(trackId).length) {
@@ -1802,8 +1480,6 @@ async function exportVideo() {
   const FPS = 30;
   const canvasStream = canvas.captureStream(FPS);
 
-  // Route each scene's audio into the recorded stream via a shared AudioContext
-  // destination, so the exported file keeps sound instead of coming out silent.
   const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const audioDest = audioCtx.createMediaStreamDestination();
   let sourceNode = null;
@@ -1811,10 +1487,6 @@ async function exportVideo() {
   const gainNode = audioCtx.createGain();
   gainNode.connect(audioDest);
 
-  // Same one-time-per-element MediaElementSource pattern as track A's
-  // sourceNode/connectedEl above, one gain node per overlay track so each
-  // can in principle be leveled independently (currently both left at 1,
-  // same "export uses untouched original level" rule as track A).
   const connectedElBC = {};
   const gainNodeBC = {};
   for (const trackId of Object.keys(exportVideoElBC)) {
@@ -1857,16 +1529,10 @@ async function exportVideo() {
         });
       }
       if (!connectedEl) {
-        // createMediaElementSource may only be called once per <video> element ever,
-        // so this connects on first use and is then reused across every scene/source
-        // swap on this same element for the rest of the export.
         sourceNode = audioCtx.createMediaElementSource(exportVideoEl);
         sourceNode.connect(gainNode);
         connectedEl = exportVideoEl;
       }
-      // Export always uses the source's untouched original level. Normalization/
-      // compression/VAD gating exist only to decide which time ranges count as
-      // speech for cutting -- they must never alter the rendered audio itself.
       gainNode.gain.value = 1;
 
       exportVideoEl.currentTime = scene.trimIn;
@@ -1876,9 +1542,6 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
 
-      // Same watchSceneBoundary helper live preview playback uses, so export's
-      // cut points are identical to what was seen in preview — no separate
-      // boundary logic left to drift out of sync.
       await new Promise((resolve) => {
         watchSceneBoundary(exportVideoEl, scene, {
           onFrame: async () => {
@@ -1921,11 +1584,7 @@ async function exportVideo() {
   render();
 }
 
-/* ---------------- Trim handle dragging ---------------- */
 
-// Draws mainVideo's current frame into the scrub-preview canvas, if present.
-// Called on the video's 'seeked' event so it always reflects a real decoded
-// frame rather than racing ahead of the decoder on every mousemove tick.
 function drawScrubPreview() {
   const canvas = document.getElementById("scrubCanvas");
   const mainVideo = mainVideoEl();
@@ -1940,14 +1599,6 @@ function drawScrubPreview() {
   ctx.drawImage(mainVideo, 0, 0, vw, vh, dx, dy, drawW, drawH);
 }
 
-// beginTrimDrag intentionally re-fetches mainVideo/trimTrack via
-// document.getElementById() fresh inside every callback below, rather than
-// capturing them once at drag-start, matching the safe pattern documented at
-// syncActiveVideo: webjsx's diffing can replace DOM nodes across renders
-// (e.g. if the tree structure changes elsewhere while a drag is in progress),
-// which would silently detach a captured reference -- seeks writing to a
-// detached video, the 'seeked' listener never firing again, or onMove's
-// getBoundingClientRect() computed against a stale/removed track element.
 function beginTrimDrag(handle, sceneId) {
   state.trimDragHandle = handle;
   const scene = getScene(sceneId);
@@ -1955,11 +1606,8 @@ function beginTrimDrag(handle, sceneId) {
 
   let pendingFrac = null;
   let rafScheduled = false;
-  let seekedListenerVideo = null; // the element onSeeked is currently attached to
+  let seekedListenerVideo = null;
 
-  // rAF-batches the seek so a burst of mousemove events (which can fire far
-  // faster than the video can decode/seek) collapses to at most one seek per
-  // frame instead of queuing up a backlog the video visibly lags behind.
   const flush = () => {
     rafScheduled = false;
     if (pendingFrac == null) return;
@@ -1983,8 +1631,6 @@ function beginTrimDrag(handle, sceneId) {
 
   const onSeeked = () => drawScrubPreview();
 
-  // Keeps the 'seeked' listener attached to whichever <video> element is
-  // currently live, re-attaching if webjsx swapped it out from under the drag.
   function ensureSeekedListener(mainVideo) {
     if (seekedListenerVideo === mainVideo) return;
     if (seekedListenerVideo) seekedListenerVideo.removeEventListener("seeked", onSeeked);
@@ -1993,7 +1639,7 @@ function beginTrimDrag(handle, sceneId) {
   }
 
   const onMove = (e) => {
-    if (e.touches) e.preventDefault(); // stop the page from scrolling under a touch drag
+    if (e.touches) e.preventDefault();
     const trackEl = document.getElementById("trimTrack");
     if (!trackEl) return;
     const rect = trackEl.getBoundingClientRect();
@@ -2016,11 +1662,6 @@ function beginTrimDrag(handle, sceneId) {
     window.removeEventListener("mouseup", onUp);
     window.removeEventListener("touchmove", onMove);
     window.removeEventListener("touchend", onUp);
-    // Refresh the handle-adjacent thumbnail to the actual trimmed frame so the
-    // trim-track's visual strip reflects the current selection, not the scene's
-    // original detection-time frame. Reads directly off mainVideo (already seeked
-    // to trimIn/trimOut by flush() above) rather than the shared offVideo/offCanvas
-    // singleton, which detectScenes/loadAsyncIs may be using for a different source.
     const mainVideo = mainVideoEl();
     if (mainVideo && mainVideo.videoWidth) {
       const w = 160, h = Math.round(160 * (mainVideo.videoHeight / mainVideo.videoWidth));
@@ -2029,15 +1670,12 @@ function beginTrimDrag(handle, sceneId) {
       try {
         const thumb = offCanvas.toDataURL("image/jpeg", 0.6);
         if (handle === "in") scene.trimThumbIn = thumb; else scene.trimThumbOut = thumb;
-      } catch (e) { /* tainted canvas (CORS source) -- leave existing thumb */ }
+      } catch (e) { }
       render();
     }
   };
   window.addEventListener("mousemove", onMove);
   window.addEventListener("mouseup", onUp);
-  // touchmove must be non-passive for onMove's preventDefault() to actually
-  // block the browser's default touch-scroll gesture (addEventListener
-  // defaults touch listeners to passive:true, which silently no-ops preventDefault).
   window.addEventListener("touchmove", onMove, { passive: false });
   window.addEventListener("touchend", onUp);
 }
@@ -2054,7 +1692,6 @@ function setSceneFit(sceneId, fit) {
   render();
 }
 
-/* ---------------- Formatting ---------------- */
 
 function fmt(t) {
   if (!isFinite(t)) return "0:00.0";
@@ -2063,7 +1700,6 @@ function fmt(t) {
   return `${m}:${s.padStart(4, "0")}`;
 }
 
-/* ---------------- Render ---------------- */
 
 function SceneCard(scene, index) {
   const isActive = scene.id === state.activeSceneId;
@@ -2097,23 +1733,12 @@ function SceneCard(scene, index) {
   );
 }
 
-// Playhead position (0-100%) along track A's own timeline -- the shared time
-// axis B/C's bars are drawn against too. Extracted so the single shared
-// playhead line spanning all three A/B/C rows (rendered once, in the
-// tracks-col wrapper) and track A's own bar computation never disagree.
 function sharedPlayheadPct() {
   const list = orderedScenes();
   const total = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0) || 1;
   const enabled = enabledOrderedScenes();
   const mainVideo = mainVideoEl();
 
-  // While playing, position comes from state.playingIndex (the segment the
-  // boundary-watcher is actively stepping through). While paused/stopped --
-  // after a scrub or a scene selection parked mainVideo somewhere -- there is
-  // no playingIndex (-1), so fall back to wherever the ACTIVE scene is sitting
-  // instead of collapsing to 0, which is what made the line jump back to the
-  // left on every pause. Both branches share the same accumulate-then-offset
-  // shape; only which index/scene drives them differs.
   const index = state.isPlaying
     ? state.playingIndex
     : enabled.findIndex(s => s.id === state.activeSceneId);
@@ -2149,9 +1774,6 @@ function Timeline() {
   );
 }
 
-// Track A's own bar (unchanged behavior/state) labeled "A", plus lighter-
-// weight bars for the additive overlay tracks B/C. Kept as one dispatch
-// function rather than three near-identical renderers.
 function TimelineTrack(trackId) {
   if (trackId === "A") {
     return (
@@ -2172,9 +1794,6 @@ function TimelineTrack(trackId) {
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
           {enabledList.map(s => {
-            // Positioned along track A's absolute time axis (start relative to
-            // the overall sequence), not this track's own clip order, since B/C
-            // clips are meant to line up under whatever's on A at that time.
             const left = (s.trimIn / totalA) * 100;
             const w = ((s.trimOut - s.trimIn) / totalA) * 100;
             return (
@@ -2196,9 +1815,6 @@ function TimelineTrack(trackId) {
   );
 }
 
-// Lighter-weight version of beginTimelineScrub for B/C: scrubs THIS track's
-// video element to a position along track A's shared time axis, without
-// touching track A's own playingIndex/boundary-watch state.
 let timelineDraggingBC = false;
 function beginTimelineScrubBC(e, trackId) {
   const track = e.currentTarget;
@@ -2446,10 +2062,6 @@ function render() {
   drawOverlayCanvas();
 }
 
-// Draws whatever B/C video frames are currently loaded on top of mainVideo,
-// so overlay clips are visible during live preview and not just at export.
-// Sized/positioned to exactly cover mainVideo via CSS (position:absolute,
-// inset:0) rather than tracked in JS, so it self-corrects on any resize.
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");
   const mainVideo = mainVideoEl();
@@ -2463,18 +2075,13 @@ function drawOverlayCanvas() {
   for (const trackId of ["B", "C"]) {
     const v = trackVideoEl(trackId);
     if (!v || v.paused || !v.videoWidth) continue;
-    const scale = Math.max(canvas.width / v.videoWidth, canvas.height / v.videoHeight); // cover fit
+    const scale = Math.max(canvas.width / v.videoWidth, canvas.height / v.videoHeight);
     const drawW = v.videoWidth * scale, drawH = v.videoHeight * scale;
     const dx = (canvas.width - drawW) / 2, dy = (canvas.height - drawH) / 2;
     ctx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight, dx, dy, drawW, drawH);
   }
 }
 
-// Direct DOM write for the progress bar/status text during a detection
-// sweep, bypassing the full VDOM render() -- see the call site in
-// detectScenes for why. Both nodes are assumed already mounted (state.busy
-// must be true and render() called at least once before the sweep starts);
-// silently no-ops if either is missing rather than throwing mid-sweep.
 function updateSweepProgressDOM() {
   const bar = document.querySelector(".progress-bar");
   if (bar) bar.style.width = state.progress + "%";
@@ -2482,9 +2089,6 @@ function updateSweepProgressDOM() {
   if (statusEl) statusEl.textContent = state.status;
 }
 
-// Keeps <video id="mainVideo"> pointed at the active scene's source. Only self-heals
-// when idle (not mid-drag, not mid-playback) since both of those paths already manage
-// the source/seek themselves and would fight a concurrent sync here.
 function syncActiveVideo() {
   if (state.isPlaying || state.trimDragHandle) return;
   const mainVideo = mainVideoEl();
@@ -2495,9 +2099,6 @@ function syncActiveVideo() {
   ensureVideoSource(mainVideo, scene).then(() => { mainVideo.currentTime = scene.trimIn; });
 }
 
-// Ctrl+Z / Ctrl+Y (and Ctrl+Shift+Z as the common redo alt) for undo/redo.
-// Skipped while focus is in a text input (the URL field) so typing "z" or "y"
-// there isn't hijacked into a history jump.
 window.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
   const tag = document.activeElement && document.activeElement.tagName;
@@ -2515,7 +2116,6 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// page-level drag styling
 window.addEventListener("dragover", (e) => { e.preventDefault(); state.dragOverPage = true; });
 window.addEventListener("dragleave", () => { state.dragOverPage = false; });
 window.addEventListener("drop", (e) => {
@@ -2525,6 +2125,57 @@ window.addEventListener("drop", (e) => {
   if (f) loadFile(f);
 });
 
+const shareQueue = [];
+
+function enqueueImports(items) {
+  shareQueue.push(...items);
+  drainShareQueue();
+}
+
+function drainShareQueue() {
+  while (shareQueue.length && !state.pendingImport) {
+    const item = shareQueue.shift();
+    if (item.file) loadFile(item.file);
+    else loadURL(item.url);
+  }
+}
+
+async function readSharedPayload() {
+  if (!new URLSearchParams(location.search).has("share")) return;
+  const base = new URL("./", location.href).href;
+  history.replaceState(null, "", base);
+  const store = await caches.open("linoleum-share");
+  const metaRes = await store.match(base + "shared/meta.json");
+  if (!metaRes) return;
+  const meta = await metaRes.json();
+  const items = [];
+  for (let i = 0; i < meta.count; i++) {
+    const res = await store.match(base + "shared/" + i);
+    if (!res) continue;
+    const name = decodeURIComponent(res.headers.get("X-File-Name") || "shared-video");
+    const blob = await res.blob();
+    items.push({ file: new File([blob], name, { type: blob.type }) });
+  }
+  await caches.delete("linoleum-share");
+  if (items.length) {
+    enqueueImports(items);
+    return;
+  }
+  const link = (meta.text || "").match(/https?:\/\/\S+/);
+  if (link) enqueueImports([{ url: link[0] }]);
+}
+
+if ("launchQueue" in window) {
+  launchQueue.setConsumer(async (launchParams) => {
+    const items = [];
+    for (const handle of launchParams.files || []) {
+      items.push({ file: await handle.getFile() });
+    }
+    enqueueImports(items.filter((item) => item.file.type.startsWith("video/")));
+  });
+}
+
+readSharedPayload();
 render();
 </script>
 
