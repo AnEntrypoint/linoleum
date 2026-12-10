@@ -211,3 +211,34 @@ Consequence: an import with several files leaves several rows until each is chos
 Fence: the three modes and what each does are kept (as-is: one uncut scene; split: detected scenes; split and speech: detected scenes then Mark Speech on them). Sharing (Open With, Share target) still queues each item.
 Frontier effect: closes F3. Opens a check of multi-file drop, of Remove on a queue row (which must also drop its unused source), and of the share queue (F24).
 Mode field: Advanced pole: several sources staged at once, each with its own mode, keeps multi-source import first-class (the product's purpose). Acceptable pole: a labelled row per file with the choice in words, no dialog, reachable by touch at 390 px.
+
+## Measurement after M2 (commit a4988d1)
+
+Same harness, 390 x 844 and 1280 x 800, 15 states, plus check_floor.py.
+
+| Figure | After M1 | After M2 |
+|---|---|---|
+| Sideways overflow, all states, both sizes | 0 | 0 |
+| Two files dropped while one is waiting | the second was discarded (R0) | both kept: "2 waiting" with a row each |
+| Import choices per waiting file | one modal, one file, off the phone screen before M1 | a row per file: As is, Split, Split + speech, Remove; Add all as above the rows |
+| Add all as, Split, Split + speech on two rows | not available | used: kitchen by Split, street by Split + speech, nature by Add all as: As is; queue emptied |
+| Export with three sources | not run | WebM 34.4 s (phone), 34.3 s (desktop) |
+| Mobile Floor, initial state, 360 / 390 / 430 | 11 of 12 | 11 of 12; failing row: contrast n=2 |
+| Targets under 44 px, phone states | 16 to 36 | 8 to 32 (scene-card buttons 22 px, trim handles 10 px, B and C lane bars 14 px) |
+| Page errors, touch notes | none | none |
+
+Detection: the scene count for kitchen.webm differed between runs: 4 (R0 desktop), 5 (M1 desktop), 3 (M2 desktop), 2 (M2 phone). Engine code for detection did not change in M1 or M2. The count depends on the sweep, which plays the source at 8x and samples frames as they arrive, so the result depends on timing in the browser. Frontier F16 is raised: measure three runs per viewport at the final state, and state the spread in the UI if it stays wide.
+
+Frontier after M2: F3 TAKEN (M2). F2 CLOSED. F16 raised (determinism of detection). Queue-tab label wraps on a phone (to M3). The empty monitor takes 42% of a phone screen (to M3).
+
+## Decision Record, M3 (KEEP-THE-RULE for the Mobile Floor; BREAK for the scene card). Written before the move.
+
+Move M3: Reach and type: 44 px targets everywhere the user taps, a declared type scale (12, 14, 16, 18 px) with leading 1.4, inputs at 16 px, scene-card actions as labelled 44 px buttons on a full-width row, silence shown as a dashed, hatched neutral card with the word "Silence" (no error red), a shorter phone header for the monitor (32 vh, and 20 vh when empty), and the tab label shortened to "Scenes 0 +2". Depends on: M1, M2.
+Anchors: Rule WCAG 2.2 Contrast and Perceivability (44 px targets; 24 px minimum; text size); Rule Ten Principles of Good Design (one scale, less variety: four sizes instead of seven); Critic Craft (Bringhurst), the measure and the scale; Critic Provocateur (Shklovsky), silence is not a failure; Breaker Making and Breaking the Grid (the card is re-set on a grid of its own: the actions take a full row); dotted counterpoint Complexity and Contradiction, "less is a bore answers" Less Is More (the card keeps its thumbnail and every action).
+Intent: a finger can hit every control on a phone; labels say what each control does; the card reads as a scene with a length, a source and an action row; silence looks like a gap, not a failure.
+Formal argument: Claim: 44 px targets and a four-step scale are needed for the Mobile Floor in every state, and labelled actions are needed for the Krug first-use test (R0: 7 to 51 targets under 44 px; seven type sizes 0.5 px apart; B, C, tick and dash buttons with no words). Grounds: the R0 and M2 measurements. Warrant: a row of 44 px buttons under each card removes the 22 px targets without widening the card, and a scale of four sizes is what the measurements allow to be declared.
+Alternatives rejected: (a) keep the icon-only buttons and add tooltips: rejected, Krug F3 and Holmes F3 ask for visible words. (b) put the actions in a menu: rejected, one tap per action is the product's common path (copy to B and C). (c) widen the cards to fit four 44 px buttons in a row: rejected, the stack is 280 px on a desktop and the names need the room.
+Consequence: each card is about 100 px tall (was 60), so the stack shows fewer cards at once. The phone header is kept (its three rows are measured) and the monitor shrinks, which gives the Scenes pane more height.
+Fence: the card still shows the thumbnail, the length, the source name, and every action it had (B, C, enable and remove). Silence is still marked in the card and in the status; only its colour changes.
+Frontier effect: closes F5, F6, F7, F18, F22, and most of F13. Opens a contrast fix (the Mobile Floor's contrast row is the remaining failure, two text nodes; M6 owns the palette).
+Mode field: Advanced pole: the card keeps its density (thumbnail, length, source and four actions in one unit). Acceptable pole: every tap target is 44 px and every label is a word, under the Mobile Floor rules at 360 to 430 px.
