@@ -595,3 +595,21 @@ Consequence: the status line is one sentence longer after a Find speech run with
 Fence: the scroll runs only on completion of speechSplitEdit; the status for other modes is unchanged.
 Frontier effect: closes F39 and F41; declines F27 with the reason above; keeps F38, F40, F16, F24, F26, F-deploy.
 Mode field: Advanced pole: the result of a run is legible on screen. Acceptable pole: the status line names the silence sections and the first silence card is visible after a run.
+
+## Measurement after M12 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, scan-contrast-loaded.js at 390 px, and probe-speech-scroll.js (Split + speech on kitchen.webm at 1280 and 390 px).
+
+| Figure | After M11 (691057a) | After M12 |
+|---|---|---|
+| Find speech status (harness state 05, both sizes) | "Find speech: 3 scenes split into 3 speech sections and 2 silence sections" | same sentence, then "Silence sections are the parts the voice detector found no speech in." |
+| First silence card after a run (probe, 1280 px) | not checked | inside the stack list and the window; the card was already in view in this run, so the probe confirms visibility and does not show the scroll moving |
+| First silence card after a run (probe, 390 px) | not checked | inside the stack list and the window |
+| Sideways overflow, targets under 44 px, text under 12 px, inputs under 16 px (both sizes, 15 states) | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Loaded-state contrast under 4.5:1 | 0 | 0 |
+| Page errors | none | none |
+
+Figures that vary between runs, recorded for F16: the probe's Split + speech run gave "2 speech sections and 5 silence sections" at 1280 px and "3 speech sections and 5 silence sections" at 390 px; the harness run of the same mode gave 3 and 2. The speech counts depend on the sweep and the voice detector, and the sections are not checked against real speech (F26).
+
+Frontier after M12: closed F39 (status gloss, visible) and F41 (first silence card is on screen after a run, probe). F27 declined with the reason in the M12 decision record. Open: F38, F40, F16, F24, F26, F-deploy.

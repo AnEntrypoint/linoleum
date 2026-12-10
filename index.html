@@ -1350,9 +1350,10 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are the parts the voice detector found no speech in." : ""}`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
+  document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "nearest" });
 }
 
 
