@@ -77,11 +77,12 @@
   .scene-card.silence{border-style:dashed;border-color:var(--sub);background:repeating-linear-gradient(135deg, var(--panel2) 0 8px, rgba(139,147,163,.12) 8px 16px);}
   .scene-card.silence.disabled{opacity:.35;}
   .scene-card.silence .meta .idx{color:var(--text);}
+  .seg.silence span{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%;}
   .scene-card .thumb{width:56px;height:32px;border-radius:4px;background:#000 center/cover no-repeat;flex-shrink:0;border:1px solid var(--border);}
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
-  .scene-card .actions{display:flex;gap:6px;flex:1 1 100%;order:3;}
+  .scene-card .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1 1 100%;order:3;}
   .scene-card .actions button{flex:1;min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;}
   .scene-card .actions button:hover{color:var(--text);border-color:var(--accent);}
   .scene-card .actions button.off{color:var(--danger);border-color:var(--danger);}
@@ -1762,7 +1763,7 @@ function Timeline() {
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
-          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence" : ""} style={`width:${w}%; background:${bg}`}><span style={`color:${inkFor(s)}`}>{s.isSilence ? "" : i + 1}</span></div>;
+          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence" : ""} style={`width:${w}%; background:${bg}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
       <div class="timeline-labels">
@@ -1978,9 +1979,9 @@ function TabBar() {
   const waiting = state.importQueue.length;
   return (
     <nav class="tabbar">
-      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} +${waiting}` : `Scenes ${enabledCount}`}</button>
-      <button class={state.pane === "trim" ? "on" : ""} onclick={() => setPane("trim")}>Trim</button>
-      <button class={state.pane === "lanes" ? "on" : ""} onclick={() => setPane("lanes")}>Tracks</button>
+      <button class={state.pane === "scenes" ? "on" : ""} aria-pressed={state.pane === "scenes" ? "true" : "false"} aria-label={waiting ? `Scenes ${enabledCount}, ${waiting} waiting to be added` : `Scenes ${enabledCount}`} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} +${waiting}` : `Scenes ${enabledCount}`}</button>
+      <button class={state.pane === "trim" ? "on" : ""} aria-pressed={state.pane === "trim" ? "true" : "false"} onclick={() => setPane("trim")}>Trim</button>
+      <button class={state.pane === "lanes" ? "on" : ""} aria-pressed={state.pane === "lanes" ? "true" : "false"} onclick={() => setPane("lanes")}>Tracks</button>
     </nav>
   );
 }
@@ -2060,7 +2061,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">Drag cards to reorder. <span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl+Z undo, Ctrl+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
         <section class="monitor">

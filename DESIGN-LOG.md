@@ -551,3 +551,34 @@ Consequence: each card grows by about one button row (44 px). The stack shows fe
 Fence: every action keeps its behaviour; the grid keeps 44 px buttons; the silence card and the lane hatch keep their colours.
 Frontier effect: closes the card clipping (new item, F32), the drag hint (F33), the footer Ctrl/Cmd (F34), the tab state (F35), the forced-colours silence (F36), and the harness overlay fault (F37). Opens: F38 the monitor position on the phone (open design question), F39 the gloss of Find speech in the status line.
 Mode field: Advanced pole: every card action visible at 1280 px, with a clip-aware probe. Acceptable pole: each button's full label on screen at 280 px and every control's state announced.
+
+## Measurement after M11 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, scan-contrast-loaded.js (scenes, trim and lanes states at 390 px), and probe-clip.js (every card action button, checked for clipping in its card, at 1280, 390 and 360 px; then copies one clip to Overlay 1 and one to Overlay 2).
+
+Correction: the Panel Report above says "Cairo see the next line". Cairo's verdict arrived after that entry was written: Cairo OBJECT (F2 overlay evidence missing; F3 the export length 34.4 s against the UI total 33.3 s in an earlier run, unexplained; F5 clips 7, 9 and 11 not numbered). The R2 Panel Report is therefore eight of eight OBJECT.
+
+| Figure | After M10 (1e386ee) | After M11 |
+|---|---|---|
+| Card action buttons clipped (probe-clip, 1280 px, 4 cards, 16 buttons) | 1 per card ("Re" for Remove) | 0 of 16 |
+| Card action buttons clipped (390 px, 20 buttons; 360 px, 20 buttons) | not probed | 0 and 0 |
+| Overlay copies visible in the lanes, harness step 08 (desktop and phone) | 0 (harness selector matched nothing) | 2 segments (one on Overlay 1, one on Overlay 2) |
+| Drag hint on the empty Scenes tab | shown | hidden until a scene exists |
+| Footer shortcut text | Ctrl+Z, Ctrl+Y | Ctrl/Cmd+Z, Ctrl/Cmd+Y |
+| Tab state | class only | aria-pressed true or false on each tab (probe: true, false, false) |
+| Scenes tab name | "Scenes 9 +1" visible | same visible text; accessible name "Scenes 9, 1 waiting to be added" |
+| Silence segments in the lanes | empty hatch | the word "Silence" in 12 px ink (text colour var(--text)); numbers still skip silence |
+| Sideways overflow, both sizes | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Text under 12 px, both sizes | 0 | 0 (an 11 px label introduced by this move was caught by the desktop run and set to 12 px before this figure) |
+| Inputs under 16 px | 0 | 0 |
+| Loaded-state contrast under 4.5:1 (scenes, trim, lanes) | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+| Speech status (desktop, state 05) | "Find speech: 3 scenes split into 3 speech sections and 2 silence sections" | same |
+
+Harness fault found and fixed: the copy buttons were selected by the title "Copy to track B" and "Copy to track C", which were removed in 65ccd7d (M3). Since M3 the overlay step of the harness had copied nothing, and its "0 segBC" figures in the M3 to M10 records measured the harness, not the overlay code. The overlay copy path itself was exercised by probe-overlay-free runs (copy, undo and redo in the earlier probes); the harness now selects the current titles, and step 08 shows 2 segments at both sizes.
+
+Figures that now need the final re-measure (step 2g): the export length against the UI total (Cairo F3, F40).
+
+Frontier after M11: closed F32 (card clipping: grid, probed), F33 (drag hint), F34 (Ctrl/Cmd), F35 (tab state), F36 (silence text in forced colours and lanes), F37 (harness selector, with the window the fault was open). Open: F38 (monitor position on the phone, Aristotle F3, design question), F39 (Find speech is glossed only by a title, Holmes F3 and Aristotle F1: the status line reports the counts but does not say what the detector does), F40 (export 34.4 s against UI total 33.3 s, Cairo F3: unexplained, to reconcile at the final state), F41 (Overlay lanes show clips only after a copy, and the overlay state is not in the first screen; Shklovsky F2 on the silence card below the fold after Find speech, open), F27 (Tab stops per card), F16, F24, F26, F-deploy.
