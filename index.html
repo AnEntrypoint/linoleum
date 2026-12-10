@@ -12,212 +12,130 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Linear Scene Editor</title>
+<title>Linoleum</title>
 <style>
-  :root{
-    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --border:#2a2f3a;
-    --text:#e8eaed; --sub:#8b93a3; --accent:#5b8cff; --accent2:#37e0a5;
-    --danger:#ff5c5c; --radius:10px;
-  }
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#e8eaed;--sub:#8b93a3;--accent:#5b8cff;--accent2:#37e0a5;--danger:#ff5c5c;--radius:10px;}
   *{box-sizing:border-box;}
   html,body{height:100%;}
-  body{
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    display:flex; flex-direction:column; height:100vh; overflow:hidden;
-  }
-  #app{display:flex; flex-direction:column; flex:1; min-height:0;}
-  header{
-    padding:10px 16px; border-bottom:1px solid var(--border);
-    display:flex; align-items:center; gap:16px; background:var(--panel);
-    flex-shrink:0;
-  }
-  header h1{font-size:15px; font-weight:600; margin:0; letter-spacing:.3px; white-space:nowrap;}
-  header .sep{width:1px; height:22px; background:var(--border);}
-  .dropzone{
-    flex:1; border:1.5px dashed var(--border); border-radius:8px; padding:8px 14px;
-    font-size:13px; color:var(--sub); display:flex; align-items:center; gap:10px;
-    cursor:pointer; transition:border-color .15s, color .15s;
-  }
-  .dropzone.drag{border-color:var(--accent); color:var(--text);}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;}
+  #app{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .root{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent2);z-index:999;transition:width .15s linear;}
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
+  .brand h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.3px;white-space:nowrap;}
+  .import-bar{flex:1 1 300px;min-width:0;}
+  .dropzone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px dashed var(--border);border-radius:8px;padding:6px 8px;min-width:0;transition:border-color .15s;}
+  .dropzone.drag{border-color:var(--accent);}
   .dropzone input[type=file]{display:none;}
-  .dropzone button{
-    background:var(--accent); border:none; color:#fff; padding:6px 12px; border-radius:6px;
-    font-size:12.5px; cursor:pointer; font-weight:600;
-  }
-  .dropzone .url-input{
-    background:var(--panel2); border:1px solid var(--border); color:var(--text);
-    border-radius:6px; padding:6px 8px; font-size:12.5px; flex:1; min-width:120px;
-  }
-  .status{font-size:12px; color:var(--sub); white-space:nowrap;}
-  .status.busy{color:var(--accent2);}
-
-  .main{flex:1; display:flex; overflow:hidden; min-height:0;}
-
-  .stack-panel{
-    width:280px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--border);
-    display:flex; flex-direction:column; overflow:hidden;
-  }
-  .stack-header{
-    padding:10px 12px; border-bottom:1px solid var(--border); font-size:12px;
-    color:var(--sub); text-transform:uppercase; letter-spacing:.6px;
-    display:flex; justify-content:space-between; align-items:center;
-  }
-  .stack-list{flex:1; overflow-y:auto; padding:8px;}
-  .scene-card{
-    background:var(--panel2); border:1px solid var(--border); border-radius:8px;
-    margin-bottom:8px; padding:8px; cursor:grab; display:flex; gap:8px;
-    align-items:center; transition:border-color .12s, transform .12s;
-  }
-  .scene-card.dragging{opacity:.35;}
-  .scene-card.dragover{border-color:var(--accent);}
-  .scene-card.active{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
-  .scene-card.disabled{opacity:.4;}
-  .scene-card.silence{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, var(--panel2));}
-  .scene-card.silence.disabled{opacity:.35;}
-  .scene-card.silence .meta .idx{color:var(--danger);}
-  .scene-card .thumb{
-    width:56px; height:32px; border-radius:4px; background:#000 center/cover no-repeat;
-    flex-shrink:0; border:1px solid var(--border);
-  }
-  .scene-card .meta{flex:1; min-width:0;}
-  .scene-card .meta .idx{font-size:11px; color:var(--sub);}
-  .scene-card .meta .dur{font-size:12.5px; font-weight:600;}
-  .scene-card .actions{display:flex; gap:4px; flex-shrink:0;}
-  .scene-card .actions button{
-    background:transparent; border:1px solid var(--border); color:var(--sub);
-    width:22px; height:22px; border-radius:5px; cursor:pointer; font-size:12px;
-    display:flex; align-items:center; justify-content:center; line-height:1;
-  }
-  .scene-card .actions button:hover{color:var(--text); border-color:var(--accent);}
-  .scene-card .actions button.off{color:var(--danger); border-color:var(--danger);}
-
-  .stack-footer{padding:10px 12px; border-top:1px solid var(--border); font-size:12px; color:var(--sub);}
-
-  .preview-panel{flex:1; display:flex; flex-direction:column; min-width:0; background:#000;}
-  .preview-stage{flex:1; display:flex; align-items:center; justify-content:center; position:relative; min-height:0; background:#000;}
-  .preview-stage video{max-width:100%; max-height:100%;}
-  .empty-hint{color:var(--sub); font-size:13px; text-align:center; padding:40px;}
-  .transport{
-    background:var(--panel); border-top:1px solid var(--border);
-    display:flex; align-items:stretch; flex-shrink:0;
-  }
-  .transport-controls{
-    display:flex; align-items:center; gap:12px; padding:10px 16px;
-    border-right:1px solid var(--border); flex-shrink:0;
-  }
-  .transport-controls button{
-    background:var(--panel2); border:1px solid var(--border); color:var(--text);
-    width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:14px;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .transport-controls button.play{background:var(--accent); border-color:var(--accent);}
-  .timeline-wrap{flex:1; display:flex; flex-direction:column; gap:3px;}
-  .timeline{position:relative; height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; display:flex;}
-  .timeline .seg{height:100%; box-shadow:inset -1px 0 0 var(--bg); box-sizing:border-box;}
+  .url-input{flex:1 1 160px;min-width:0;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .btn:hover:not(:disabled){border-color:var(--accent);}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.outline{background:transparent;border-color:var(--accent);color:var(--accent);}
+  .btn.export{background:var(--accent2);border-color:var(--accent2);color:#0a0f0c;}
+  .ratio-select{min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:0 8px;font-size:16px;}
+  .workspace{flex:1;min-height:0;display:flex;flex-direction:column;}
+  .pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);overflow:hidden;}
+  .pane-head{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;}
+  .pane-foot{padding:10px 12px;border-top:1px solid var(--border);font-size:12px;color:var(--sub);}
+  .stack-list{flex:1;overflow-y:auto;padding:8px;}
+  .monitor{display:flex;flex-direction:column;min-width:0;min-height:0;background:#000;flex:0 0 42vh;}
+  .preview-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;}
+  .preview-stage video{max-width:100%;max-height:100%;}
+  .overlay-canvas{position:absolute;inset:0;max-width:100%;max-height:100%;margin:auto;pointer-events:none;}
+  .offscreen-track-video{display:none;}
+  .empty-hint{color:var(--sub);font-size:13px;text-align:center;padding:24px;}
+  .transport{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
+  .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
+  .play-btn.play{background:var(--accent);border-color:var(--accent);}
+  .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
+  .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);}
+  .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;}
+  .track-row + .track-row{border-top:1px solid var(--border);}
+  .track-label{width:18px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:center;}
+  .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .timeline{position:relative;height:10px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;}
+  .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
   .timeline .seg:last-child{box-shadow:none;}
   .timeline .seg.disabled{opacity:.25;}
-  .timeline-labels{display:flex; justify-content:space-between; font-size:11px; color:var(--sub);}
-
-  .overlay-canvas{position:absolute; inset:0; max-width:100%; max-height:100%; margin:auto; pointer-events:none;}
-  .offscreen-track-video{display:none;}
-  .level-meter{width:70px; height:14px; border-radius:3px; border:1px solid var(--border); flex-shrink:0;}
-  .tracks-col{position:relative; flex:1; display:flex; flex-direction:column; padding:6px 16px 10px;}
-  .track-row{display:flex; align-items:center; gap:10px; padding:4px 0;}
-  .track-row + .track-row{border-top:1px solid var(--border);}
-  .track-label{width:16px; flex-shrink:0; font-size:11px; font-weight:700; color:var(--sub); text-align:center;}
-  .timeline-bc{position:relative; height:14px; background:var(--panel2); border-radius:4px; flex:1;}
-  .shared-playhead{position:absolute; top:0; bottom:0; width:2px; background:#fff; pointer-events:none;}
-  .seg-bc{position:absolute; top:0; height:100%; border-radius:3px; cursor:grab; box-shadow:inset 0 0 0 1px var(--bg);}
-
-  .trim-panel{
-    width:320px; flex-shrink:0; background:var(--panel); border-left:1px solid var(--border);
-    display:flex; flex-direction:column; overflow-y:auto;
-  }
-  .trim-header{padding:10px 12px; border-bottom:1px solid var(--border); font-size:12px; color:var(--sub); text-transform:uppercase; letter-spacing:.6px;}
-  .trim-body{padding:12px; display:flex; flex-direction:column; gap:14px;}
-  .trim-empty{padding:20px 12px; color:var(--sub); font-size:13px;}
-  .field label{font-size:11px; color:var(--sub); display:block; margin-bottom:4px;}
-  .field .val{font-size:13px; font-weight:600; font-variant-numeric:tabular-nums;}
-  .clip-preview{width:100%; border-radius:6px; background:#000; max-height:140px;}
-  .trim-track{
-    position:relative; height:44px; background:var(--panel2); border-radius:6px; overflow:hidden;
-    border:1px solid var(--border); cursor:pointer;
-  }
-  .trim-track .thumbs{position:absolute; inset:0; display:flex;}
-  .trim-track .thumbs img{height:100%; flex:1; object-fit:cover; opacity:.55;}
-  .trim-track .range{position:absolute; top:0; bottom:0; background:rgba(91,140,255,.28); border-left:2px solid var(--accent); border-right:2px solid var(--accent);}
-  .trim-track .handle{
-    position:absolute; top:0; bottom:0; width:10px; background:var(--accent); cursor:ew-resize;
-    display:flex; align-items:center; justify-content:center; border-radius:3px;
-  }
-  .trim-track .handle::after{content:''; width:2px; height:16px; background:#fff; opacity:.8; border-radius:1px;}
-  .trim-track .playhead2{
-    position:absolute; top:-2px; bottom:-2px; width:2px; background:#fff;
-    box-shadow:0 0 4px rgba(255,255,255,.9); pointer-events:none; z-index:2;
-  }
+  .timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
+  .timeline-bc{position:relative;height:14px;background:var(--panel2);border-radius:4px;flex:1;}
+  .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
+  .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
+  .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
+  .scene-card.dragging{opacity:.35;}
+  .scene-card.dragover{border-color:var(--accent);}
+  .scene-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
+  .scene-card.disabled{opacity:.4;}
+  .scene-card.silence{border-color:var(--danger);background:color-mix(in srgb, var(--danger) 14%, var(--panel2));}
+  .scene-card.silence.disabled{opacity:.35;}
+  .scene-card.silence .meta .idx{color:var(--danger);}
+  .scene-card .thumb{width:56px;height:32px;border-radius:4px;background:#000 center/cover no-repeat;flex-shrink:0;border:1px solid var(--border);}
+  .scene-card .meta{flex:1;min-width:0;}
+  .scene-card .meta .idx{font-size:12px;color:var(--sub);}
+  .scene-card .meta .dur{font-size:13px;font-weight:600;}
+  .scene-card .actions{display:flex;gap:4px;flex-shrink:0;}
+  .scene-card .actions button{background:transparent;border:1px solid var(--border);color:var(--sub);width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .scene-card .actions button:hover{color:var(--text);border-color:var(--accent);}
+  .scene-card .actions button.off{color:var(--danger);border-color:var(--danger);}
+  .trim-panel{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;}
+  .trim-header{padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;}
+  .trim-body{padding:12px;display:flex;flex-direction:column;gap:14px;}
+  .trim-empty{padding:20px 12px;color:var(--sub);font-size:13px;}
+  .field label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px;}
+  .field .val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}
   .field .val.scrub-time{color:var(--accent2);}
-  .scrub-preview{background:#000; border-radius:6px; overflow:hidden; border:1px solid var(--border);}
-  .scrub-preview canvas{width:100%; height:auto; display:block;}
-  .trim-actions{display:flex; gap:8px;}
-  .trim-actions button{
-    flex:1; background:var(--panel2); border:1px solid var(--border); color:var(--text);
-    padding:8px; border-radius:6px; font-size:12.5px; cursor:pointer;
-  }
+  .trim-track{position:relative;height:44px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;}
+  .trim-track .thumbs{position:absolute;inset:0;display:flex;}
+  .trim-track .thumbs img{height:100%;flex:1;object-fit:cover;opacity:.55;}
+  .trim-track .range{position:absolute;top:0;bottom:0;background:rgba(91,140,255,.28);border-left:2px solid var(--accent);border-right:2px solid var(--accent);}
+  .trim-track .handle{position:absolute;top:0;bottom:0;width:10px;background:var(--accent);cursor:ew-resize;display:flex;align-items:center;justify-content:center;border-radius:3px;}
+  .trim-track .handle::after{content:'';width:2px;height:16px;background:#fff;opacity:.8;border-radius:1px;}
+  .trim-track .playhead2{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9);pointer-events:none;z-index:2;}
+  .scrub-preview{background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
+  .scrub-preview canvas{width:100%;height:auto;display:block;}
+  .trim-actions{display:flex;gap:8px;}
+  .trim-actions button{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:6px;font-size:14px;cursor:pointer;}
   .trim-actions button:hover{border-color:var(--accent);}
-  .trim-actions button.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
-
-  .fit-options{display:flex; gap:6px;}
-  .fit-btn{
-    flex:1; background:var(--panel2); border:1px solid var(--border); color:var(--sub);
-    padding:7px 4px; border-radius:6px; font-size:12px; cursor:pointer; text-transform:capitalize;
-  }
-  .fit-btn:hover{border-color:var(--accent); color:var(--text);}
-  .fit-btn.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
-
-  .ratio-select{
-    background:var(--panel2); border:1px solid var(--border); color:var(--text);
-    border-radius:6px; padding:6px 8px; font-size:12.5px; cursor:pointer;
-  }
-
-  .export-btn{
-    background:var(--accent2); border:none; color:#0a0f0c; padding:7px 14px; border-radius:6px;
-    font-size:12.5px; cursor:pointer; font-weight:700; white-space:nowrap;
-  }
-  .export-btn:disabled{opacity:.5; cursor:not-allowed;}
-
-  .speech-btn{
-    background:transparent; border:1px solid var(--accent); color:var(--accent); padding:7px 14px;
-    border-radius:6px; font-size:12.5px; cursor:pointer; font-weight:700; white-space:nowrap;
-  }
-  .speech-btn:hover:not(:disabled){background:var(--accent); color:#fff;}
-  .speech-btn:disabled{opacity:.5; cursor:not-allowed;}
-
-  ::-webkit-scrollbar{width:8px; height:8px;}
-  ::-webkit-scrollbar-thumb{background:var(--border); border-radius:4px;}
+  .trim-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .fit-options{display:flex;gap:6px;}
+  .fit-btn{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--sub);padding:7px 4px;border-radius:6px;font-size:14px;cursor:pointer;text-transform:capitalize;}
+  .fit-btn:hover{border-color:var(--accent);color:var(--text);}
+  .fit-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .statusbar{display:flex;align-items:center;min-height:32px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);}
+  .status{font-size:12px;color:var(--sub);overflow-wrap:anywhere;}
+  .status.busy{color:var(--accent2);}
+  .tabbar{display:none;}
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-
-  .modal-backdrop{
-    position:fixed; inset:0; background:rgba(0,0,0,.6);
-    display:flex; align-items:center; justify-content:center; z-index:1000;
-  }
-  .modal{
-    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
-    padding:20px; width:420px; max-width:90vw;
-  }
-  .modal-title{font-size:14px; font-weight:600; margin-bottom:14px; word-break:break-all;}
-  .modal-options{display:flex; flex-direction:column; gap:8px;}
-  .modal-option{
-    background:var(--panel2); border:1px solid var(--border); border-radius:8px;
-    padding:10px 12px; text-align:left; cursor:pointer; color:var(--text);
-  }
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;width:420px;max-width:90vw;}
+  .modal-title{font-size:14px;font-weight:600;margin-bottom:14px;word-break:break-all;}
+  .modal-options{display:flex;flex-direction:column;gap:8px;}
+  .modal-option{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--text);min-height:44px;}
   .modal-option:hover{border-color:var(--accent);}
-  .modal-option-title{font-size:13px; font-weight:600;}
-  .modal-option-desc{font-size:11.5px; color:var(--sub); margin-top:2px;}
-
-  .progress-bar{
-    position:fixed; top:0; left:0; height:2px; background:var(--accent2); z-index:999;
-    transition:width .15s linear;
+  .modal-option-title{font-size:14px;font-weight:600;}
+  .modal-option-desc{font-size:12px;color:var(--sub);margin-top:2px;}
+  @media (min-width:720px){
+    .workspace{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"scenes monitor trim" "scenes lanes trim" "status status status";}
+    .pane-scenes{grid-area:scenes;border-right:1px solid var(--border);}
+    .monitor{grid-area:monitor;flex:none;min-height:0;}
+    .pane-lanes{grid-area:lanes;}
+    .pane-trim{grid-area:trim;border-left:1px solid var(--border);}
+    .statusbar{grid-area:status;}
+  }
+  @media (max-width:719px){
+    .workspace > .pane{display:none;}
+    .workspace[data-pane="scenes"] > .pane-scenes,
+    .workspace[data-pane="trim"] > .pane-trim,
+    .workspace[data-pane="lanes"] > .pane-lanes{display:flex;flex:1 1 auto;}
+    .pane-trim{overflow-y:auto;}
+    .tabbar{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);}
+    .tabbar button{flex:1;min-height:56px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
+    .tabbar button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent);}
   }
 </style>
 </head>
@@ -266,6 +184,7 @@ const state = {
   speechScanning: false,
   speechScanProgress: 0,
   pendingImport: null,
+  pane: "scenes",
 
   tracksBC: {
     B: { scenes: [], order: [] },
@@ -1936,98 +1855,108 @@ function TrimPanel() {
   );
 }
 
+function setPane(pane) {
+  state.pane = pane;
+  render();
+}
+
+function TabBar() {
+  const enabledCount = orderedScenes().filter(s => s.enabled).length;
+  return (
+    <nav class="tabbar">
+      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{`Scenes ${enabledCount}`}</button>
+      <button class={state.pane === "trim" ? "on" : ""} onclick={() => setPane("trim")}>Trim</button>
+      <button class={state.pane === "lanes" ? "on" : ""} onclick={() => setPane("lanes")}>Tracks</button>
+    </nav>
+  );
+}
+
 function App() {
   const list = orderedScenes();
-  const activeScene = getScene(state.activeSceneId);
+  const enabledCount = list.filter(s => s.enabled).length;
+  const exportReady = enabledCount > 0 && !state.exporting && !state.speechScanning;
 
   return (
-    <div class="root" style="display:contents">
+    <div class="root">
       {state.busy && <div class="progress-bar" style={`width:${state.progress}%`}></div>}
-      <header>
-        <h1>Linear Scene Editor</h1>
-        <div class="sep"></div>
-        <div
-          class={`dropzone ${state.dragOverPage ? "drag" : ""}`}
-          ondragover={(e) => { e.preventDefault(); }}
-          ondrop={(e) => {
-            e.preventDefault();
-            if (state.pendingImport) return;
-            const f = e.dataTransfer.files && e.dataTransfer.files[0];
-            if (f) loadFile(f);
-          }}
-        >
-          <button disabled={!!state.pendingImport} onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clip" : "Choose file"}</button>
-          <input id="fileInput" type="file" accept="video/*" disabled={!!state.pendingImport} onchange={(e) => {
-            const f = e.target.files[0];
-            if (f) loadFile(f);
-            e.target.value = "";
-          }} />
-          <input class="url-input" placeholder="...or paste a video URL and press Enter" type="text" disabled={!!state.pendingImport}
-            onkeydown={(e) => { if (e.key === "Enter") { loadURL(e.target.value.trim()); e.target.value = ""; } }} />
-          <span>drag more clips in to append them to the stack</span>
+      <header class="topbar">
+        <div class="brand"><h1>Linoleum</h1></div>
+        <div class="import-bar">
+          <div
+            class={`dropzone ${state.dragOverPage ? "drag" : ""}`}
+            ondragover={(e) => { e.preventDefault(); }}
+            ondrop={(e) => {
+              e.preventDefault();
+              if (state.pendingImport) return;
+              const f = e.dataTransfer.files && e.dataTransfer.files[0];
+              if (f) loadFile(f);
+            }}
+          >
+            <button class="btn primary" disabled={!!state.pendingImport} onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clip" : "Choose file"}</button>
+            <input id="fileInput" type="file" accept="video/*" disabled={!!state.pendingImport} onchange={(e) => {
+              const f = e.target.files[0];
+              if (f) loadFile(f);
+              e.target.value = "";
+            }} />
+            <input class="url-input" placeholder="or paste a video URL" type="text" disabled={!!state.pendingImport}
+              onkeydown={(e) => { if (e.key === "Enter") { loadURL(e.target.value.trim()); e.target.value = ""; } }} />
+          </div>
         </div>
-        <div class="sep"></div>
-        <button title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>{"Undo"}</button>
-        <button title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>{"Redo"}</button>
-        <div class="sep"></div>
-        <button class="speech-btn" title="Split all clips into speech and silence segments (RNNoise VAD) — silence stays in the stack, highlighted red"
-          disabled={!list.filter(s => s.enabled).length || state.speechScanning || state.exporting}
-          onclick={() => speechSplitEdit()}>
-          {state.speechScanning ? `Screening... ${state.speechScanProgress}%` : "Mark Speech"}
-        </button>
-        <div class="sep"></div>
-        <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
-          {CANVAS_RATIOS.map(r => (
-            <option value={r.id} selected={r.id === state.canvasRatio}>{r.label}</option>
-          ))}
-        </select>
-        <button class="export-btn" disabled={!list.filter(s => s.enabled).length || state.exporting || state.speechScanning} onclick={exportVideo}>
-          {state.exporting ? `Rendering... ${state.exportProgress}%` : "Download video"}
-        </button>
-        <div class="sep"></div>
-        <div class={`status ${state.busy ? "busy" : ""}`}>{state.status}</div>
+        <div class="toolbar">
+          <button class="btn" title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>Undo</button>
+          <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
+          <button class="btn outline" title="Split every enabled clip into speech and silence (RNNoise VAD)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
+            {state.speechScanning ? `Screening... ${state.speechScanProgress}%` : "Mark Speech"}
+          </button>
+          <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
+            {CANVAS_RATIOS.map(r => (
+              <option value={r.id} selected={r.id === state.canvasRatio}>{r.label}</option>
+            ))}
+          </select>
+          <button class="btn export" disabled={!exportReady} onclick={exportVideo}>
+            {state.exporting ? `Rendering... ${state.exportProgress}%` : "Download video"}
+          </button>
+        </div>
       </header>
 
-      <div class="main">
-        <div class="stack-panel">
-          <div class="stack-header">
-            <span>Scene Stack ({list.filter(s=>s.enabled).length}/{list.length})</span>
-          </div>
+      <div class="workspace" data-pane={state.pane}>
+        <section class="pane pane-scenes">
+          <div class="pane-head"><span>Scenes ({enabledCount}/{list.length})</span></div>
           <div class="stack-list">
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="stack-footer">Drag cards to reorder playback sequence.</div>
-        </div>
+          <div class="pane-foot">Drag cards to reorder the sequence.</div>
+        </section>
 
-        <div class="preview-panel">
+        <section class="monitor">
           <div class="preview-stage">
-            <video id="mainVideo"
-              style={state.scenes.length ? "" : "display:none"}
-            ></video>
+            <video id="mainVideo" style={state.scenes.length ? "" : "display:none"}></video>
             <canvas id="overlayCanvas" class="overlay-canvas" style={state.scenes.length ? "" : "display:none"}></canvas>
             <video id="trackVideoB" class="offscreen-track-video" playsinline preload="auto"></video>
             <video id="trackVideoC" class="offscreen-track-video" playsinline preload="auto"></video>
-            {!state.scenes.length && <div class="empty-hint">Load a video to begin scene detection.<br/>Scenes will appear in the stack on the left.</div>}
+            {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.</div>}
           </div>
           <div class="transport">
-            <div class="transport-controls">
-              <button class={state.isPlaying ? "" : "play"} onclick={togglePlay} title={state.isPlaying ? "Stop" : "Play sequence"} aria-label={state.isPlaying ? "Stop" : "Play sequence"}>
-                {state.isPlaying ? "■" : "▶"}
-              </button>
-              <canvas id="levelMeter" class="level-meter" title="Audio level"></canvas>
-            </div>
-            <div class="tracks-col">
-              {TimelineTrack("A")}
-              {TimelineTrack("B")}
-              {TimelineTrack("C")}
-              <div class="shared-playhead" style={`left:${sharedPlayheadPct()}%`}></div>
-            </div>
+            <button class={`play-btn ${state.isPlaying ? "" : "play"}`} onclick={togglePlay} title={state.isPlaying ? "Stop" : "Play sequence"} aria-label={state.isPlaying ? "Stop" : "Play sequence"}>
+              {state.isPlaying ? "■" : "▶"}
+            </button>
+            <canvas id="levelMeter" class="level-meter" title="Audio level"></canvas>
           </div>
-        </div>
+        </section>
 
-        {TrimPanel()}
+        <section class="pane pane-lanes">
+          {TimelineTrack("A")}
+          {TimelineTrack("B")}
+          {TimelineTrack("C")}
+          <div class="shared-playhead" style={`left:${sharedPlayheadPct()}%`}></div>
+        </section>
+
+        <section class="pane pane-trim">{TrimPanel()}</section>
+
+        <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`}>{state.status}</span></div>
       </div>
+      {TabBar()}
       {state.pendingImport && ImportModeModal()}
     </div>
   );
