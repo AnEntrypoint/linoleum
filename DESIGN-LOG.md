@@ -640,3 +640,35 @@ Consequence: the phone queue scrolls when many files wait; the status bar takes 
 Fence: the import, the copy, the reorder, the speech detection and the export are unchanged; the overlay clips are the same elements, only visible.
 Frontier effect: closes the overlay lanes (new F43, from the R3 Cairo F1 evidence), the status cut (F44), the queue (F45), the mode glosses (F46), the toggle state (F47), the silence segment (F48), the manifest claim (F49), the footer breaks (F50) and the silence card scroll edge (F51). Declines Bringhurst F3, Holmes F4 and Shklovsky F3 with the reasons above. Keeps F40, F16, F24, F26, F-deploy, F38 (monitor, kept below the stack).
 Mode field: Advanced pole: every overlay clip is visible in its lane and every explanation reaches a touch user. Acceptable pole: the phone status is whole and the queue leaves the stack at least two cards.
+
+## Measurement after M13 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, scan-contrast-loaded.js, probe-clip.js at 1280, 390 and 360 px, probe-bc.js (overlay geometry after a copy), and probe-status.js (phone status against the tab bar).
+
+| Figure | After M12 (5bc40b7) | After M13 |
+|---|---|---|
+| Overlay lane clip height (probe-bc, 1280 px) | 0 px (flex:1 gave the lane a basis of 0; the clip was drawn at zero height) | 44 px; lane row 53 px |
+| Overlay clips visible in the lanes (desktop-08 screenshot) | not visible | visible (grey clip in Overlay 1, labelled 1) |
+| Phone status line vs tab bar (probe-status, 390 px) | text bottom under the tab bar (R3 Mace, Aristotle, Krug, Holmes, Shklovsky, Bringhurst, Cairo) | text bottom 783 px, tab bar top 787 px: fully above |
+| Phone queue with one file waiting (probe-phone, state 05 stack) | queue uncapped | queue capped at 34vh and scrolls; stack height 332 px with the queue open |
+| Mode descriptions | title attribute only | visible list under the queue heading, three lines |
+| Split + speech description | no network note | adds "The voice detector (RNNoise) loads over the network the first time it runs." |
+| Scene toggle | visible label flipped "In sequence" / "Left out" | visible label "In sequence" with aria-pressed; left-out card dimmed |
+| Footer key phrases | break mid-phrase at 1280 px | non-breaking within each phrase |
+| Silence segment at 0.1 s | no hatch | min width 6 px (hatch visible; the label clips at that width, the stack card carries the word) |
+| Silence card after a run | scrolled to the nearest edge (action row cut at the bottom in the R3 screenshot) | scrolled to the centre |
+| Manifest description | "Linear Scene Editor: a browser-only video editor" | "Linear Scene Editor: a video editor that runs in the browser" |
+| Card clipping (probe-clip, 1280 / 390 / 360) | 0 | 0 of 16; 0 of 16; 0 of 20 |
+| Sideways overflow, both sizes, 15 states | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 (desktop) | 0 (the first M13 build gave 36 px overlay clips, 1 to 2 per state; the lane was then set to 44 px and the count returned to 0) |
+| Text under 12 px | 0 | 0 |
+| Inputs under 16 px | 0 | 0 |
+| Loaded-state contrast under 4.5:1 | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+
+Figures that do not reconcile, recorded for F16: the phone run gave "3 scenes split into 3 speech sections and 2 silence sections" (state 05 of the harness), the probe's Split + speech run gave "5 scenes split into 1 speech section and 5 silence sections" and "5 scenes split into 1 speech section and 4 silence sections", so the counts vary run to run.
+
+Caught by the probe, not by the earlier measurements: M5 to M12 reported the overlay copies as present (segBC 2) while the lanes had zero height. The earlier probes counted elements. From M13 the overlay probe reads each clip's rectangle. The harness and the probes now agree with the screenshot.
+
+Frontier after M13: closed F43 (overlay lanes), F44 (status cut), F45 (queue takes the stack), F46 (mode glosses visible), F47 (toggle state), F48 (silence segment), F49 (manifest claim), F50 (footer phrases), F51 (silence card scroll). Declined: Bringhurst F3 (one count, three forms: each answers a different question), Holmes F4 (overlay explained on the Tracks tab; a card note would cost 44 px per card), Shklovsky F3 (the card grid is a common pattern and not a measured defect). Still open: F40 (export length 34.4 s against the UI total 33.3 s), F16 (counts vary), F24 (share queue POST path), F26 (speech on real audio: no offline tool), F-deploy (no deploy target), F38 (phone monitor below the stack: kept).

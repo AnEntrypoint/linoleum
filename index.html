@@ -66,7 +66,7 @@
   .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:36px;}
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
 .timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
-  .timeline-bc{position:relative;height:36px;background:var(--panel2);border-radius:4px;flex:1;}
+  .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
   .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
   .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
@@ -78,6 +78,7 @@
   .scene-card.silence.disabled{opacity:.35;}
   .scene-card.silence .meta .idx{color:var(--text);}
   .seg.silence span{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%;}
+  .seg.silence{min-width:6px;}
   .scene-card .thumb{width:56px;height:32px;border-radius:4px;background:#000 center/cover no-repeat;flex-shrink:0;border:1px solid var(--border);}
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
@@ -117,14 +118,16 @@
   .fit-btn{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--sub);padding:7px 4px;border-radius:6px;font-size:14px;cursor:pointer;text-transform:capitalize;}
   .fit-btn:hover{border-color:var(--accent);color:var(--text);}
   .fit-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
-  .statusbar{display:flex;align-items:center;min-height:32px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);}
+  .statusbar{display:flex;align-items:center;min-height:32px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
   .status{font-size:12px;color:var(--sub);overflow-wrap:anywhere;}
   .status.busy{color:var(--accent2);}
   .tabbar{display:none;}
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);}
+  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);max-height:34vh;overflow-y:auto;}
+  .mode-keys{margin:0;padding:0;list-style:none;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:2px;}
+  .mode-keys b{color:var(--text);font-weight:600;}
   .queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
   .queue-all{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
   .queue-all-label{margin-right:2px;}
@@ -184,7 +187,7 @@ const CANVAS_RATIOS = [
 const IMPORT_MODES = [
   { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
   { id: "split", short: "Split", title: "Split into scenes", desc: "Find scene cuts and break the clip into scenes." },
-  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card. The voice detector (RNNoise) loads over the network the first time it runs." },
 ];
 
 const state = {
@@ -1353,7 +1356,7 @@ async function speechSplitEdit(sceneIds = null) {
     ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are the parts the voice detector found no speech in." : ""}`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
-  document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "nearest" });
+  document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
 }
 
 
@@ -1726,7 +1729,7 @@ function SceneCard(scene, index) {
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
           aria-pressed={scene.enabled ? "true" : "false"} aria-label={`Scene ${index + 1} in the sequence`}
           onclick={(e) => { e.stopPropagation(); toggleScene(scene.id); }}>
-          {scene.enabled ? "In sequence" : "Left out"}
+          In sequence
         </button>
         <button title="Remove this scene" aria-label={`Remove scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>Remove</button>
       </div>
@@ -2000,6 +2003,9 @@ function ImportQueue() {
           ))}
         </div>
       </div>
+      <ul class="mode-keys">
+        {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
+      </ul>
       {state.importQueue.map(item => (
         <div class="queue-row">
           <div class="queue-name" title={item.name}>{item.name}</div>
@@ -2062,7 +2068,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
         <section class="monitor">

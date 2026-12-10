@@ -1,7 +1,7 @@
 {
   "name": "Linoleum",
   "short_name": "Linoleum",
-  "description": "Linear Scene Editor: a browser-only video editor",
+  "description": "Linear Scene Editor: a video editor that runs in the browser",
   "id": "./",
   "start_url": "./",
   "scope": "./",
