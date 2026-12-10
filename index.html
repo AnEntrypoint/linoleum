@@ -111,14 +111,16 @@
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:1000;}
-  .modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px;width:420px;max-width:90vw;}
-  .modal-title{font-size:14px;font-weight:600;margin-bottom:14px;word-break:break-all;}
-  .modal-options{display:flex;flex-direction:column;gap:8px;}
-  .modal-option{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;color:var(--text);min-height:44px;}
-  .modal-option:hover{border-color:var(--accent);}
-  .modal-option-title{font-size:14px;font-weight:600;}
-  .modal-option-desc{font-size:12px;color:var(--sub);margin-top:2px;}
+  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);}
+  .queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
+  .queue-all{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
+  .queue-all-label{margin-right:2px;}
+  .queue-row{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
+  .queue-name{font-size:13px;font-weight:600;overflow-wrap:anywhere;}
+  .queue-modes{display:flex;flex-wrap:wrap;gap:4px;}
+  .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
+  .mode-btn:hover{border-color:var(--accent);}
+  .mode-btn.remove{color:var(--sub);}
   @media (min-width:720px){
     .workspace{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"scenes monitor trim" "scenes lanes trim" "status status status";}
     .pane-scenes{grid-area:scenes;border-right:1px solid var(--border);}
@@ -161,9 +163,9 @@ const CANVAS_RATIOS = [
 ];
 
 const IMPORT_MODES = [
-  { id: "asis", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
-  { id: "split", title: "Split into scenes", desc: "Auto-detect cuts and break the clip into scenes." },
-  { id: "split-speech", title: "Split + Mark Speech", desc: "Auto-detect cuts, then split each scene into speech and silence segments — silence stays in the stack, highlighted red." },
+  { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
+  { id: "split", short: "Split", title: "Split into scenes", desc: "Auto-detect cuts and break the clip into scenes." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Mark Speech", desc: "Auto-detect cuts, then split each scene into speech and silence segments — silence stays in the stack, highlighted red." },
 ];
 
 const state = {
@@ -183,7 +185,7 @@ const state = {
   exportProgress: 0,
   speechScanning: false,
   speechScanProgress: 0,
-  pendingImport: null,
+  importQueue: [],
   pane: "scenes",
 
   tracksBC: {
@@ -603,7 +605,6 @@ function addSource(url, name) {
 }
 
 function loadFile(file) {
-  if (state.pendingImport) return;
   if (!file || !file.type.startsWith("video/")) {
     state.status = "Please provide a valid video file";
     render();
@@ -611,25 +612,51 @@ function loadFile(file) {
   }
   const url = URL.createObjectURL(file);
   const source = addSource(url, file.name);
-  state.pendingImport = { sourceId: source.id, url, name: file.name };
-  render();
+  enqueueImport({ sourceId: source.id, url, name: file.name });
 }
 
 function loadURL(url) {
-  if (state.pendingImport) return;
   if (!url) return;
   const name = url.split("/").pop().split("?")[0] || url;
   const source = addSource(url, name);
-  state.pendingImport = { sourceId: source.id, url, name };
+  enqueueImport({ sourceId: source.id, url, name });
+}
+
+function enqueueImport(item) {
+  state.importQueue = state.importQueue.concat([{ ...item, id: nextId() }]);
+  state.pane = "scenes";
+  state.status = `${item.name} is waiting: choose how to add it`;
   render();
 }
 
-async function resolvePendingImport(mode) {
-  const pending = state.pendingImport;
-  if (!pending) return;
-  state.pendingImport = null;
+function dropImport(itemId) {
+  const item = state.importQueue.find(i => i.id === itemId);
+  if (!item) return;
+  state.importQueue = state.importQueue.filter(i => i.id !== itemId);
+  if (!state.scenes.some(s => s.sourceId === item.sourceId)) {
+    state.sources = state.sources.filter(s => s.id !== item.sourceId);
+  }
   render();
+}
 
+function applyImports(mode, itemIds = null) {
+  const ids = itemIds || state.importQueue.map(i => i.id);
+  ids.forEach(id => resolvePendingImport(id, mode));
+}
+
+let importChain = Promise.resolve();
+
+function resolvePendingImport(itemId, mode) {
+  const item = state.importQueue.find(i => i.id === itemId);
+  if (!item) return importChain;
+  state.importQueue = state.importQueue.filter(i => i.id !== itemId);
+  state.status = `Adding ${item.name}...`;
+  render();
+  importChain = importChain.then(() => runImport(item, mode));
+  return importChain;
+}
+
+async function runImport(pending, mode) {
   try {
     let newScenes;
     if (mode === "asis") {
@@ -645,7 +672,6 @@ async function resolvePendingImport(mode) {
     state.status = "Error: " + err.message;
     render();
   }
-  drainShareQueue();
 }
 
 
@@ -1862,12 +1888,41 @@ function setPane(pane) {
 
 function TabBar() {
   const enabledCount = orderedScenes().filter(s => s.enabled).length;
+  const waiting = state.importQueue.length;
   return (
     <nav class="tabbar">
-      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{`Scenes ${enabledCount}`}</button>
+      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} · ${waiting} to add` : `Scenes ${enabledCount}`}</button>
       <button class={state.pane === "trim" ? "on" : ""} onclick={() => setPane("trim")}>Trim</button>
       <button class={state.pane === "lanes" ? "on" : ""} onclick={() => setPane("lanes")}>Tracks</button>
     </nav>
+  );
+}
+
+function ImportQueue() {
+  if (!state.importQueue.length) return null;
+  return (
+    <section class="import-queue" aria-label="Files waiting to be added">
+      <div class="queue-head">
+        <span class="queue-count">{`${state.importQueue.length} waiting`}</span>
+        <div class="queue-all">
+          <span class="queue-all-label">Add all as</span>
+          {IMPORT_MODES.map(m => (
+            <button class="mode-btn" title={m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+          ))}
+        </div>
+      </div>
+      {state.importQueue.map(item => (
+        <div class="queue-row">
+          <div class="queue-name" title={item.name}>{item.name}</div>
+          <div class="queue-modes">
+            {IMPORT_MODES.map(m => (
+              <button class="mode-btn" title={m.desc} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
+            ))}
+            <button class="mode-btn remove" title="Remove this file from the queue" onclick={() => dropImport(item.id)}>Remove</button>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -1882,23 +1937,14 @@ function App() {
       <header class="topbar">
         <div class="brand"><h1>Linoleum</h1></div>
         <div class="import-bar">
-          <div
-            class={`dropzone ${state.dragOverPage ? "drag" : ""}`}
-            ondragover={(e) => { e.preventDefault(); }}
-            ondrop={(e) => {
-              e.preventDefault();
-              if (state.pendingImport) return;
-              const f = e.dataTransfer.files && e.dataTransfer.files[0];
-              if (f) loadFile(f);
-            }}
-          >
-            <button class="btn primary" disabled={!!state.pendingImport} onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clip" : "Choose file"}</button>
-            <input id="fileInput" type="file" accept="video/*" disabled={!!state.pendingImport} onchange={(e) => {
-              const f = e.target.files[0];
-              if (f) loadFile(f);
+          <div class={`dropzone ${state.dragOverPage ? "drag" : ""}`} ondragover={(e) => { e.preventDefault(); }}>
+            <button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clips" : "Choose files"}</button>
+            <input id="fileInput" type="file" accept="video/*" multiple onchange={(e) => {
+              const files = Array.from(e.target.files || []);
               e.target.value = "";
+              files.forEach(f => loadFile(f));
             }} />
-            <input class="url-input" placeholder="or paste a video URL" type="text" disabled={!!state.pendingImport}
+            <input class="url-input" placeholder="or paste a video URL" type="text"
               onkeydown={(e) => { if (e.key === "Enter") { loadURL(e.target.value.trim()); e.target.value = ""; } }} />
           </div>
         </div>
@@ -1922,6 +1968,7 @@ function App() {
       <div class="workspace" data-pane={state.pane}>
         <section class="pane pane-scenes">
           <div class="pane-head"><span>Scenes ({enabledCount}/{list.length})</span></div>
+          {ImportQueue()}
           <div class="stack-list">
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
@@ -1957,26 +2004,6 @@ function App() {
         <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`}>{state.status}</span></div>
       </div>
       {TabBar()}
-      {state.pendingImport && ImportModeModal()}
-    </div>
-  );
-}
-
-function ImportModeModal() {
-  const name = state.pendingImport.name;
-  return (
-    <div class="modal-backdrop">
-      <div class="modal">
-        <div class="modal-title">How should "{name}" be added?</div>
-        <div class="modal-options">
-          {IMPORT_MODES.map(m => (
-            <button class="modal-option" onclick={() => resolvePendingImport(m.id)}>
-              <div class="modal-option-title">{m.title}</div>
-              <div class="modal-option-desc">{m.desc}</div>
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
@@ -2050,20 +2077,12 @@ window.addEventListener("dragleave", () => { state.dragOverPage = false; });
 window.addEventListener("drop", (e) => {
   e.preventDefault();
   state.dragOverPage = false;
-  const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (f) loadFile(f);
+  enqueueImports(Array.from((e.dataTransfer && e.dataTransfer.files) || []).map(file => ({ file })));
 });
 
-const shareQueue = [];
 
 function enqueueImports(items) {
-  shareQueue.push(...items);
-  drainShareQueue();
-}
-
-function drainShareQueue() {
-  while (shareQueue.length && !state.pendingImport) {
-    const item = shareQueue.shift();
+  for (const item of items) {
     if (item.file) loadFile(item.file);
     else loadURL(item.url);
   }
