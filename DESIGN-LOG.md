@@ -317,3 +317,26 @@ Consequence: the lanes take more height (three rows of 44 px plus the A timeline
 Fence: each clip's drag and scrub handlers stay; the B and C positions still come from trimIn over track A's length (per AGENTS.md); the copy, toggle and remove controls on overlay clips are unchanged.
 Frontier effect: closes F10 (lane height and labels), F11 (silence in the lanes), and the shared-playhead misalignment recorded in M1. Opens a measured check of the playhead's left against the bars' left and right at 390 and 1280.
 Mode field: Advanced pole: three named lanes with scene numbers on each clip, and a playhead on the bars' axis. Acceptable pole: each lane is a word and each clip a number, every row 44 px or taller, and no meaning rests on hue alone.
+
+## Measurement after M5 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py, and two probes: probe-lanes.js (desktop, playhead against the bars) and probe-phone-lanes.js (phone, Tracks tab).
+
+| Figure | After M4 (855faa2 / 120e155) | After M5 |
+|---|---|---|
+| Lane labels | A, B, C | Main, Overlay 1, Overlay 2 |
+| Lane row heights, desktop (Main, Overlay 1, Overlay 2) | 38, 26, 26 px | 64, 44, 44 px (Main includes its time labels) |
+| Bar heights | 10 px (A), 14 px (B, C) | 36 px in every lane |
+| Scene numbers on clips | none | on every clip wide enough for a number (1 to 5 on the desktop probe) |
+| Silence in the lanes | danger red hatch | neutral hatch (the same as the scene card) |
+| Playhead against the bars (desktop probe, first scene) | not aligned: placed against the pane | centre at x=379, bar left at x=378 (0.2% of the bar) |
+| Playhead at the second scene (desktop probe) | not measured | 21.9% of the bar; expected 21.7% (first scene's share of the total) |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 (the lane rows are at least 44 px) |
+| Sideways overflow, both sizes | 0 | 0 |
+| Export with three sources | 34.3 s (phone), 34.2 s (desktop) | 34.5 s (phone), 34.2 s (desktop) |
+| Mobile Floor, initial state, 360 / 390 / 430 | 11 of 12 | 11 of 12; the failing row is contrast, n = 2 |
+| Page errors | none | none |
+
+Harness note carried forward: measure-states.js does not switch to the Tracks tab on the phone, so the phone lane rows read 0 in the harness; the phone lanes are checked with probe-phone-lanes.js (screenshot phone-lanes-pane.png: Main with numbered clips, Overlay 1 and Overlay 2 as words, the playhead on the bars' left edge).
+
+Frontier after M5: F10 CLOSED (lane height and labels), F11 CLOSED (silence in the lanes), the playhead misalignment recorded in M1 CLOSED. Open: harness phone tab selection (harness gap).
