@@ -97,7 +97,13 @@
   .trim-track .playhead2{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9);pointer-events:none;z-index:2;}
   .scrub-preview{background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
   .scrub-preview canvas{width:100%;height:auto;display:block;}
-  .trim-actions{display:flex;gap:8px;}
+  .trim-points{display:flex;flex-direction:column;gap:6px;}
+.point-row{display:flex;gap:6px;align-items:center;}
+.point-row .point-name{width:28px;font-size:12px;color:var(--sub);}
+.point-row button{min-height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
+.point-row button.set{flex:1;}
+.point-row button:disabled{opacity:.45;cursor:not-allowed;}
+.trim-actions{display:flex;gap:8px;}
   .trim-actions button{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:6px;font-size:14px;cursor:pointer;}
   .trim-actions button:hover{border-color:var(--accent);}
   .trim-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
@@ -136,6 +142,7 @@
     .workspace[data-pane="trim"] > .pane-trim,
     .workspace[data-pane="lanes"] > .pane-lanes{display:flex;flex:1 1 auto;}
     .pane-trim{overflow-y:auto;}
+.workspace[data-pane="trim"] > .monitor{flex:0 0 22vh;}
     .tabbar{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);}
     .tabbar button{flex:1;min-height:56px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
     .tabbar button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent);}
@@ -1626,6 +1633,34 @@ function beginTrimDrag(handle, sceneId) {
   window.addEventListener("touchend", onUp);
 }
 
+const NUDGE_STEP = 0.1;
+const MIN_TRIM_STEP = 0.05;
+
+function parkedOnScene(scene) {
+  const mainVideo = mainVideoEl();
+  const src = sourceFor(scene);
+  return !!mainVideo && !!src && mainVideo.dataset.loadedSourceId === String(src.id);
+}
+
+function setTrimPoint(sceneId, edge) {
+  const s = getScene(sceneId);
+  const mainVideo = mainVideoEl();
+  if (!s || !mainVideo || !parkedOnScene(s) || state.isPlaying) return;
+  if (edge === "in") s.trimIn = Math.max(s.start, Math.min(mainVideo.currentTime, s.trimOut - MIN_TRIM_STEP));
+  else s.trimOut = Math.min(s.end, Math.max(mainVideo.currentTime, s.trimIn + MIN_TRIM_STEP));
+  render();
+}
+
+function nudgeTrimPoint(sceneId, edge, delta) {
+  const s = getScene(sceneId);
+  if (!s) return;
+  if (edge === "in") s.trimIn = Math.max(s.start, Math.min(s.trimIn + delta, s.trimOut - MIN_TRIM_STEP));
+  else s.trimOut = Math.min(s.end, Math.max(s.trimOut + delta, s.trimIn + MIN_TRIM_STEP));
+  const mainVideo = mainVideoEl();
+  if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = edge === "in" ? s.trimIn : s.trimOut;
+  render();
+}
+
 function resetTrim(sceneId) {
   const s = getScene(sceneId);
   if (s) { s.trimIn = s.start; s.trimOut = s.end; }
@@ -1798,6 +1833,8 @@ function TrimPanel() {
     return <div class="trim-panel"><div class="trim-header">Trim</div><div class="trim-empty">Select a scene to edit its in/out points.</div></div>;
   }
   const range = scene.end - scene.start;
+  const place = orderedScenes().findIndex(s => s.id === scene.id) + 1;
+  const total = orderedScenes().length;
   const inPct = ((scene.trimIn - scene.start) / range) * 100;
   const outPct = ((scene.trimOut - scene.start) / range) * 100;
 
@@ -1808,7 +1845,7 @@ function TrimPanel() {
 
   return (
     <div class="trim-panel">
-      <div class="trim-header">Trim Scene</div>
+      <div class="trim-header">{`Trim · Scene ${place} of ${total}`}</div>
       <div class="trim-body">
         <div class="field">
           <label>In point</label>
@@ -1842,12 +1879,12 @@ function TrimPanel() {
           <div class="range" style={`left:${inPct}%; width:${outPct - inPct}%`}></div>
           {isScrubbing && <div class="playhead2" style={`left:${scrubPct}%`}></div>}
           <div
-            class="handle" style={`left:calc(${inPct}% - 5px)`}
+            class="handle" style={`left:calc(${inPct}% - 22px)`}
             onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("in", scene.id); }}
             ontouchstart={(e) => { e.stopPropagation(); beginTrimDrag("in", scene.id); }}
           ></div>
           <div
-            class="handle" style={`left:calc(${outPct}% - 5px)`}
+            class="handle" style={`left:calc(${outPct}% - 22px)`}
             onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("out", scene.id); }}
             ontouchstart={(e) => { e.stopPropagation(); beginTrimDrag("out", scene.id); }}
           ></div>
@@ -1857,6 +1894,20 @@ function TrimPanel() {
             <canvas id="scrubCanvas" width="280" height="158"></canvas>
           </div>
         )}
+        <div class="trim-points">
+          <div class="point-row">
+            <span class="point-name">In</span>
+            <button title="Move the in point back 0.1 s" onclick={() => nudgeTrimPoint(scene.id, "in", -NUDGE_STEP)}>−0.1 s</button>
+            <button class="set" title="Set the in point to the preview position" disabled={!parkedOnScene(scene)} onclick={() => setTrimPoint(scene.id, "in")}>Set in</button>
+            <button title="Move the in point forward 0.1 s" onclick={() => nudgeTrimPoint(scene.id, "in", NUDGE_STEP)}>+0.1 s</button>
+          </div>
+          <div class="point-row">
+            <span class="point-name">Out</span>
+            <button title="Move the out point back 0.1 s" onclick={() => nudgeTrimPoint(scene.id, "out", -NUDGE_STEP)}>−0.1 s</button>
+            <button class="set" title="Set the out point to the preview position" disabled={!parkedOnScene(scene)} onclick={() => setTrimPoint(scene.id, "out")}>Set out</button>
+            <button title="Move the out point forward 0.1 s" onclick={() => nudgeTrimPoint(scene.id, "out", NUDGE_STEP)}>+0.1 s</button>
+          </div>
+        </div>
         <div class="trim-actions">
           <button onclick={() => resetTrim(scene.id)}>Reset trim</button>
           <button class="primary" onclick={() => {

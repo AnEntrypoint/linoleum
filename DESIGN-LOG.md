@@ -10,3 +10,26 @@ Consequence: the trim pane gets taller, so it scrolls on a phone. The Set button
 Fence: the in and out values stay in the pane; history still captures every change through render; a nudge keeps in at or after the scene start, out at or before its end, and at least 0.05 s apart.
 Frontier effect: closes F8 (trim precision on touch) and F9 (handle centring). Opens: measure the handle centre against the in point at 390 and 1280; check that a nudge is undone by Undo.
 Mode field: Advanced pole: frame-scale trimming by nudges and set points, with the drag kept. Acceptable pole: every trim action is a labelled 44 px button and each point's value is readable as text.
+
+## Measurement after M4 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800, 15 states, check_floor.py, and two probes (probe-trim.js at 1280 and probe-phone-trim.js at 390).
+
+| Figure | After M3 (65ccd7d) | After M4 |
+|---|---|---|
+| Trim handle centre against the trim point (desktop probe) | handle box 5 px left of the point centre; visible bar 17 px right of the point at 390 (M3 regression) | centre equals the range edge: 974 and 1267 px (desktop), 13 and 377 px (phone) |
+| Nudge +0.1 s on the in point | not available | in 0:00.0 to 0:00.1; duration 3.5 to 3.4 s; handle moves with it |
+| Undo after a nudge | not available | restores in 0:00.0 and duration 3.5 s |
+| Set in / Set out | not available | present as 44 px buttons; enabled when the preview is parked on the scene's source |
+| Trim header | "Trim Scene" | "Trim · Scene 1 of 4" |
+| Phone trim tab, monitor height | 32vh (the trim pane had 276 px) | 22vh on the trim tab only (the trim pane has 360 px); Set in, Set out and the nudges are on screen and reachable after the track |
+| Targets under 44 px in the trim pane (phone) | not measured | 0 (every visible button and handle in the pane is at least 44 px) |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Sideways overflow, both sizes | 0 | 0 |
+| Export with three sources | 34.0 s (phone) | 34.3 s (phone), 34.2 s (desktop) |
+| Mobile Floor, initial state, 360 / 390 / 430 | 11 of 12 | 11 of 12; the failing row is contrast, n = 2 |
+| Page errors | none | none |
+
+Harness gap found: the phone state 06 of measure-states.js is recorded with the Scenes tab still on screen, although the step calls tabTo('Trim'). The phone trim pane is therefore measured by probe-phone-trim.js, not by the harness, until the harness step is fixed (open).
+
+Frontier after M4: F8 CLOSED (trim precision by set points and nudges). F9 CLOSED (handle centring, regression from M3 fixed). Open: the harness phone trim state (harness gap, not a UI defect); lane targets (M5).
