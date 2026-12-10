@@ -178,7 +178,7 @@ const CANVAS_RATIOS = [
 const IMPORT_MODES = [
   { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
   { id: "split", short: "Split", title: "Split into scenes", desc: "Auto-detect cuts and break the clip into scenes." },
-  { id: "split-speech", short: "Split + speech", title: "Split + Mark Speech", desc: "Auto-detect cuts, then split each scene into speech and silence segments — silence stays in the stack, highlighted red." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Auto-detect cuts, then split each scene into speech and silence segments — silence stays in the stack, highlighted red." },
 ];
 
 const state = {
@@ -564,8 +564,8 @@ async function detectScenes(url, sourceId, sourceLabel) {
   if (state.activeSceneId == null) state.activeSceneId = scenes[0] ? scenes[0].id : null;
   state.busy = false;
   state.status = corsBlocked
-    ? `${sourceLabel}: ${scenes.length} chunks (source blocks pixel analysis — split into 5s segments instead)`
-    : `${sourceLabel}: ${scenes.length} scenes detected (${state.scenes.length} total)`;
+    ? `${sourceLabel}: ${plural(scenes.length, "scene")} of 5 seconds each. This browser would not read this source's frames, so cuts could not be found.`
+    : `${sourceLabel}: ${plural(scenes.length, "scene")} found, ${plural(state.scenes.length, "scene")} in the stack`;
   render();
   return scenes;
 }
@@ -605,7 +605,7 @@ async function loadAsIs(url, sourceId, sourceLabel) {
   state.order = state.order.concat([scene.id]);
   if (state.activeSceneId == null) state.activeSceneId = scene.id;
   state.busy = false;
-  state.status = `${sourceLabel}: loaded as-is (${state.scenes.length} total)`;
+  state.status = `${sourceLabel}: added as one scene, ${plural(state.scenes.length, "scene")} in the stack`;
   render();
   return [scene];
 }
@@ -1262,7 +1262,7 @@ async function speechSplitEdit(sceneIds = null) {
   for (let idx = 0; idx < scenesToProcess.length; idx++) {
     const scene = scenesToProcess[idx];
     const src = sourceFor(scene);
-    state.status = `Screening ${src ? src.name : "clip"} for speech... (${idx + 1}/${scenesToProcess.length})`;
+    state.status = `Finding speech in ${src ? src.name : "clip"}: scene ${idx + 1} of ${scenesToProcess.length}, ${state.speechScanProgress}%`;
     state.speechScanProgress = Math.round((idx / scenesToProcess.length) * 100);
     render();
 
@@ -1340,12 +1340,12 @@ async function speechSplitEdit(sceneIds = null) {
   state.speechScanning = false;
   state.speechScanProgress = 100;
   const rejectedSuffix = rejectedTooShortIds.size
-    ? ` (${rejectedTooShortIds.size} scene(s) skipped: shorter than ${MIN_CLIP_LENGTH}s)`
+    ? ` (${plural(rejectedTooShortIds.size, "scene")} skipped: shorter than ${MIN_CLIP_LENGTH} s)`
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Split: ${scenesToProcess.length} scene(s) re-cut into ${speechCount} speech and ${silenceCount} silence segment(s)`
-    : "Split: no speech or silence detected in any enabled scene") + rejectedSuffix;
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}`
+    : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
 }
 
@@ -1408,6 +1408,7 @@ async function exportVideo() {
 
   state.exporting = true;
   state.exportProgress = 0;
+  state.status = `Rendering video: 0%`;
   render();
 
   const ratio = CANVAS_RATIOS.find(r => r.id === state.canvasRatio) || CANVAS_RATIOS[0];
@@ -1508,6 +1509,7 @@ async function exportVideo() {
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
             await syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
             state.exportProgress = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
+      state.status = `Rendering video: ${state.exportProgress}%`;
             render();
           },
           onBoundary: () => {
@@ -1678,6 +1680,10 @@ function setSceneFit(sceneId, fit) {
   render();
 }
 
+
+function plural(n, one, many = one + "s") {
+  return `${n} ${n === 1 ? one : many}`;
+}
 
 function fmt(t) {
   if (!isFinite(t)) return "0:00.0";
@@ -2026,8 +2032,8 @@ function App() {
         <div class="toolbar">
           <button class="btn" title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>Undo</button>
           <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
-          <button class="btn outline" title="Split every enabled clip into speech and silence (RNNoise VAD)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
-            {state.speechScanning ? `Screening... ${state.speechScanProgress}%` : "Mark Speech"}
+          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using an offline voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
+            {state.speechScanning ? `Finding speech... ${state.speechScanProgress}%` : "Find speech"}
           </button>
           <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
             {CANVAS_RATIOS.map(r => (

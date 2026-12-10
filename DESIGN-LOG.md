@@ -388,3 +388,25 @@ Consequence: the label change is visible; the AGENTS.md bullets that name the bu
 Fence: the detection, speech and export code paths are unchanged; only the strings and the progress assignments change.
 Frontier effect: closes F25 (cross-origin disclosure) and the status-text part of F4 and F10; opens a check of the status text in every harness state and a check that the label change reaches AGENTS.md.
 Mode field: Advanced pole: status text that names the work and its progress, with the engine's terms removed from the user's view. Acceptable pole: a sentence a person would say, a verb that names the action, and every long job visible as a percentage in text.
+
+## Measurement after M7 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430.
+
+| Figure | After M6 (864aa6a) | After M7 |
+|---|---|---|
+| Split result text | "Split: 3 scene(s) re-cut into 3 speech and 2 silence segment(s)" | "Find speech: 3 scenes split into 3 speech sections and 2 silence sections" |
+| Import result text | "nature.webm: loaded as-is (10 total)" | "nature.webm: added as one scene, 11 scenes in the stack" |
+| Detection result text | "kitchen.webm: 5 scenes detected (5 total)" | "kitchen.webm: 5 scenes found, 5 scenes in the stack" |
+| Speech screening text | "Screening street.webm for speech... (1/3)" on the status line, and the button "Screening... 0%" | "Finding speech in street.webm: scene 1 of 3, 0%"; the button reads "Finding speech... 0%" |
+| Export text | "Export complete" only; no progress in the status line | "Rendering video: 12%" in the status line while rendering, then "Export complete — download started" |
+| Toolbar speech button | "Mark Speech" | "Find speech" (title gives the gloss: split every enabled scene into speech and silence, with an offline voice detector) |
+| Cross-origin fallback text | "N chunks (source blocks pixel analysis — split into 5s segments instead)" | "N scenes of 5 seconds each. This browser would not read this source's frames, so cuts could not be found." Verified by reading only: a tainted source cannot be made from local files offline |
+| Sideways overflow, both sizes | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+
+Note on the count: kitchen.webm produced 5 scenes at 1280 px and 4 at 390 px in different runs of the same build. This is the detection variance recorded as F16; it is not caused by M7.
+
+Frontier after M7: F25 CLOSED (cross-origin text, by reading). Status-text part of F4 and F10 CLOSED. The speech button rename is recorded as a deliberate change for the final report.
