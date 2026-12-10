@@ -22,7 +22,7 @@
   .root{display:flex;flex-direction:column;flex:1;min-height:0;}
   .progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent2);z-index:999;transition:width .15s linear;}
   .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
-  .brand h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.3px;white-space:nowrap;}
+  .brand h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.3px;white-space:nowrap;}
   .import-bar{flex:1 1 300px;min-width:0;}
   .dropzone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px dashed var(--border);border-radius:8px;padding:6px 8px;min-width:0;transition:border-color .15s;}
   .dropzone.drag{border-color:var(--accent);}
@@ -40,13 +40,13 @@
   .pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);overflow:hidden;}
   .pane-head{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;}
   .pane-foot{padding:10px 12px;border-top:1px solid var(--border);font-size:12px;color:var(--sub);}
-  .stack-list{flex:1;overflow-y:auto;padding:8px;}
-  .monitor{display:flex;flex-direction:column;min-width:0;min-height:0;background:#000;flex:0 0 42vh;}
+  .stack-list{flex:1;min-height:0;overflow-y:auto;padding:8px;}
+  .monitor{display:flex;flex-direction:column;min-width:0;min-height:0;background:#000;flex:0 0 32vh;}
   .preview-stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;}
   .preview-stage video{max-width:100%;max-height:100%;}
   .overlay-canvas{position:absolute;inset:0;max-width:100%;max-height:100%;margin:auto;pointer-events:none;}
   .offscreen-track-video{display:none;}
-  .empty-hint{color:var(--sub);font-size:13px;text-align:center;padding:24px;}
+  .empty-hint{color:var(--sub);font-size:14px;text-align:center;padding:24px;}
   .transport{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
   .play-btn.play{background:var(--accent);border-color:var(--accent);}
@@ -64,35 +64,36 @@
   .timeline-bc{position:relative;height:14px;background:var(--panel2);border-radius:4px;flex:1;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
   .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
-  .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
+  .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
   .scene-card.dragging{opacity:.35;}
   .scene-card.dragover{border-color:var(--accent);}
   .scene-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;}
   .scene-card.disabled{opacity:.4;}
-  .scene-card.silence{border-color:var(--danger);background:color-mix(in srgb, var(--danger) 14%, var(--panel2));}
+  .scene-card.silence{border-style:dashed;border-color:var(--sub);background:repeating-linear-gradient(135deg, var(--panel2) 0 8px, rgba(139,147,163,.12) 8px 16px);}
   .scene-card.silence.disabled{opacity:.35;}
-  .scene-card.silence .meta .idx{color:var(--danger);}
+  .scene-card.silence .meta .idx{color:var(--text);}
   .scene-card .thumb{width:56px;height:32px;border-radius:4px;background:#000 center/cover no-repeat;flex-shrink:0;border:1px solid var(--border);}
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
-  .scene-card .meta .dur{font-size:13px;font-weight:600;}
-  .scene-card .actions{display:flex;gap:4px;flex-shrink:0;}
-  .scene-card .actions button{background:transparent;border:1px solid var(--border);color:var(--sub);width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1;}
+  .scene-card .meta .dur{font-size:14px;font-weight:600;}
+  .scene-card .actions{display:flex;gap:4px;flex:1 1 100%;order:3;}
+  .scene-card .actions button{flex:1;min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;}
   .scene-card .actions button:hover{color:var(--text);border-color:var(--accent);}
   .scene-card .actions button.off{color:var(--danger);border-color:var(--danger);}
   .trim-panel{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;}
   .trim-header{padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;}
   .trim-body{padding:12px;display:flex;flex-direction:column;gap:14px;}
-  .trim-empty{padding:20px 12px;color:var(--sub);font-size:13px;}
+  .trim-empty{padding:20px 12px;color:var(--sub);font-size:14px;}
   .field label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px;}
   .field .val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}
   .field .val.scrub-time{color:var(--accent2);}
-  .trim-track{position:relative;height:44px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;}
+  .trim-track{position:relative;height:46px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--border);cursor:pointer;}
   .trim-track .thumbs{position:absolute;inset:0;display:flex;}
   .trim-track .thumbs img{height:100%;flex:1;object-fit:cover;opacity:.55;}
   .trim-track .range{position:absolute;top:0;bottom:0;background:rgba(91,140,255,.28);border-left:2px solid var(--accent);border-right:2px solid var(--accent);}
-  .trim-track .handle{position:absolute;top:0;bottom:0;width:10px;background:var(--accent);cursor:ew-resize;display:flex;align-items:center;justify-content:center;border-radius:3px;}
-  .trim-track .handle::after{content:'';width:2px;height:16px;background:#fff;opacity:.8;border-radius:1px;}
+  .trim-track .handle{position:absolute;top:0;bottom:0;width:44px;background:transparent;cursor:ew-resize;display:flex;align-items:center;justify-content:center;border-radius:3px;}
+  .trim-track .handle::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;background:var(--accent);border-radius:3px;}
+.trim-track .handle::after{content:'';width:2px;height:16px;background:#fff;opacity:.8;border-radius:1px;}
   .trim-track .playhead2{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.9);pointer-events:none;z-index:2;}
   .scrub-preview{background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
   .scrub-preview canvas{width:100%;height:auto;display:block;}
@@ -116,9 +117,9 @@
   .queue-all{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
   .queue-all-label{margin-right:2px;}
   .queue-row{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
-  .queue-name{font-size:13px;font-weight:600;overflow-wrap:anywhere;}
+  .queue-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
   .queue-modes{display:flex;flex-wrap:wrap;gap:4px;}
-  .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
+  .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
   .mode-btn:hover{border-color:var(--accent);}
   .mode-btn.remove{color:var(--sub);}
   @media (min-width:720px){
@@ -1666,13 +1667,13 @@ function SceneCard(scene, index) {
         <div class="dur">{fmt(dur)}</div>
       </div>
       <div class="actions">
-        <button title="Copy to track B" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>{"B"}</button>
-        <button title="Copy to track C" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>{"C"}</button>
-        <button title={scene.enabled ? "Disable" : "Enable"} class={!scene.enabled ? "off" : ""}
+        <button title="Copy this scene to track B" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To B</button>
+        <button title="Copy this scene to track C" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To C</button>
+        <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
           onclick={(e) => { e.stopPropagation(); toggleScene(scene.id); }}>
-          {scene.enabled ? "✓" : "✕"}
+          {scene.enabled ? "On" : "Off"}
         </button>
-        <button title="Remove" onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>{"–"}</button>
+        <button title="Remove this scene" onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>Remove</button>
       </div>
     </div>
   );
@@ -1891,7 +1892,7 @@ function TabBar() {
   const waiting = state.importQueue.length;
   return (
     <nav class="tabbar">
-      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} · ${waiting} to add` : `Scenes ${enabledCount}`}</button>
+      <button class={state.pane === "scenes" ? "on" : ""} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} +${waiting}` : `Scenes ${enabledCount}`}</button>
       <button class={state.pane === "trim" ? "on" : ""} onclick={() => setPane("trim")}>Trim</button>
       <button class={state.pane === "lanes" ? "on" : ""} onclick={() => setPane("lanes")}>Tracks</button>
     </nav>

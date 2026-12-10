@@ -242,3 +242,31 @@ Consequence: each card is about 100 px tall (was 60), so the stack shows fewer c
 Fence: the card still shows the thumbnail, the length, the source name, and every action it had (B, C, enable and remove). Silence is still marked in the card and in the status; only its colour changes.
 Frontier effect: closes F5, F6, F7, F18, F22, and most of F13. Opens a contrast fix (the Mobile Floor's contrast row is the remaining failure, two text nodes; M6 owns the palette).
 Mode field: Advanced pole: the card keeps its density (thumbnail, length, source and four actions in one unit). Acceptable pole: every tap target is 44 px and every label is a word, under the Mobile Floor rules at 360 to 430 px.
+
+## Measurement after M3 (commit pending, then recorded here)
+
+Same harness at 390 x 844 (touch) and 1280 x 800, 15 states, and check_floor.py. Figures are from the final run (m3-* in the scratchpad), taken after the last edit.
+
+| Figure | After M2 | After M3 |
+|---|---|---|
+| Sideways overflow, all states, both sizes | 0 | 0 |
+| Targets under 44 px, phone, 15 states | 8 to 32 in the stack states; 2 at the trim drag | 0 in every state |
+| Targets under 44 px, desktop, 15 states | 8 to 32 | 0 in every state |
+| Text under 12 px, both sizes | 0 | 0 |
+| Inputs under 16 px | 0 | 0 |
+| Scene-card actions | 22 x 22 px, icon-only (B, C, a tick, a dash) | 44 px minimum, labelled: To B, To C, On/Off, Remove, on a full-width row under the card |
+| Silence card | red border and red text (danger colour) | dashed neutral border and a hatched neutral fill; text is the normal text colour, the word "silence" stays |
+| Trim handles | 10 px wide, 42 px tall | 44 px wide, 44 px tall hit area; the visible bar is still 10 px |
+| Type sizes in use | 12, 13, 14, 15, 16 px | 12, 14, 16 px |
+| Tab label, phone | "Scenes 0 · 2 to add" (wraps to two lines) | "Scenes 7 +1" (one line) |
+| Phone monitor height | 42vh | 32vh (270 px at 844) |
+| Phone stack pane | the card ran under the footer until the list was constrained | list scrolls inside its pane: y 209 to 485, monitor y 485 to 755 |
+| Export with three sources | 34.4 s (phone) | 34.0 s (phone), 33.7 s (desktop) |
+| Mobile Floor, initial state, 360 / 390 / 430 | 11 of 12 | 11 of 12; the failing row is contrast, n = 2 |
+| Page errors | none | none |
+
+Corrections to the M2 figures: the M2 table named "B and C lane bars 14 px" as a cause of the under-44 count. The sampled elements in M2 were the trim handles; the lane bars were not sampled. The M3 harness reports zero under-44 targets in every state, and it does not sample the lane bars, so the zero is not a claim about lane height. Lane height (14 px bars) stays on the Frontier for M5.
+
+Not done in M3, moved on the Frontier: the compact phone header is still three wrapped rows (about 207 px); the type scale declares 12, 14 and 16 px (18 px is not used); the contrast row of the floor still fails at 2 nodes (M6).
+
+Frontier after M3: F5, F6, F7, F18, F22 CLOSED. F13 PARTLY (card and trim handle targets closed; lane bars open, M5). Phone header height OPEN (M7). Contrast row OPEN (M6).
