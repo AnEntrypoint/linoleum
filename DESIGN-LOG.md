@@ -1,0 +1,176 @@
+# DESIGN-LOG: Linoleum GUI rewrite
+
+Brief (owner, restated): rewrite the Linoleum GUI so the browser video editor is as productive and useful as it can be. Layout, navigation, scene stack, import flow, trim panel, overlay tracks B and C, controls, feedback and keyboard use may all change. Keep the product's capabilities working and measured: multi-source import (file, URL, drop, share queue), the as-is, split and split-and-mark-speech import modes, scene detection, Mark Speech, overlay tracks B and C, WebM export, undo and redo, and the PWA install and share targets. A capability that a change removes is logged as a deliberate removal with its reason.
+
+The product is a browser video editor that edits several source videos in one session. A person imports one or more videos; each import chooses as-is, split into scenes, or split and mark speech; scenes from different sources share one stack; overlay tracks B and C play over track A; the result exports as one WebM. index.html holds the editor; sw.js and manifest.webmanifest make it a PWA.
+
+## Traversal Plan
+
+Settings
+- Mode: **Adaptive**. The editor is for real work, so the advanced pole and the acceptable pole must both hold. Advanced pole anchor: Breaker "Making and Breaking the Grid (Timothy Samara)" (dotted edge "loosens" to "Grid Systems in Graphic Design (Josef Müller-Brockmann)"). Acceptable pole anchor: Rule "WCAG 2.2 Contrast and Perceivability (W3C)" with Krug's first-use test.
+- Run type: **Full**. Frozen: nothing. The R0 premortem measures the inherited editor first.
+- Cost setting: **lean**. Seated with `python3 /config/dada/skills/dada/scripts/pick_panel.py --mode adaptive --run-type full --project linoleum`, which returns the eight seats below. One agent per seat, briefed from its `seats/<seat_id>.md` file, on the smallest capable model (haiku; Krug on sonnet because the seat must read the screenshots).
+- Bounds: none stated by the owner. The run ends when S1 to S5 hold.
+- Deployment: GitHub Pages (README). The Shadw and Vercel file set is recorded as a Frontier item below (see F-deploy).
+
+Tooling inventory (Step 0)
+| Job | Tool used | Note |
+|---|---|---|
+| Graph render and navigation | none available | Mermaid text in this log |
+| Frontier | the table below, maintained by hand | |
+| Workflow state | the Frontier and Decision Records in this file | |
+| Run the panel | Agent tool, one agent per seat, at most three at a time | verdicts filed to design-panel/<round>/ |
+| Collect panel reports | list of design-panel/<round>/ | |
+| Choose the panel | pick_panel.py | |
+| Brief each seat | seats/<seat_id>.md persona fields, compact prompt | |
+| Record the run | none available (no lessons repository at hand) | final reply says so |
+| Measure the artifact | puppeteer-core 24 with /usr/bin/chromium (harness in scratchpad, not in the repo); check_floor.py (tools/measure.py) | |
+| Persist the log | DESIGN-LOG.md in the repo | |
+| Work through gm | gm run_code verbs for reads of the source, writes, commits and measurement jobs | per the owner's CLAUDE.md |
+
+Seed (exact labels from references/anchor-graph.md)
+- Stance: Oblique Strategies (Brian Eno, Peter Schmidt)
+- Rule: Ten Principles of Good Design (Dieter Rams)  --[less but better]--> Occam's Razor (c_occam)
+- Rule: Grid Systems in Graphic Design (Josef Müller-Brockmann)
+- Breaker: Making and Breaking the Grid (Timothy Samara)  -.-[loosens]-.-> Grid Systems in Graphic Design (Josef Müller-Brockmann)
+- Breaker: Complexity and Contradiction in Architecture (Robert Venturi)  -.-[less is a bore answers]-.-> Less Is More (Ludwig Mies van der Rohe)
+- Counterpoint (dotted, from the chosen Rule WCAG 2.2 Contrast and Perceivability (W3C)): -.-[contrast floor constrains]-.-> Interaction of Color (Josef Albers)
+- Critics on the panel: Critic: Provocateur (Debord) -.-[attacks smoothness favored by]-.-> Critic: Usability (Krug). This is the dotted pair.
+
+Graph (Mermaid, visited anchors marked)
+```mermaid
+flowchart LR
+  oblique["Oblique Strategies"]:::stance
+  rams["Ten Principles of Good Design"]:::rules
+  mb["Grid Systems in Graphic Design"]:::rules
+  wcag["WCAG 2.2 Contrast and Perceivability"]:::rules
+  albers["Interaction of Color"]:::rules
+  mies["Less Is More"]:::rules
+  samBreak["Making and Breaking the Grid"]:::break
+  venturi1["Complexity and Contradiction"]:::break
+  dbd["Critic: Provocateur (Debord)"]:::critic
+  krug["Critic: Usability (Krug)"]:::critic
+  oblique -.-> rams
+  rams --> mies
+  samBreak -.->|loosens| mb
+  venturi1 -.->|less is a bore answers| mies
+  wcag -.->|contrast floor constrains| albers
+  dbd -.->|attacks smoothness favored by| krug
+  classDef stance fill:#fef3c7,stroke:#b45309
+  classDef rules fill:#e5e7eb,stroke:#374151
+  classDef break fill:#fce7f3,stroke:#be185d
+  classDef critic fill:#fee2e2,stroke:#b91c1c
+  class wcag,rams,samBreak visited
+  classDef visited fill:#ffffff,stroke:#111827,stroke-width:3px
+```
+
+Panel R0 (seated by pick_panel.py, adaptive, full, project linoleum)
+| Seat | Why | Model |
+|---|---|---|
+| Critic: Provocateur (Debord) | adaptive minimum, dotted pair with Krug | haiku |
+| Critic: Provocateur (Shklovsky) | adaptive minimum | haiku |
+| Critic: Inclusion (Holmes) | adaptive minimum | haiku |
+| Critic: Inclusion (Mace) | adaptive minimum | haiku |
+| Critic: Evidence (Cairo) | the measurement seat, sits from R0 | haiku |
+| Critic: Usability (Krug) | rated, dotted pair with Debord; reads screenshots | sonnet |
+| Critic: Craft (Bringhurst) | rated | haiku |
+| Critic: Rhetoric (Aristotle) | rotation seat, no rating yet | haiku |
+
+Premortem R0: a WHOLE round on the inherited editor before the first move. Evidence file: design-panel/R0/evidence.md. Artifact: index.html at commit 57e9a8e.
+
+
+Phone-viewport refinement (measured after the panel): the modal's reported position (x=522, y=1363) is caused by the sideways overflow. With the page 1025 px wider than the screen, the layout viewport expands (innerWidth 1395 to 1415, innerHeight 3017) and the fixed backdrop is centred in that expanded box, while the visual viewport stays 390 x 844. Pre-upload innerWidth was already 1415. The stylesheet centring is correct for an unexpanded viewport. Removing the overflow (move M1) is therefore the fix for both.
+
+## Panel Report, R0 (WHOLE round on the inherited editor, before the first move)
+
+Artifact: /config/linoleum/index.html at commit 57e9a8e. Evidence: design-panel/R0/evidence.md. Verdicts: design-panel/R0/<seat>.md.
+
+| Critic | Anchor used | Observed in the work | Verdict | Requested change |
+|---|---|---|---|---|
+| Provocateur (Debord) | The Society of the Spectacle, theses 1, 15, 18 | Status clipped at 1280 px; a second drop is discarded silently; the chooser is off screen on a phone; "auto-detect" is sold but CORS sources get fixed 5 s chunks, unannounced; speech tested on synthetic bursts only | OBJECT | Say the chunk fallback in the status; fit the chooser on a phone; queue or message a refused drop; wrap the status |
+| Provocateur (Shklovsky) | Art as Technique (defamiliarisation) | Tracks B and C are 24 px rows with 14 px bars and no labels; cards read as name and length, not as cuts; silence cards use error red | OBJECT | 48 px labelled lanes with clip thumbnails; scene widths proportional to length; silence in a non-error treatment |
+| Inclusion (Holmes) | Mismatch: exclusion is a gap in the assumed user | Three fixed columns exclude phone users; export and import unreachable by touch; card buttons have tooltips only; trim and reorder are drag-only; "Mark Speech" and "RNNoise VAD" assume the jargon; tracks unnamed | OBJECT | One column under about 720 px with tabs; 44 px targets; aria-labels; arrow keys on trim; name the terms and tracks plainly |
+| Inclusion (Mace) | Principle 7, size and space | Import, undo, redo and export unreachable by touch; 1025 px overflow at 390; status clipped at 1280; 7 to 51 targets under 44 px; 11 px labels; no focus-visible or reduced-motion rule | OBJECT | Reflow within 360 to 430 px; remove overflow; wrap the status; 44 px touch, 24 px minimum; 12 px text; record a Tab sequence; add reduced-motion and forced-colours rules |
+| Evidence (Cairo) | How Charts Lie, provenance check | Same clip gives different cut lists at the two sizes (kitchen 4.2/4.0/4.0/3.8 desktop, 3.5/4.6/4.1/3.8 phone); modal coordinates contradict the stylesheet (checked: expanded layout viewport); the DOM click fallback is not a tap; speech counts come from noise; script paths not given | OBJECT | Three runs per viewport with spread; record the containing block; label the fallback and the synthetic fixture; give full paths |
+| Usability (Krug) | Don't Make Me Think, the five-second test | Phone first screen: the first action is cut; the empty-state hint is squeezed to one word a line; B, C, tick and dash buttons give no words; status clipped | OBJECT | Stack the columns on narrow screens; keep the first action in view; visible words on the lane buttons; wrap the status |
+| Craft (Bringhurst) | Elements of Typographic Style: measure, scale, rag, figures | Text cut at box edges ("paste a videc"); import choices and trim header outside a 390 px sheet; one-to-three-word lines; seven sizes 0.5 px apart; no declared leading; "segment" not pluralised; counts vary between runs | OBJECT | Wrap; stack the sheet inside 390 px; 35 to 60 character measure; a ratio scale with leading near 1.4; pluralise by count; confirm counts repeat |
+| Rhetoric (Aristotle) | Rhetoric: enthymeme, ethos, logos | Silent drop is an unstated premise; the import choice is off screen on a phone; "queued one at a time" is asserted, never exercised; status clipped; speech quality rests on synthetic input | OBJECT | Message a refused drop and join the queue; keep the chooser in the viewport; exercise the share queue on a phone; wrap the status; test speech on real audio before claiming it |
+
+Andon pulled: no (the eight findings are recorded as Frontier candidates; none stops the first move).
+Statements of meaning: the editor claims multi-source productivity; its controls do not reach a phone, and its feedback is clipped on a desktop.
+Opinions: all eight seats OBJECT; the premortem is expected to.
+
+#### Resolutions, round R0
+
+| Seat: finding | Resolution |
+|---|---|
+| Debord + Aristotle + Mace + Holmes: a second drop is lost silently | ADAPT (M2): the import queue holds every staged file and its mode; a drop while the queue is open is added and stated |
+| Holmes + Mace + Krug + Aristotle + Debord: import, undo, redo and export unreachable on a phone | ADAPT (M1): phone pane tabs; the toolbar wraps inside the viewport |
+| Mace + Holmes: sideways overflow of 1025 px at 390, and 120 to 234 px at 1280 | ADAPT (M1): the overflow removed; re-measured |
+| Cairo F2: modal coordinates | ADAPT (refined): the cause is the overflow expanding the layout viewport (see the refinement above); re-measured after M1 |
+| Cairo F1: different cut lists across viewports | ADAPT (F16): measure three runs per viewport at the final state |
+| Cairo F3: DOM click labelled as a tap | ADAPT: the harness notes say "touch-click failed ... script click"; no tap claim is made from them |
+| Cairo F4, Debord F1 (part), Aristotle F5: speech measured on synthetic bursts | DEFERRED (F26): a speech sample must be made or found; the copy is narrowed meanwhile (M7) |
+| Cairo F5: script paths | ADAPT: full paths in this log |
+| Shklovsky F1, Krug F3, Holmes F5 (tracks unnamed): lanes 24 px, unlabelled | ADAPT (M5): named lanes, 48 px, clip labels and thumbnails |
+| Shklovsky F2: scene widths not proportional | ADAPT (M5): proportional clips in the lane; the stack keeps its list |
+| Shklovsky F3: silence in error red | ADAPT (M3): a hatched neutral treatment with the word "Silence" |
+| Holmes F4: trim and reorder drag-only | ADAPT (M4, M3): arrow keys on the handles; move buttons on cards |
+| Holmes F5: "Mark Speech" and "RNNoise VAD" jargon | ADAPT (M7): "Find speech", with a one-line gloss |
+| Mace F7: focus visibility unmeasured | ADAPT (M8): focus-visible rings; a recorded Tab sequence |
+| Mace F8: reduced-motion and forced-colours rules absent | ADAPT (M8): rules added; their effect measured by emulation |
+| Bringhurst F3, F4: rag, type scale, leading | ADAPT (M3) |
+| Bringhurst F5: pluralisation and "(s)" | ADAPT (M7) |
+| Bringhurst F6, Cairo F1: counts vary between runs | ADAPT (F16): spread measured at the final state |
+| Krug F1, F2, F4, Craft F1, Debord F4: first action cut, status clipped | ADAPT (M1 and M7) |
+| Debord F2, F3: chooser off screen; drop lost | ADAPT (M1 and M2) |
+| Debord F1 (part): "auto-detect" sold, CORS chunks not disclosed | ADAPT (M7): the status names the 5 s chunk fallback |
+| Aristotle F3: share queue asserted, not exercised | ADAPT (F24): exercised at the final state through the service worker's POST handler |
+
+Verdict count: 8 of 8 OBJECT. Frontier after R0: F1 to F15, F-deploy, F-keep, and new F16 (spread), F17 (proportional clips), F18 (silence treatment), F19 (names), F20 (focus), F21 (reduced motion), F22 (type scale), F23 (plural copy), F24 (share queue exercised), F25 (CORS fallback in status), F26 (real speech sample).
+
+## Frontier after R0
+
+| # | Candidate | Reached via | From anchor | Status |
+|---|---|---|---|---|
+| F1 | Responsive shell (phone panes and tabs, desktop grid, no sideways overflow) | Rule WCAG 2.2 (M1) | WCAG 2.2 | TAKEN (M1) |
+| F2 | Import chooser inside the viewport | resolved by F1 and F3, measured after M1 | WCAG 2.2 | OPEN (re-measure after M1) |
+| F3 | Import queue instead of a modal that discards drops | Breaker Making and Breaking (loosens: one file at a time) | Making and Breaking | OPEN (M2) |
+| F4 | Toolbar wraps; status bar with plain text | Rule Ten Principles (less but better) | Ten Principles | TAKEN (M1: wrap; M7: text) |
+| F5 | 44 px touch targets; 24 px minimum | Rule WCAG 2.2 | WCAG 2.2 | OPEN (M3) |
+| F6 | Text 12 px and up; type scale with leading | Rule WCAG 2.2 | WCAG 2.2 | OPEN (M3) |
+| F7 | Inputs 16 px | Rule WCAG 2.2 | WCAG 2.2 | OPEN (M3) |
+| F8 | Trim as a pane with 44 px handles and arrow keys | Breaker Complexity and Contradiction | Complexity and Contradiction | OPEN (M4) |
+| F9 | Lanes: named, 48 px, labelled clips | Rule Ten Principles | Ten Principles | OPEN (M5) |
+| F10 | Export progress in the status bar and button; reachable on a phone | Rule Ten Principles | Ten Principles | PARTLY TAKEN (M1: reachable; M7: progress) |
+| F11 | Plain status text, short history | Rule WCAG 2.2 | WCAG 2.2 | OPEN (M7) |
+| F12 | Keyboard: Space, arrows, I and O, shortcut hint | Critic: Usability (Krug) first-use test | Krug | OPEN (M8) |
+| F13 | Scene cards: 3-line labels and 22 px buttons | Breaker Making and Breaking | Making and Breaking | OPEN (M3, M5) |
+| F14 | Mark Speech progress shown in the status bar | Rule Ten Principles | Ten Principles | OPEN (M7) |
+| F15 | Advanced pole: topic palette (broadcast colour bars), one hue per source, ΔE ≥ 30, signal colour reserved | Counterpoint Complexity and Contradiction (less is a bore answers) | Complexity and Contradiction | OPEN (M6) |
+| F16 | Determinism: three runs per viewport of detection and counts | Critic: Evidence (Cairo) | Cairo | OPEN (final state) |
+| F17 | Proportional clip widths in the lane | Critic: Rupture (Shklovsky) | Shklovsky | OPEN (M5) |
+| F18 | Silence: hatched neutral treatment with the word Silence | Critic: Provocateur (Shklovsky) | Shklovsky | OPEN (M3) |
+| F19 | Plain names: "Find speech", tracks Main, Overlay 1, Overlay 2 | Critic: Inclusion (Holmes) | Holmes | OPEN (M7, M5) |
+| F20 | Focus-visible rings and a recorded Tab sequence | Critic: Inclusion (Mace) | Mace | OPEN (M8) |
+| F21 | Reduced-motion and forced-colours rules | Critic: Inclusion (Mace) | Mace | OPEN (M8) |
+| F22 | Type scale: fewer sizes, declared leading | Critic: Craft (Bringhurst) | Bringhurst | OPEN (M3) |
+| F23 | Plural copy by count | Critic: Craft (Bringhurst) | Bringhurst | OPEN (M7) |
+| F24 | Share queue exercised through the service worker POST | Critic: Rhetoric (Aristotle) | Aristotle | OPEN (final state) |
+| F25 | Status names the 5 s chunk fallback when pixel access is blocked | Critic: Provocateur (Debord) | Debord | OPEN (M7) |
+| F26 | Speech sample: real speech for the Mark Speech claim | Critic: Evidence (Cairo) | Cairo | DEFERRED (no speech corpus offline yet; checked at M7) |
+| F-deploy | Shadw and Vercel file set | Rule WCAG 2.2 (deployment) | WCAG 2.2 | DEFERRED (decision recorded in DR-D1) |
+| F-keep | Capabilities kept: import modes, detection, Mark Speech, overlay B and C, export, undo and redo, PWA install and share targets | Stance Oblique Strategies | Oblique Strategies | OPEN (checked after every move) |
+
+## Decision Record, M1 (BREAK). Written before the move.
+
+Move M1: Responsive shell: phone panes with a tab bar, a desktop grid, and a toolbar that wraps. Depends on: none.
+Anchors: Stance Oblique Strategies (the editor's functions are kept); Rule Ten Principles of Good Design (one job per pane); Breaker Making and Breaking the Grid (the fixed three-column grid is loosened on a phone); Rule WCAG 2.2 Contrast and Perceivability (reach: controls must be on screen); Counterpoint Complexity and Contradiction, dotted "less is a bore answers" Less Is More (desktop keeps the three panes, so the editor's density stays).
+Intent: on a phone a preview sits on top with the transport, and one working pane (Scenes, Trim or Lanes) shows at a time on a bottom tab bar. On a desktop the three panes stay side by side, with the lanes under the preview. The toolbar wraps. Nothing overflows sideways.
+Formal argument: Claim: the fixed 280, flex and 320 px columns, and a single header row of seven controls, cause the 1025 px overflow and the controls that no touch can reach (measured R0). Grounds: the R0 numbers. Warrant: a flow that wraps, with panes shown one at a time below 720 px and in a grid above it, removes the fixed widths that cause the overflow.
+Alternatives rejected: (a) keep the columns and allow sideways scroll: rejected, the Mobile Floor M1 forbids it. (b) A drawer that hides the preview: rejected, trimming needs the picture in view. (c) A bottom sheet over the preview: rejected, it hides the video while the user scrubs.
+Consequence: a phone user taps once to change pane; the stack and the trim are never shown together on a phone. The preview stays visible on every pane.
+Fence: the desktop's side-by-side panes exist so the stack, the preview and the trim are seen at once; kept at 720 px and wider.
+Frontier effect: opens F2 (re-measure), F3 (import queue inside the Scenes pane), F8 (trim pane), F9 (lanes pane).
+Mode field: Advanced pole: the desktop keeps three panes and the lanes under the preview (Making and Breaking). Acceptable pole: one column on a phone with 44 px tabs, under the Mobile Floor rules (Krug's first-use test: the first action is in view).
+Run type: Full; nothing frozen.
