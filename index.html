@@ -152,6 +152,9 @@
     .tabbar button{flex:1;min-height:56px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
     .tabbar button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent);}
   }
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
+@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn{border:1px solid CanvasText;}}
 </style>
 </head>
 <body>
@@ -2054,7 +2057,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">Drag cards to reorder the sequence.</div>
+          <div class="pane-foot">Drag cards to reorder. Keys: Space play · ← → scenes · I / O set in or out · Ctrl+Z undo</div>
         </section>
 
         <section class="monitor">
@@ -2150,6 +2153,31 @@ window.addEventListener("keydown", (e) => {
   } else if (key === "y") {
     e.preventDefault();
     redo();
+  }
+});
+
+window.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+  const current = getScene(state.activeSceneId);
+  if (e.key === " ") {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    const list = orderedScenes();
+    const i = list.findIndex(s => s.id === state.activeSceneId);
+    const next = list[i + (e.key === "ArrowRight" ? 1 : -1)];
+    if (next) selectScene(next.id);
+  } else if (/^[ioIO]$/.test(e.key)) {
+    if (!current) return;
+    if (!parkedOnScene(current)) {
+      state.status = "Click the scene first so the preview shows it, then press I or O";
+      render();
+      return;
+    }
+    setTrimPoint(current.id, e.key.toLowerCase() === "i" ? "in" : "out");
   }
 });
 

@@ -422,3 +422,29 @@ Consequence: Space no longer scrolls the page when no control has focus; this is
 Fence: undo and redo, the drag handles, and every button keep their behaviour; the keys do not run while a field or a button has focus.
 Frontier effect: closes F20 (keyboard path for play, scenes and trim) and F21 (focus visibility), and the motion part of F12. Opens: a recorded Tab sequence at 1280 px (F21 evidence) and a keyboard probe that presses Space, Arrow keys, I and O and checks each result.
 Mode field: Advanced pole: a full keyboard path for playback, selection and trim points, with the same code the buttons use. Acceptable pole: every action with a key is also a button, every key is named on screen, and the focus ring is visible on every control.
+
+## Measurement after M8 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, and two probes at 1280 px: probe-keys.js (keys) and the Tab order recorded from the first Tab press after a split load.
+
+Keyboard probe results (kitchen.webm, scene 1 active, no field focused):
+
+| Key | Before M8 | After M8 |
+|---|---|---|
+| Space | page scroll or nothing | play button reads "Stop", second Space reads "Play sequence" |
+| Right, Left | nothing | active scene 0 to 1, back to 0 |
+| I, with the preview at 1.2 s | not available | In point 0:00.0 to 0:01.2 |
+| O, with the preview at 2.5 s | not available | Out point 0:03.4 to 0:02.5 |
+| Ctrl+Z after I then O | (undo existed) | reverts only the O change: Out back to 0:03.4, In stays at 0:01.2 |
+| Focus ring | browser default | 2 px outline, computed style solid, on every focused control in the probe |
+
+Tab order, first 30 stops at 1280 px (evidence for F21): Add clips, the URL field, Undo, Find speech, the ratio select, Download video, then the four buttons of each scene card in turn (To B, To C, On, Remove) across four cards, then the play button and the trim nudges. Finding: each scene card takes four stops before the next card, so a keyboard user passes sixteen stops to reach the play button with five scenes. Recorded on the Frontier as F27 (next round).
+
+| Figure | After M7 (1d3f002) | After M8 |
+|---|---|---|
+| Sideways overflow, both sizes | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+
+Frontier after M8: F20 CLOSED (keyboard path for play, scenes and trim, probed). F21 PARTLY (focus ring drawn; the Tab order is recorded and is long for the scene cards, F27). Motion part of F12 CLOSED (reduced-motion rule present; not exercised by a probe). forced-colors rule present; not exercised by a probe.
