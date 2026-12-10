@@ -687,3 +687,90 @@ Consequence: the first frame of an export is the first scene's first frame; a fa
 Fence: the export's content, its scene cuts, the overlay tracks and the 6 Mbit bit rate are unchanged.
 Frontier effect: closes F40 if the as-is and split exports measure within 0.1 s of the UI total with the audio stream starting within 0.05 s of the video. Keeps F16, F24, F26, F-deploy, F38.
 Mode field: Advanced pole: the file's length and sound match the edit to a frame. Acceptable pole: the export's total differs from the UI total by less than 0.1 s on a single and a split run.
+
+## Measurement after M14 (reverted; not committed)
+
+The M14 change moved the recorder start to the first play() of the export. It was applied to the working copy, measured, and reverted, so the committed page is the M13 build (b53155f).
+
+| Export, kitchen.webm, UI total 16.0 s | Before M14 (b53155f) | After M14 (reverted) |
+|---|---|---|
+| As is, one scene: file duration | 16.72 s; video starts 0.000 s, audio starts 0.765 s | 16.67 s; video 0.000 s, audio 0.737 s |
+| Split, four scenes: file duration | 16.83 s; audio start not read | 16.91 s; audio 0.772 s |
+
+Result: no measurable change. Reverted, because it did not do what its decision record said it would (close F40 at under 0.1 s).
+
+What was measured to narrow F40:
+- The UI total is the sum of the trimmed scenes (16.0 s for the kitchen clip, as-is and split).
+- In the exported file the video stream starts at 0.000 s and the audio stream starts 0.74 to 0.77 s later.
+- A plain video element with the same MediaElementSource wiring starts its audio 2 ms and its video 36 ms after play(). So the element's own audio and video are in step in this browser.
+- A new AudioContext is running 53 ms after creation (baseLatency 0.012 s, outputLatency 0.032 s). So the context is not the delay.
+- The first exported frames are not blank: their average luma is steady at about 128 from the first frame. So the blank lead-in is not the cause.
+- A recording of a bare oscillator through MediaRecorder came out nearly empty in this headless browser, so the recorder's audio timing could not be isolated.
+
+Not established: the cause of the 0.74 s audio lag in the file. It lies on the MediaRecorder side of the export (the canvas and audio tracks as one recording), and this headless Chromium has no audio device. Whether the same lag appears on a machine with a sound device is not known. Frontier F40 stays OPEN with this statement. The export is 0.7 s longer than the edit in this environment, and the UI total is correct.
+
+## Anchor Ledger
+
+Each anchor the panel and the moves cite, the move it served, and where it is checked. Anchors come from the persona files at /config/.agents/skills/dada/seats/ and the rules the brief names.
+
+| Anchor | Used by | Served | Checked in |
+|---|---|---|---|
+| WCAG 2.2 2.1.1 keyboard (every pointer action has a key) | Mace | M10 Alt+arrow reorder | probe-reorder: Alt+Up moved 2 to 1; Alt+Down twice moved 1 to 3 |
+| WCAG 2.2 2.5.7 dragging alternative | Mace | M10 | probe-reorder |
+| WCAG 2.2 1.4.10 reflow and 1.4.1 no meaning by colour alone | Mace, Holmes | M11 silence label; M6 palette | measure-states (sideways overflow 0 at 390 px); scan-contrast-loaded; forced-colours rule in the CSS |
+| WCAG 2.2 4.1.2 name, role, value | Holmes | M9 aria-pressed on In sequence; M11 aria-pressed on the tabs | probe-clip: tab states true, false, false |
+| WCAG 2.2 3.3.2 labels and instructions visible | Holmes, Aristotle | M12 visible silence gloss | probe-speech-scroll; status text in measure-states state 05 |
+| WCAG 2.2 2.4.3 focus order meaningful | Holmes, Krug | F27 declined in M12 | Tab count per card recorded; four stops kept |
+| Mobile Floor (12 checks at 360, 390, 430) | the floor tool | every move from M6 | check_floor.py, 12 of 12 at each width |
+| Ten Principles of Good Design: one function behind two inputs | Krug | M10 reorder (drag and key share moveScene) | probe-reorder |
+| Ten Principles: each label fits its control | Krug, Bringhurst | M11 two-column card action grid | probe-clip: 0 clipped of 16 (1280), 20 (390), 20 (360) |
+| How Charts Lie: every printed figure traceable to its source | Cairo | M10 harness repairs; M11 the export-length figure open (F40); the harness selector fault | the measurement sections in DESIGN-LOG.md |
+| Typographic: one character for an ellipsis, plain figures | Bringhurst | M10 single-character ellipses | source grep: eight user-facing strings; four remaining "..." are JavaScript |
+| Visible Contract: a finding is a claim with its evidence | Debord | M9 offline claim removed; M12 counts explained | Debord R1 and R2 verdict files |
+| Anti-spectacle, one hue per source, one device per meaning | Shklovsky | M6 palette; M12 silence card in view after a run | palette probe (min CIE76 24.0 to 41.0); probe-speech-scroll |
+| Anti-tunnel vision in forced colours | Mace | M11 silence text | CSS forced-colors block; silence segment reads "Silence" |
+| Lean cost: prompts at or under 200 words | the DADA cost rule | R1, R2, R3 seats | verdict files all under 200 words; seat prompts about 110 words in R1 and later |
+
+Anchors offered but not used: the lessons repository ledger (none imported: not present in this run); the Mermaid renderer (none); the graph tooling (none).
+
+## Compliance Check
+
+Mode: Adaptive. Run type: Full. Cost setting: lean. Frozen: nothing. Product description kept in every record: a browser video editor that edits several source videos in one session, imported as-is, split into scenes, or split and find speech; scenes from different sources share one stack; overlay tracks B and C play over track A; the result exports as one WebM.
+
+Artifacts (DADA's five):
+1. Traversal Plan with a living Frontier: present (Traversal Plan section; the Frontier after R0, updated after each move; F1 to F41 and F-deploy, F-keep).
+2. Decision Record per move, written before the move: present for M1 to M12. The M9 build was written to the working copy after its decision record was committed; the M10, M11 and M12 decision records were committed before their code changes.
+3. Panel Report per round: R0 (eight seats, all OBJECT), R1 (eight seats, all OBJECT), R2 (eight seats, seven OBJECT and one OBJECT: all eight OBJECT), R3 (see the R3 section below). Verdict files are under design-panel/R0, R1, R2, R3.
+4. Anchor Ledger: present (above).
+5. Compliance Check: this section.
+
+Disclosures:
+- Seat prompts in R0 exceeded the lean cap of 200 words (up to about 230). R1, R2 and R3 prompts were about 110 words; verdict files are under 200 words each.
+- The seats were chosen by pick_panel.py at R0. The dotted pair is Krug and Debord (see the S5 audit).
+- Seat models: haiku for seven seats, sonnet for Krug (the Agent tool's model parameter).
+- Not used: the lessons-repository ledger import, the Mermaid renderer, graph tooling.
+- A gm read of DESIGN-LOG.md returned a truncated file during M4 (0fd3c9d); the M4 log commit (855faa2) carried the truncation; restored in 120e155 from 65ccd7d (full 35,921 characters). From then on logs were read through the REPL file() and written through gm.write_file. History was kept, not rewritten.
+- The harness lives in the scratchpad folder, outside the repository; its probes (probe-trim, probe-phone-trim, probe-lanes, probe-phone-lanes, probe-palette, probe-keys, probe-determinism, probe-reorder, probe-clip, probe-speech-scroll) are not committed.
+- The harness selected the overlay copy buttons by a title removed in M3 (65ccd7d). Step 08 copied nothing from M3 until M11. The earlier "segBC 0" figures measured the harness, not the overlay code.
+- The harness did not reach the phone Trim tab (fixed in M10; the step ran the screenshot before the tab switch) and waited for an old speech label (fixed in M10).
+- Speech counts are not checked against real speech (F26): no offline speech tool is installed (espeak-ng, festival, pico2wave and flite are absent). The synthetic kitchen, street and nature clips carry no speech.
+- The share-queue POST path is not run (F24): the static server has no POST handler.
+- The deploy files were not handled (F-deploy): no deploy target was given.
+- The sw.js and manifest.webmanifest files are byte-identical to 57e9a8e.
+- The export length (34.4 s by ffprobe) and the UI total (33.3 s in an earlier run) differ by about 1.1 s and are not reconciled (F40).
+- Nothing has been pushed. The stop conditions are not met (see the stop test). Commits are local, attributed to lanmower, with no Co-Authored-By line, which is the user's instruction for this run.
+- Invariant 7 (main in the shared checkout): all work was done on main in /config/linoleum; no clone or worktree was made.
+
+## Stop test (after M14 revert, at the final state b53155f)
+
+| Condition | Status | Where |
+|---|---|---|
+| S1 every Frontier item closed or declined with a reason | NOT MET | Open: F16 (scene counts vary between runs), F24 (share queue POST path: not run, the static server has no POST handler), F26 (speech sections not checked on real speech: no offline speech tool installed), F40 (export 0.7 s longer than the edit; cause narrowed, not isolated), F-deploy (no deploy target supplied), F38 (phone monitor below the stack: kept, an open design question). |
+| S2 a WHOLE round where every required critic returns PASS, with no Andon | NOT MET | R3 (on 5bc40b7): all eight OBJECT. R2 (on 1e386ee): all eight OBJECT. |
+| S3 two consecutive quiet WHOLE rounds (Full run) | NOT MET | No quiet round yet. R2 and R3 both OBJECT. |
+| S4 ambition push measured | MEASURED, the seats did not score it | Palette: minimum CIE76 distance 24.0 (hashed hues) to 41.0 (one hue per source); primary contrast 3.16 to 4.64 (M6). |
+| S5 every dotted edge applied or declined | NOT MET | Dotted pair Krug and Debord. Applied: Krug R1 F4 (phone stack, M10), R2 F1 (card clipping, M11), R2 F3 (drag hint, M11), R3 F3 (status, M13), R3 F4 (queue cap, M13), R3 F5 (toggle label, M13); Debord R1 F1 (offline claim, M9), R2 F2 (overlay evidence, M11 and M13), R3 F2 (manifest claim, M13), R3 F3 (network note, M13), R3 F4 (silence segment, M13). Declined with reason: Krug R1 F6 and R3 F6 (one Tab stop per card: F27, M12); Krug R3 F6 accepted the F38 decline. Open: Debord R2 F1 (speech proof, F26), Debord R2 F3 and F4 (counts vary, F16), Debord R3 F5 (export total, F40). |
+
+Decision: do not push. The stop conditions are not met (S1, S2, S3, S5), so the push that the brief allows only at the stop is not made. All commits are local on main.
+
+Figures re-measured at the final state (step 2g, b53155f): measure-states at 390 x 844 and 1280 x 800 (15 states: zero sideways overflow, zero targets under 44 px, zero text under 12 px, zero inputs under 16 px, zero page errors); check_floor.py at 360, 390 and 430 (12 of 12 each); scan-contrast-loaded (zero text under 4.5:1); probe-clip at 1280, 390 and 360 (zero clipped card buttons); probe-bc (overlay clip 44 px tall); probe-status (phone status line ends above the tab bar); export probe (as-is 16.72 s, split 16.83 s, against the UI total 16.0 s; the export figure is the one open item).
