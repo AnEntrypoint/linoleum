@@ -577,7 +577,7 @@ Correction: the Panel Report above says "Cairo see the next line". Cairo's verdi
 | Page errors | none | none |
 | Speech status (desktop, state 05) | "Find speech: 3 scenes split into 3 speech sections and 2 silence sections" | same |
 
-Harness fault found and fixed: the copy buttons were selected by the title "Copy to track B" and "Copy to track C", which were removed in 65ccd7d (M3). Since M3 the overlay step of the harness had copied nothing, and its "0 segBC" figures in the M3 to M10 records measured the harness, not the overlay code. The overlay copy path itself was exercised by probe-overlay-free runs (copy, undo and redo in the earlier probes); the harness now selects the current titles, and step 08 shows 2 segments at both sizes.
+Harness fault found and fixed: the copy buttons were selected by the title "Copy to track B" and "Copy to track C", which were removed in 65ccd7d (M3). Since M3 the overlay step of the harness had copied nothing, and its "0 segBC" figures in the M3 to M10 records measured the harness, not the overlay code. The overlay copy, undo and redo path was exercised by the earlier probes (the M5 to M8 records); the harness now selects the current titles, and step 08 shows 2 segments at both sizes.
 
 Figures that now need the final re-measure (step 2g): the export length against the UI total (Cairo F3, F40).
 
