@@ -438,7 +438,7 @@ Keyboard probe results (kitchen.webm, scene 1 active, no field focused):
 | Ctrl+Z after I then O | (undo existed) | reverts only the O change: Out back to 0:03.4, In stays at 0:01.2 |
 | Focus ring | browser default | 2 px outline, computed style solid, on every focused control in the probe |
 
-Tab order, first 30 stops at 1280 px (evidence for F21): Add clips, the URL field, Undo, Find speech, the ratio select, Download video, then the four buttons of each scene card in turn (To B, To C, On, Remove) across four cards, then the play button and the trim nudges. Finding: each scene card takes four stops before the next card, so a keyboard user passes sixteen stops to reach the play button with five scenes. Recorded on the Frontier as F27 (next round).
+Tab order, first 30 stops at 1280 px (evidence for F21): Add clips, the URL field, Undo, Find speech, the ratio select, Download video, then the four buttons of each scene card in turn (To B, To C, On, Remove) across four cards, then the play button and the trim nudges. Finding: each scene card takes four stops before the next card, so a keyboard user passes twenty stops to reach the play button with five scenes (corrected in M9; the first version said sixteen). Recorded on the Frontier as F27 (next round).
 
 | Figure | After M7 (1d3f002) | After M8 |
 |---|---|---|
@@ -447,4 +447,33 @@ Tab order, first 30 stops at 1280 px (evidence for F21): Add clips, the URL fiel
 | Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
 | Page errors | none | none |
 
-Frontier after M8: F20 CLOSED (keyboard path for play, scenes and trim, probed). F21 PARTLY (focus ring drawn; the Tab order is recorded and is long for the scene cards, F27). Motion part of F12 CLOSED (reduced-motion rule present; not exercised by a probe). forced-colors rule present; not exercised by a probe.
+Frontier after M8 (corrected in M9): F20 CLOSED (keyboard path for play, scenes and trim, probed). F21 PARTLY (focus ring drawn; the Tab order is recorded and is long for the scene cards, F27). Motion part of F12 CLOSED (reduced-motion rule present; not exercised by a probe). forced-colors rule present; not exercised by a probe.
+
+## Panel Report, R1 (WHOLE round on the build at c47c62e). Written after the round.
+
+| Seat | Verdict | Main findings |
+|---|---|---|
+| Debord (provocateur) | OBJECT | the mode copy says silence is "highlighted red", but it is grey and hatched; "offline" in the Find speech title is false, because the detector loads from jsdelivr and esm.sh; "Auto-detect cuts" promises a stable count (F16) |
+| Shklovsky (provocateur) | OBJECT | the card action rows repeat one habitual pattern; the trim pane shows numbers, not the frame; the lanes for B and C are empty in the evidence |
+| Holmes (inclusion) | OBJECT | "To B"/"To C" against "Overlay 1/2" with the difference only in a hover title; On/Off without aria-pressed; status without aria-live; keyboard keys shown on the phone |
+| Mace (inclusion) | OBJECT | reorder is by drag only, so the keyboard cannot reorder (F28); the active card may lose its mark in forced colours (the M8 rule); card buttons 4 px apart |
+| Cairo (evidence) | OBJECT | phone-05 captured mid-run; phone-06 shows the Scenes tab, not the trim pane; the F16 spread is 2 to 5, not 4 to 5; "sixteen stops" should be twenty; tooltip claim "highlighted red" |
+| Krug (use) | OBJECT | To B/To C vs Overlay names; On reads as a button; the stack shows about one card under the queue on the phone (F29); the empty phone page repeats its hint three times |
+| Bringhurst (craft) | OBJECT | the phone tab "Scenes 2 +1" and the pane head "SCENES (2/2)" disagree; the pane-foot hint breaks across lines; three-dot ellipses in status strings (F30) |
+| Aristotle (rhetoric) | OBJECT | split-speech copy still says "Auto-detect cuts" and "segments" while the status says "sections"; the Find speech title names an engine term; the footer names undo but not redo |
+
+Andon: no. Verdicts: 8 of 8 OBJECT. Stop condition S2 (a WHOLE round PASS from every required critic) is NOT met at R1.
+
+Corrections to the logged M8 figures (found by Cairo and checked): five scene cards at four stops each give twenty Tab stops, not sixteen. The kitchen.webm count across all runs ranged from 2 to 5: the M8 harness gave 2 on the phone and 4 on the desktop; the determinism probe gave 4, 5, 4 on the phone and 5, 5, 4 on the desktop.
+
+## Decision Record, M9 (BREAK for the copy and the card labels; KEEP-THE-RULE for the layout). Written before the move.
+
+Move M9: the fixes from R1 that are specific and cheap. (1) Copy: the split mode says "Find scene cuts" and "sections", the split-speech mode says silence is a grey hatched card, the Find speech title drops "offline" and says the detector loads over the network. (2) Labels: the card buttons say "To Overlay 1" and "To Overlay 2"; the state buttons say "In sequence" or "Left out" and carry aria-pressed. (3) Access: the status line is aria-live; each action button has a label naming its scene. (4) The footer names undo and redo; the key hint is hidden on the phone. (5) Forced colours mark the active card with an outline. (6) Card buttons get a 6 px gap. Not in M9: keyboard reorder (F28), the phone stack height with the queue (F29), the ellipsis characters (F30), the F16 engine change, and the harness timing fixes. Depends on: R1.
+Anchors: Rule Ten Principles of Good Design (one name for one action); Rule WCAG 2.2 Contrast and Perceivability (4.1.2 name, role, value; 4.1.3 status messages; 1.4.1 no meaning by colour alone); Critic Holmes and Critic Mace (the name and the state are readable and announced); Critic Aristotle (one action, one name, claims that match the code); Critic Debord (no false claim about offline use).
+Intent: the words match the code, the state of a control is announced, and a scene's action is named by the scene it acts on.
+Formal argument: Claim: four copy claims are false or inconsistent (highlighted red, offline, Auto-detect cuts, segments) and four controls lack a name or state for assistive tech. Grounds: R1 verdicts 1, 3, 4, 8 and the source lines (IMPORT_MODES descs, the Find speech title, the card buttons without aria attributes). Warrant: correcting the strings and adding the attributes changes no behaviour and removes each stated defect.
+Alternatives rejected: (a) rename the lanes to A, B, C so the card buttons match: rejected, R1 asked for the named lanes (M5). (b) a visible legend for the silence colour: rejected, the hatch and the word Silence already carry it. (c) hide the card buttons behind a menu: rejected, a menu adds a tap to each action.
+Consequence: the card rows get longer labels, so they may wrap to two lines inside their 44 px buttons; the measurement checks this.
+Fence: every action keeps its behaviour; the lanes keep their names; the import modes keep their three choices.
+Frontier effect: closes the copy and label items of R1 (Debord, Holmes, Krug F2 and F3, Aristotle F2 to F4, Mace F3 and F4, Cairo F6). Opens F28 (keyboard reorder), F29 (phone stack height with the queue), F30 (ellipsis characters), F31 (harness: the phone trim and lanes not reached; the phone-05 capture taken mid-run).
+Mode field: Advanced pole: every word matches the code and every control's name and state reach assistive tech. Acceptable pole: each action has one name on screen and in its label, and the state of each toggle is announced.
