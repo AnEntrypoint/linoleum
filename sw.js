@@ -1,4 +1,4 @@
-const SHELL_CACHE = "linoleum-shell-v1";
+const SHELL_CACHE = "linoleum-shell-v2";
 const SHARE_CACHE = "linoleum-share";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "icons/apple-touch-icon.png"];
 

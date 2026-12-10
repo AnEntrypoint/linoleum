@@ -17,7 +17,7 @@ iOS Safari does not implement the Web Share Target or file handler APIs, so shar
 
 ## Features
 
-- **Load a video** by file drop or URL. Each import prompts for how to add it — load as-is (one uncut scene), split into scenes, or split and mark speech — so raw and pre-processed clips can sit side by side in the same stack.
+- **Load a video** by file drop (dropping a video link from the browser counts as a URL) or by pasting a URL. Each import prompts for how to add it — load as-is (one uncut scene), split into scenes, or split and mark speech — so raw and pre-processed clips can sit side by side in the same stack.
 - **Automatic scene detection** — the source is scanned and split into scenes based on visual changes (color histogram / frame-diff analysis).
 - **Scene stack** — reorder scenes by drag-and-drop, toggle individual scenes on/off, and preview the assembled sequence. Silence segments are kept in the stack and highlighted red, never deleted, so you can review and remove them yourself.
 - **Trim panel** — adjust in/out points per scene against a live clip preview, with a live playhead and scrub-frame preview shown right next to the handle while dragging.

@@ -469,6 +469,24 @@ function grabThumbFrame() {
   }
 }
 
+function measureVideoDuration(video) {
+  if (Number.isFinite(video.duration) && video.duration > 0) return Promise.resolve(video.duration);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      video.removeEventListener("durationchange", onChange);
+      if (Number.isFinite(video.duration) && video.duration > 0) resolve(video.duration);
+      else reject(new Error("Could not determine the clip's duration — the file may be truncated or a still-recording capture"));
+    };
+    const onChange = () => { if (Number.isFinite(video.duration) && video.duration > 0) finish(); };
+    video.addEventListener("durationchange", onChange);
+    try { video.currentTime = Number.MAX_SAFE_INTEGER; } catch (e) { finish(); }
+    setTimeout(finish, 5000);
+  });
+}
+
 async function detectScenes(url, sourceId, sourceLabel) {
   state.busy = true;
   state.progress = 0;
@@ -482,7 +500,7 @@ async function detectScenes(url, sourceId, sourceLabel) {
     offVideo.onerror = () => { clearTimeout(timer); reject(new Error("Could not load video")); };
   });
 
-  const duration = offVideo.duration;
+  const duration = await measureVideoDuration(offVideo);
   const source = state.sources.find(s => s.id === sourceId);
   if (source) {
     source.width = offVideo.videoWidth;
@@ -592,7 +610,7 @@ async function loadAsIs(url, sourceId, sourceLabel) {
     offVideo.onerror = () => { clearTimeout(timer); reject(new Error("Could not load video")); };
   });
 
-  const duration = offVideo.duration;
+  const duration = await measureVideoDuration(offVideo);
   const source = state.sources.find(s => s.id === sourceId);
   if (source) {
     source.width = offVideo.videoWidth;
@@ -1668,6 +1686,17 @@ function setTrimPoint(sceneId, edge) {
   render();
 }
 
+function trimHandleKeydown(e, sceneId, edge) {
+  const step = e.shiftKey ? 1 : NUDGE_STEP;
+  let delta = 0;
+  if (e.key === "ArrowLeft" || e.key === "ArrowDown") delta = -step;
+  else if (e.key === "ArrowRight" || e.key === "ArrowUp") delta = step;
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+  nudgeTrimPoint(sceneId, edge, delta);
+}
+
 function nudgeTrimPoint(sceneId, edge, delta) {
   const s = getScene(sceneId);
   if (!s) return;
@@ -1911,21 +1940,21 @@ function TrimPanel() {
         >
           {scene.thumb && (
             <div class="thumbs">
-              <img src={scene.trimThumbIn || scene.thumb} />
-              <img src={scene.thumb} />
-              <img src={scene.trimThumbOut || scene.thumb} />
+              <img src={scene.trimThumbIn || scene.thumb} alt="" />
+              <img src={scene.thumb} alt="" />
+              <img src={scene.trimThumbOut || scene.thumb} alt="" />
             </div>
           )}
           <div class="range" style={`left:${inPct}%; width:${outPct - inPct}%`}></div>
           {isScrubbing && <div class="playhead2" style={`left:${scrubPct}%`}></div>}
           <div
-            class="handle" style={`left:calc(${inPct}% - 22px)`}
-            onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("in", scene.id); }}
+            class="handle" style={`left:calc(${inPct}% - 22px)`} role="slider" tabindex="0" aria-label="In point handle" aria-valuemin={(scene.start || 0).toFixed(1)} aria-valuemax={(scene.end || 0).toFixed(1)} aria-valuenow={scene.trimIn.toFixed(1)} aria-valuetext={fmt(scene.trimIn)}
+            onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("in", scene.id); }} onkeydown={(e) => trimHandleKeydown(e, scene.id, "in")}
             ontouchstart={(e) => { e.stopPropagation(); beginTrimDrag("in", scene.id); }}
           ></div>
           <div
-            class="handle" style={`left:calc(${outPct}% - 22px)`}
-            onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("out", scene.id); }}
+            class="handle" style={`left:calc(${outPct}% - 22px)`} role="slider" tabindex="0" aria-label="Out point handle" aria-valuemin={(scene.start || 0).toFixed(1)} aria-valuemax={(scene.end || 0).toFixed(1)} aria-valuenow={scene.trimOut.toFixed(1)} aria-valuetext={fmt(scene.trimOut)}
+            onmousedown={(e) => { e.stopPropagation(); beginTrimDrag("out", scene.id); }} onkeydown={(e) => trimHandleKeydown(e, scene.id, "out")}
             ontouchstart={(e) => { e.stopPropagation(); beginTrimDrag("out", scene.id); }}
           ></div>
         </div>
@@ -2073,10 +2102,10 @@ function App() {
 
         <section class="monitor">
           <div class="preview-stage">
-            <video id="mainVideo" style={state.scenes.length ? "" : "display:none"}></video>
+            <video id="mainVideo" playsInline={true} preload="auto" style={state.scenes.length ? "" : "display:none"}></video>
             <canvas id="overlayCanvas" class="overlay-canvas" style={state.scenes.length ? "" : "display:none"}></canvas>
-            <video id="trackVideoB" class="offscreen-track-video" playsinline preload="auto"></video>
-            <video id="trackVideoC" class="offscreen-track-video" playsinline preload="auto"></video>
+            <video id="trackVideoB" class="offscreen-track-video" playsInline={true} preload="auto"></video>
+            <video id="trackVideoC" class="offscreen-track-video" playsInline={true} preload="auto"></video>
             {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.</div>}
           </div>
           <div class="transport">
@@ -2123,13 +2152,12 @@ function drawOverlayCanvas() {
   }
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const absoluteTime = mainVideo.currentTime;
   for (const trackId of ["B", "C"]) {
     const v = trackVideoEl(trackId);
     if (!v || v.paused || !v.videoWidth) continue;
-    const scale = Math.max(canvas.width / v.videoWidth, canvas.height / v.videoHeight);
-    const drawW = v.videoWidth * scale, drawH = v.videoHeight * scale;
-    const dx = (canvas.width - drawW) / 2, dy = (canvas.height - drawH) / 2;
-    ctx.drawImage(v, 0, 0, v.videoWidth, v.videoHeight, dx, dy, drawW, drawH);
+    const scene = orderedScenesBC(trackId).find(s => s.enabled && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
+    drawSceneFrame(ctx, v, scene || { fit: "cover" }, canvas.width, canvas.height, false);
   }
 }
 
@@ -2208,7 +2236,12 @@ window.addEventListener("dragleave", () => { state.dragOverPage = false; });
 window.addEventListener("drop", (e) => {
   e.preventDefault();
   state.dragOverPage = false;
-  enqueueImports(Array.from((e.dataTransfer && e.dataTransfer.files) || []).map(file => ({ file })));
+  const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+  if (files.length) { enqueueImports(files.map(file => ({ file }))); return; }
+  const dt = e.dataTransfer;
+  const uri = dt ? (dt.getData("text/uri-list") || dt.getData("text/plain") || "") : "";
+  const url = uri.split(/\r?\n/).map(s => s.trim()).find(s => /^https?:\/\/\S+$/i.test(s));
+  if (url) enqueueImports([{ url }]);
 });
 
 
