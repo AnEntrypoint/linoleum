@@ -512,3 +512,25 @@ Consequence: on the phone the monitor is 22vh on two tabs, so the preview is sma
 Fence: the drag reorder, the arrows, the keys I and O and the Ctrl shortcuts keep their behaviour; the Alt key does nothing elsewhere.
 Frontier effect: closes F28, F29, F30, and F31 if the harness phone Trim step shows the trim pane. Keeps F27, F16, F24, F26 and F-deploy as they are.
 Mode field: Advanced pole: every reorder by pointer also by key, with one function behind both. Acceptable pole: a scene moves with a key that is named in the footer, and the stack shows at least two cards on a phone with the queue open.
+
+## Measurement after M10 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, and probe-reorder.js at 1280 px.
+
+| Figure | After M9 (d459ecd) | After M10 |
+|---|---|---|
+| Alt+Up on scene 2 (1.0 s) | not available | scene moves to position 1, stays active |
+| Alt+Down twice from position 1 | not available | scene moves to position 3, stays active |
+| Phone stack height, Scenes tab | 276 px | 360 px (monitor 22vh on the Scenes tab, as on the Trim tab) |
+| Phone Trim tab, harness state 06 | measured on the Scenes pane (harness step ran the screenshot before the tab switch) | measured on the Trim pane (width 390, visible); 0 under 44 px, 0 overflow |
+| Phone speech screenshot (state 05) | taken while "Finding speech... 0%" was on screen (waitIdle checked for "Screening", which M7 had renamed) | taken after the run: status "Find speech: 3 scenes split into 3 speech sections and 2 silence sections" |
+| Ellipses in user-facing text | three dots (8 strings) | one character |
+| Footer keys | Space, arrows, I / O, Ctrl+Z, Ctrl+Y | adds Alt+↑↓ move scene |
+| Sideways overflow, both sizes | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+
+Harness corrections (in the scratchpad harness, not in the repository): step 06 switches to the Trim tab before its screenshot; waitIdle waits for the speech button under its new label.
+
+Frontier after M10: F28 CLOSED (Alt+arrow reorder, probed). F29 CLOSED (stack 360 px on the phone Scenes tab). F30 CLOSED (ellipsis characters). F31 CLOSED (harness phone Trim measured; the 05 capture waits for the run).
