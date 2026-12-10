@@ -81,7 +81,7 @@
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
-  .scene-card .actions{display:flex;gap:4px;flex:1 1 100%;order:3;}
+  .scene-card .actions{display:flex;gap:6px;flex:1 1 100%;order:3;}
   .scene-card .actions button{flex:1;min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;}
   .scene-card .actions button:hover{color:var(--text);border-color:var(--accent);}
   .scene-card .actions button.off{color:var(--danger);border-color:var(--danger);}
@@ -147,6 +147,7 @@
     .workspace[data-pane="trim"] > .pane-trim,
     .workspace[data-pane="lanes"] > .pane-lanes{display:flex;flex:1 1 auto;}
     .pane-trim{overflow-y:auto;}
+.keys{display:none;}
 .workspace[data-pane="trim"] > .monitor{flex:0 0 22vh;}
     .tabbar{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);}
     .tabbar button{flex:1;min-height:56px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
@@ -154,7 +155,7 @@
   }
 :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
-@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn{border:1px solid CanvasText;}}
+@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
 <body>
@@ -180,8 +181,8 @@ const CANVAS_RATIOS = [
 
 const IMPORT_MODES = [
   { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
-  { id: "split", short: "Split", title: "Split into scenes", desc: "Auto-detect cuts and break the clip into scenes." },
-  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Auto-detect cuts, then split each scene into speech and silence segments — silence stays in the stack, highlighted red." },
+  { id: "split", short: "Split", title: "Split into scenes", desc: "Find scene cuts and break the clip into scenes." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card." },
 ];
 
 const state = {
@@ -1717,13 +1718,14 @@ function SceneCard(scene, index) {
         <div class="dur">{fmt(dur)}</div>
       </div>
       <div class="actions">
-        <button title="Copy this scene to track B" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To B</button>
-        <button title="Copy this scene to track C" onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To C</button>
+        <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>
+        <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
+          aria-pressed={scene.enabled ? "true" : "false"} aria-label={`Scene ${index + 1} in the sequence`}
           onclick={(e) => { e.stopPropagation(); toggleScene(scene.id); }}>
-          {scene.enabled ? "On" : "Off"}
+          {scene.enabled ? "In sequence" : "Left out"}
         </button>
-        <button title="Remove this scene" onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>Remove</button>
+        <button title="Remove this scene" aria-label={`Remove scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>Remove</button>
       </div>
     </div>
   );
@@ -2035,7 +2037,7 @@ function App() {
         <div class="toolbar">
           <button class="btn" title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>Undo</button>
           <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
-          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using an offline voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
+          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a voice detector (RNNoise) that loads over the network" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
             {state.speechScanning ? `Finding speech... ${state.speechScanProgress}%` : "Find speech"}
           </button>
           <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
@@ -2057,7 +2059,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">Drag cards to reorder. Keys: Space play · ← → scenes · I / O set in or out · Ctrl+Z undo</div>
+          <div class="pane-foot">Drag cards to reorder. <span class="keys">Keys: Space play · ← → scenes · I / O set in or out · Ctrl+Z undo, Ctrl+Y redo</span></div>
         </section>
 
         <section class="monitor">
@@ -2085,7 +2087,7 @@ function App() {
 
         <section class="pane pane-trim">{TrimPanel()}</section>
 
-        <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`}>{state.status}</span></div>
+        <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`} role="status" aria-live="polite">{state.status}</span></div>
       </div>
       {TabBar()}
     </div>

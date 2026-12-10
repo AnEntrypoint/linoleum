@@ -477,3 +477,26 @@ Consequence: the card rows get longer labels, so they may wrap to two lines insi
 Fence: every action keeps its behaviour; the lanes keep their names; the import modes keep their three choices.
 Frontier effect: closes the copy and label items of R1 (Debord, Holmes, Krug F2 and F3, Aristotle F2 to F4, Mace F3 and F4, Cairo F6). Opens F28 (keyboard reorder), F29 (phone stack height with the queue), F30 (ellipsis characters), F31 (harness: the phone trim and lanes not reached; the phone-05 capture taken mid-run).
 Mode field: Advanced pole: every word matches the code and every control's name and state reach assistive tech. Acceptable pole: each action has one name on screen and in its label, and the state of each toggle is announced.
+
+## Measurement after M9 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430.
+
+| Figure | After R1 (2ddcd41) | After M9 |
+|---|---|---|
+| Split mode copy | "Auto-detect cuts and break the clip into scenes." | "Find scene cuts and break the clip into scenes." |
+| Split + speech copy | "... into speech and silence segments — silence stays in the stack, highlighted red." | "... into speech and silence sections. Silence stays in the stack as a grey hatched card." (no "highlighted red", which the CSS did not match) |
+| Find speech title | "... using an offline voice detector (RNNoise)" | "... using a voice detector (RNNoise) that loads over the network" |
+| Card action labels | "To B", "To C", "On", "Off" | "To Overlay 1", "To Overlay 2", "In sequence", "Left out" (with aria-pressed on the toggle and aria-label naming the scene on each action) |
+| Status line | no live region | role="status" aria-live="polite" |
+| Pane footer keys | shown on every size | shown on desktop; hidden on the phone; names Ctrl+Y redo |
+| Forced colours, active card | border overridden, mark lost | 2 px CanvasText outline on the active card (by reading the rule; not rendered in forced colours) |
+| Card action gap | 4 px | 6 px |
+| Sideways overflow, both sizes | 0 | 0 |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 (the longer labels stay inside their 44 px buttons) |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 | 12 of 12 |
+| Page errors | none | none |
+
+Panel R1 (WHOLE, eight seats): all eight OBJECT; the findings that were specific and checkable are the rows above, plus the open items F28 to F31.
+
+Frontier after M9: the R1 copy and label items CLOSED. Opened from R1: F28 keyboard reorder (Mace), F29 phone stack space with the queue (Krug), F30 three-dot ellipses (Bringhurst), F31 harness phone trim and lanes not reached (Cairo, Holmes), and F27 Tab stops per card (Krug, Cairo). Still open from earlier: F16 (kitchen.webm scene count between 2 and 5 across all runs), F24 (share queue through the service worker POST path, not run: the static server has no POST handler), F26 (no offline speech tool installed: espeak-ng and the others are absent), F-deploy (no deploy target supplied: DEFERRED with reason).
