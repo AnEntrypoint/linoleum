@@ -174,3 +174,40 @@ Fence: the desktop's side-by-side panes exist so the stack, the preview and the 
 Frontier effect: opens F2 (re-measure), F3 (import queue inside the Scenes pane), F8 (trim pane), F9 (lanes pane).
 Mode field: Advanced pole: the desktop keeps three panes and the lanes under the preview (Making and Breaking). Acceptable pole: one column on a phone with 44 px tabs, under the Mobile Floor rules (Krug's first-use test: the first action is in view).
 Run type: Full; nothing frozen.
+
+## Measurement after M1 (commit bf9a8c4)
+
+Harness: the same state run at 390 x 844 (DPR 2, touch) and 1280 x 800, plus check_floor.py at 360, 390 and 430. Figures are from the run whose result files are in the scratchpad (m1b-*), taken after the final edit to index.html.
+
+| Figure | R0 (57e9a8e) | After M1 (bf9a8c4) |
+|---|---|---|
+| Phone sideways overflow, all states | 1005 to 1121 px | 0 px |
+| Desktop sideways overflow, all states | 97 to 234 px | 0 px |
+| Phone header content width | 1394 to 1510 px in 390 px | fits 390 px |
+| Desktop header content width | 1394 to 1514 px in 1280 px; status clipped | fits 1280 px; header 93 px tall to 75 px |
+| Phone import chooser box | x=522, y=1363 (off the 844 px screen) | x=20, y=270, inside the viewport |
+| Phone Undo, Redo, Download video, import choices | not reachable (script-click fallback used) | reached by the harness with no fallback note |
+| Phone preview | 0 px wide | full width, 42vh |
+| Mobile Floor, initial state, 360 / 390 / 430 | 7 of 12 hold per width | 11 of 12 hold per width; the failing row is contrast n=2 |
+| Targets under 44 px, phone, states | initial 7; with two sources 47 to 51 | initial 0 (the floor passes); states 16 to 36 |
+| Targets under 44 px, desktop, states | initial 7; with two sources 27 to 47 | initial 0; states 22 to 42 |
+| Text under 12 px | 5 to 19 nodes | 0 nodes in every state |
+| Export | WebM 27.96 s (desktop) | WebM 28.25 s (phone), 28.25 s (desktop) |
+| Overlay B and C copy, undo, redo | 2, 1, 2 clips | 2, 1, 2 clips |
+| Page errors | none | none |
+
+Reading the floor: check_floor.py measures the initial state only. The state rows above are the figures that a phone user meets with several sources loaded, so M3 is judged on them, not on the floor's pass.
+
+Frontier after M1: F1 TAKEN (M1). F2 CLOSED (the import chooser is inside the viewport at the measured state; the cause was the sideways overflow). F4 wrap part TAKEN, status-text part OPEN (M7). F10 reachability TAKEN, progress OPEN (M7). F8 and F9 OPEN (M4, M5).
+
+## Decision Record, M2 (BREAK). Written before the move.
+
+Move M2: The import queue replaces the modal. Depends on: M1 (the queue lives in the Scenes pane, which must be reachable on a phone).
+Anchors: Breaker Making and Breaking the Grid (loosens the premise that one file is staged at a time); Rule WCAG 2.2 Contrast and Perceivability (the choice must be on screen and reachable); Critic Provocateur (Debord), thesis 15 (a refused drop is a silent premise, so it is stated); Critic Rhetoric (Aristotle) (the user should not supply the premise that a file is loading); dotted counterpoint Complexity and Contradiction, "less is a bore answers" Less Is More (one stack, with a queue added in front of it, not a second stack).
+Intent: each file or link waits in a queue at the top of the Scenes pane. Each waiting item shows its name and three mode choices, As is, Split and Split + speech, with a Remove button. Apply to all runs every waiting item with one chosen mode, one after another. A file dropped or picked while items wait joins the queue and the status says so. Several files can be dropped or picked at once. The modal is removed.
+Formal argument: Claim: the single modal discards a second drop without a word, because loadFile returns when a pending import exists; and before M1 its box sat off the phone screen. Grounds: the R0 code (loadFile and loadURL return early) and the R0 measurements (the second file never prompted; box at y=1363). Warrant: a queue that keeps every staged file, with its mode choice inline in the pane flow, removes the one-file premise and stays inside any viewport.
+Alternatives rejected: (a) keep the modal and only announce a refused drop: rejected, the user still cannot choose a mode for the second file. (b) a separate import page: rejected, it adds a navigation step for each file. (c) a single global "Split all" with no per-file choice: rejected, the three modes are a product capability and a file may need a different one.
+Consequence: an import with several files leaves several rows until each is chosen. Mode choice is inline (small segmented buttons), so the rows must use 44 px targets (M3 applies). The engine change is small: imports are staged as queue items, and resolvePendingImport takes an item id and a mode. Imports run one at a time, in a chain, so a busy detection never clashes with a second choice.
+Fence: the three modes and what each does are kept (as-is: one uncut scene; split: detected scenes; split and speech: detected scenes then Mark Speech on them). Sharing (Open With, Share target) still queues each item.
+Frontier effect: closes F3. Opens a check of multi-file drop, of Remove on a queue row (which must also drop its unused source), and of the share queue (F24).
+Mode field: Advanced pole: several sources staged at once, each with its own mode, keeps multi-source import first-class (the product's purpose). Acceptable pole: a labelled row per file with the choice in words, no dialog, reachable by touch at 390 px.
