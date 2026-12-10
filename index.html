@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Linoleum</title>
 <style>
-  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#e8eaed;--sub:#8b93a3;--accent:#5b8cff;--accent2:#37e0a5;--danger:#ff5c5c;--radius:10px;}
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--border:#2a2f3a;--text:#e8eaed;--sub:#8b93a3;--accent:#3a6fe0;--accent-ink:#a9c4ff;--accent2:#37e0a5;--danger:#ff5c5c;--radius:10px;}
   *{box-sizing:border-box;}
   html,body{height:100%;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;}
@@ -27,14 +27,17 @@
   .dropzone{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1.5px dashed var(--border);border-radius:8px;padding:6px 8px;min-width:0;transition:border-color .15s;}
   .dropzone.drag{border-color:var(--accent);}
   .dropzone input[type=file]{display:none;}
-  .url-input{flex:1 1 160px;min-width:0;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;}
+  .url-input::placeholder{color:var(--sub);}
+.url-input{flex:1 1 160px;min-width:0;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;}
   .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
   .btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;}
   .btn:hover:not(:disabled){border-color:var(--accent);}
-  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn:disabled{color:var(--sub);border-color:var(--border);background:var(--panel);cursor:not-allowed;}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
-  .btn.outline{background:transparent;border-color:var(--accent);color:var(--accent);}
+  .btn.outline{background:transparent;border-color:var(--accent);color:var(--accent-ink);}
   .btn.export{background:var(--accent2);border-color:var(--accent2);color:#0a0f0c;}
+.btn.outline:disabled{color:var(--sub);border-color:var(--border);background:var(--panel);}
+.btn.export:disabled{background:var(--panel2);color:var(--sub);border-color:var(--border);}
   .ratio-select{min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:0 8px;font-size:16px;}
   .workspace{flex:1;min-height:0;display:flex;flex-direction:column;}
   .pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);overflow:hidden;}
@@ -49,7 +52,7 @@
   .empty-hint{color:var(--sub);font-size:14px;text-align:center;padding:24px;}
   .transport{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
-  .play-btn.play{background:var(--accent);border-color:var(--accent);}
+  .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
   .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;}
@@ -104,7 +107,7 @@
 .point-row .point-name{width:28px;font-size:12px;color:var(--sub);}
 .point-row button{min-height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
 .point-row button.set{flex:1;}
-.point-row button:disabled{opacity:.45;cursor:not-allowed;}
+.point-row button:disabled{color:var(--sub);border-color:var(--border);cursor:not-allowed;}
 .trim-actions{display:flex;gap:8px;}
   .trim-actions button{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:6px;font-size:14px;cursor:pointer;}
   .trim-actions button:hover{border-color:var(--accent);}
@@ -1692,6 +1695,7 @@ function SceneCard(scene, index) {
     <div
       class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""}`}
       draggable="true"
+      style={`border-left:4px solid ${colorFor(scene)}`}
       onclick={() => selectScene(scene.id)}
       ondragstart={(e) => { state.dragId = scene.id; e.dataTransfer.effectAllowed = "move"; render(); }}
       ondragend={() => { state.dragId = null; render(); }}
@@ -1745,8 +1749,8 @@ function Timeline() {
       <div class="timeline" onmousedown={beginTimelineScrub}>
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
-          const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s.id);
-          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence" : ""} style={`width:${w}%; background:${bg}`}><span>{s.isSilence ? "" : i + 1}</span></div>;
+          const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
+          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence" : ""} style={`width:${w}%; background:${bg}`}><span style={`color:${inkFor(s)}`}>{s.isSilence ? "" : i + 1}</span></div>;
         })}
       </div>
       <div class="timeline-labels">
@@ -1787,9 +1791,9 @@ function TimelineTrack(trackId) {
                 ondragend={() => { state.dragId = null; render(); }}
                 ondragover={(e) => e.preventDefault()}
                 ondrop={(e) => { e.preventDefault(); if (state.dragId != null) moveSceneBC(trackId, state.dragId, s.id); }}
-                style={`left:${left}%; width:${w}%; background:${colorFor(s.id)}`}
+                style={`left:${left}%; width:${w}%; background:${colorFor(s)}`}
                 title={`Track ${trackId} clip`}
-              ><span>{i + 1}</span></div>
+              ><span style={`color:${inkFor(s)}`}>{i + 1}</span></div>
             );
           })}
         </div>
@@ -1820,13 +1824,30 @@ function beginTimelineScrubBC(e, trackId) {
   onMove(e);
 }
 
-const colorCache = {};
-function colorFor(id) {
-  if (!colorCache[id]) {
-    const hue = (id * 47) % 360;
-    colorCache[id] = `hsl(${hue}, 55%, 45%)`;
-  }
-  return colorCache[id];
+const SOURCE_BARS = ["#bfbfbf", "#bfbf00", "#00bfbf", "#00bf00", "#bf00bf"];
+
+function sourceSlot(scene) {
+  const i = state.sources.findIndex(src => src.id === scene.sourceId);
+  return i < 0 ? 0 : i;
+}
+
+function colorFor(scene) {
+  return SOURCE_BARS[sourceSlot(scene) % SOURCE_BARS.length];
+}
+
+function relLum(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [16, 8, 0].map(sh => {
+    const c = ((n >> sh) & 255) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function inkFor(scene) {
+  const bar = relLum(colorFor(scene));
+  const black = relLum("#0a0c10");
+  return (bar + 0.05) / (black + 0.05) >= 1.05 / (bar + 0.05) ? "#0a0c10" : "#ffffff";
 }
 
 function TrimPanel() {

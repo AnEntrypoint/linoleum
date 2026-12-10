@@ -352,3 +352,27 @@ Consequence: beyond five sources the hues repeat. The repeat pair is the first a
 Fence: the silence hatch stays neutral; the danger red is used only for "Off" and errors; the accent stays the fill for focus and the active card border.
 Frontier effect: closes the contrast row of the Mobile Floor (expected: 12 of 12 at each width). Opens the ambition-push measurement (S4): the minimum CIE76 difference between the hues of the first five sources, before and after, and the contrast of white on the primary button, before and after, measured in the rendered page.
 Mode field: Advanced pole: five broadcast hues as a system, each measured for contrast and distance, with the hue carried in the card edge and the lane clips. Acceptable pole: every hue is also a number and a name, the text on each bar is chosen for contrast, and no rule needs a colour to be read.
+
+## Measurement after M6 (commit recorded below)
+
+Same harness at 390 x 844 and 1280 x 800 (15 states), check_floor.py at 360, 390 and 430, a contrast scan of every text node at 390 px (initial, scenes, trim and lanes states with a loaded source), and a palette probe with two sources (kitchen by Split, nature as is).
+
+| Figure | After M5 (124fa74) | After M6 |
+|---|---|---|
+| Primary button (white on the accent fill) | 3.16:1 (#5b8cff) | 4.64:1 (#3a6fe0, white text) |
+| Accent-coloured text (Mark Speech outline) | 5.03:1 on panel2 | 9.12:1 on panel2 (#a9c4ff ink) |
+| Minimum CIE76 difference between the first five hues | 24.0 (hashed hsl(id x 47, 55%, 45%)); no fixed set | 41.0 (SOURCE_BARS: white, yellow, cyan, green, magenta) |
+| Hue for each scene | one hashed hue per scene (every scene differed) | one hue per source (kitchen: white for all scenes; nature: yellow) |
+| Clip number contrast | not present | 7.9 to 10.6:1 on the four light bars (black); 5.3:1 on magenta (white) |
+| Scene card | no source cue | 4 px left edge in the source's hue |
+| Text under 4.5:1, initial state, 390 px | 1 placeholder (3.46:1), 4 disabled controls (3.05 to 3.81:1), 1 play glyph (3.85:1) | 0 |
+| Text under 4.5:1, loaded state (scenes, trim, lanes), 390 px | not scanned | 0 |
+| Mobile Floor, 360 / 390 / 430 | 11 of 12 (contrast failing, n = 2) | 12 of 12 at each width (FLOOR_EXIT 0) |
+| Targets under 44 px, both sizes, 15 states | 0 | 0 |
+| Sideways overflow, both sizes | 0 | 0 |
+| Export with three sources | 34.5 s (phone), 34.2 s (desktop) | 34.1 s (phone), 34.5 s (desktop) |
+| Page errors | none | none |
+
+Disabled controls: at the M5 build they used opacity .45; they now use the sub colour on the panel, so they read as disabled without falling below 4.5:1. The disabled export button no longer keeps its green fill.
+
+Frontier after M6: the Mobile Floor contrast row CLOSED (12 of 12). The ambition-push delta (S4) is measured: min hue distance 24.0 to 41.0, primary contrast 3.16 to 4.64, hue per source instead of per scene. Limit kept on the Frontier: beyond five sources the hues repeat (sixth source = first hue).
