@@ -1,0 +1,161 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-11T14:29:57Z",
+ "role": "Zero-Trust Closed-World Auditor (integration pass)",
+ "verdict": {
+  "proven_controls": "On the current site/ tree (origin/main 7435c25 + M42 port): boot makes zero external requests, the installed copy boots offline from the SW shell cache, vendored RNNoise speech detection, BC chip reorder, trim/queue status announcements, share-target queueing, split import, and export length matching are all proven live with zero page errors.",
+  "perfect_gui_claim": "NOT CLAIMED. I14-I16 remain quarantined (export load variance F56, iOS/F55, pixel inspection).",
+  "counts": {
+   "PASS": 13,
+   "FIXED": 0,
+   "UNPROVEN": 3,
+   "total": 16
+  }
+ },
+ "scope_files": {
+  "site/index.html": {
+   "bytes": 98422,
+   "lines": 2480,
+   "sha256": "514f588820661430e8c6462eb6e003e4e01531046050d9ddc86a49c8a218debc"
+  },
+  "site/sw.js": {
+   "bytes": 2733,
+   "lines": 62,
+   "sha256": "bfbbee6350e566414a1f20a0fef316840bd90acd515b64a50651996da435db32"
+  },
+  "site/manifest.webmanifest": {
+   "bytes": 1187,
+   "lines": 64,
+   "sha256": "21178c90b9a5710643c372fc15a296fafaa05b43b081ce857e4b7693b1713e6f"
+  },
+  "README.md": {
+   "bytes": 4421,
+   "lines": 35,
+   "sha256": "1e1bb6805aa6fd1420399ac39dd88511fcd246d82b882dd51351df0cad446f53"
+  },
+  "AGENTS.md": {
+   "bytes": 30598,
+   "lines": 102,
+   "sha256": "3ca2f5ac67384124366a4ff9d9ccf3f9c9f3c1f304acc282aaa0e5df86e98126"
+  }
+ },
+ "ssot": {
+  "external_urls": [],
+  "vendored": {
+   "babel": "site/vendor/babel.min.js (@babel/standalone 8.1.6)",
+   "webjsx": "site/vendor/webjsx/ (webjsx 0.0.73 es2022)",
+   "rnnoise": "site/vendor/rnnoise/ (@timephy/rnnoise-wasm 1.0.0)",
+   "sw_shell_cache": "linoleum-shell-v3",
+   "deployable": "site/ (root index.html redirects)"
+  }
+ },
+ "checks": [
+  {
+   "id": "I01",
+   "result": "PASS",
+   "evidence": "Zero external network dependency: request listener recorded no non-site requests during boot/import/speech on site/ (external=[]). No https:// loads remain in site/index.html."
+  },
+  {
+   "id": "I02",
+   "result": "PASS",
+   "evidence": "Service worker shell v3 active and controlling; cache linoleum-shell-v3 contains index.html, manifest, icons and all 8 vendor files (babel.min.js, webjsx x5, rnnoise x2)."
+  },
+  {
+   "id": "I03",
+   "result": "PASS",
+   "evidence": "Offline boot of the installed/cached copy: context.setOffline(true) reload renders the full editor from cache (status line, 9 buttons, fallback gone). First-ever visit still needs the hosting origin, as for any web app."
+  },
+  {
+   "id": "I04",
+   "result": "PASS",
+   "evidence": "Vendored RNNoise: Find speech on the 30 s fixture splits 1 speech section + 2 silence sections in ~2 s, zero errors."
+  },
+  {
+   "id": "I05",
+   "result": "PASS",
+   "evidence": "Overlay chip up/down move buttons (moveSceneBCByOffset): disabled at ends, swap chip order both ways (toggle-state witness: Put back chip moves 2->1->2), status 'Overlay 1 clip 1 - moved up in the overlay order'."
+  },
+  {
+   "id": "I06",
+   "result": "PASS",
+   "evidence": "setTrimPoint announces results: Set in at parked 5 s reads 'In point set to 0:05.0' (trim value 0:05.0 shown); Set out reads 'Out point set to 0:03.0'."
+  },
+  {
+   "id": "I07",
+   "result": "PASS",
+   "evidence": "dropImport announces removal: queueing second.mp4 then removing it reads 'Removed second.mp4 from the waiting list'."
+  },
+  {
+   "id": "I08",
+   "result": "PASS",
+   "evidence": "Web Share Target intact on this lineage (remote fix 96aa668, window.history): multipart POST to the SW scope redirects ?share=1, URL cleaned, 'shared-clip.mp4 is waiting: choose how to add it'."
+  },
+  {
+   "id": "I09",
+   "result": "PASS",
+   "evidence": "Split import on the generated three-cut fixture: 3 scenes found (seek sweep path on site/)."
+  },
+  {
+   "id": "I10",
+   "result": "PASS",
+   "evidence": "Export timing on this lineage's wall-clock hold (M35): two sequential exports measured 30.651 s and 30.661 s against a 30.65 s edit (status reports file length == edit length to 0.01 s), 1280x720."
+  },
+  {
+   "id": "I11",
+   "result": "PASS",
+   "evidence": "Geometry: no sub-44px visible targets and no horizontal overflow at 1280x800 / 390x844 (scrollWidth == innerWidth), including BC chip move buttons."
+  },
+  {
+   "id": "I12",
+   "result": "PASS",
+   "evidence": "Zero page errors / console errors across all integration drivers (drive8, drive9)."
+  },
+  {
+   "id": "I13",
+   "result": "PASS",
+   "evidence": "Boot fallback: static .boot-fallback inside #app is replaced by the first render online (fallbackGone=true); bootstrap returns silently if Babel is undefined, leaving the fallback visible instead of a blank page."
+  },
+  {
+   "id": "I14",
+   "result": "UNPROVEN",
+   "evidence": "Export variance under concurrent load (F56, reopened in M41: one sequential +0.245 s stall run and concurrent-viewport runs +0.20/+0.21 s stand on this lineage). Sequential runs here matched the edit; every-run accuracy under load is not proven."
+  },
+  {
+   "id": "I15",
+   "result": "UNPROVEN",
+   "evidence": "iOS Safari / installed-PWA lifecycle and mid-recording stall (F55) not exercised in this environment."
+  },
+  {
+   "id": "I16",
+   "result": "UNPROVEN",
+   "evidence": "Pixel-level visual inspection: vision tool unsupported in this runtime (verified by call); layout proof is geometric (rects, scroll widths, target sizes)."
+  }
+ ],
+ "quarantined_unproven": [
+  "I14",
+  "I15",
+  "I16"
+ ],
+ "inputs_read": [
+  "origin/main tree at 7435c25 (site/index.html, site/sw.js, AGENTS.md, README.md, DESIGN-LOG.md M18-M41)",
+  "parallel audit branch audit-old-base-m21 (old-base commits 1396376/4ce8637, preserved)",
+  "fixtures: /data/workspace/ccvdemo-speak.mp4 (30 s speech), generated cut.webm (3.6 s, 3 cuts)"
+ ],
+ "state_transitions": [
+  "Local main (54022aa + 2 audit commits) preserved as branch audit-old-base-m21; worktree reset to origin/main 7435c25 (push had been rejected as diverged)",
+  "site/vendor/ added verbatim from the parallel audit (Babel/webjsx/RNNoise), NOTICE.md included",
+  "site/index.html: vendor script/import paths, bundled RNNoise copy, .boot-fallback + CSS, inline-module bootstrap with Babel guard, setTrimPoint/dropImport status lines, moveSceneBCByOffset + chip up/down buttons",
+  "site/sw.js: SHELL_CACHE v2 -> v3, SHELL += 8 vendor files",
+  "AGENTS.md: +2 bullets (vendoring/boot, chip move + status announcements), 29960 -> 30598 bytes (under 30720 guide)",
+  "README.md: vendored/offline wording replaces single-file claim; DESIGN-LOG.md: M42 integration record; .gitignore: +.audit-shots/ runs/"
+ ],
+ "verification_runs": [
+  "drive8 (site/ served on 8791): boot external=[], SW v3 vendor cache complete, loaded, drop status, vendored speech, setOut status, exports 30.651/30.661 vs 30.65 edit, offline reload renders, split 3 scenes, mobile geometry clean - errs=[]",
+  "drive9: Set in status 'In point set to 0:05.0', BC move up/down with toggle witness + end-disabled states, share POST queues shared-clip.mp4, smallDesktop=[] - errs=[]"
+ ],
+ "limits": [
+  "Headless Chrome (swiftshader) on this host; fixtures served from localhost python http.server (site/ on 8791, media on 8792)",
+  "Export concurrent-load variance stands per M41/F56 (I14)",
+  "No iOS device, no vision tool (I15/I16)"
+ ]
+}

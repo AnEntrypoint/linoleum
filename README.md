@@ -1,6 +1,6 @@
 # Linear Scene Editor
 
-A single-file, dependency-free video editor that runs entirely in the browser. Drop in a video, let it auto-detect scene cuts, trim and reorder the pieces, mark silent stretches, and export a finished clip — no build step, no server, no upload.
+A browser video editor that runs entirely on your device (the deployable app is `site/index.html`; the root page redirects to it). Drop in a video, let it auto-detect scene cuts, trim and reorder the pieces, mark silent stretches, and export a finished clip — no build step, no server, no upload. Its three browser libraries (Babel, webjsx, RNNoise) are vendored under `site/vendor/`, so nothing is fetched from a CDN.
 
 ## Run it
 
@@ -8,7 +8,7 @@ Open `site/index.html` in a browser (the root `index.html` redirects to it). Tha
 
 ## Install as an app
 
-Served over HTTPS (GitHub Pages, for example), the editor is an installable PWA. Install it from the browser menu on Android Chrome or desktop Chromium.
+Served over HTTPS (GitHub Pages, for example), the editor is an installable PWA. Install it from the browser menu on Android Chrome or desktop Chromium. The service worker caches the editor and its vendored libraries on the first visit, so an installed copy opens offline after that.
 
 - **Open with:** choose Linoleum from the "Open with" list for a `.mp4`, `.webm`, `.mov`, `.m4v` or `.ogv` file.
 - **Share:** share a video from another app to Linoleum. Each shared video is queued into the import prompt, one after another.
