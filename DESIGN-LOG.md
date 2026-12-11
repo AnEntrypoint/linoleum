@@ -2058,3 +2058,42 @@ Stop test (after R27):
 - S3 Two consecutive quiet rounds: not met (0 of 2). R28 and R29 must both be quiet.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: same as S1. Not met.
+
+## Decision Record, M59 (round R28 not quiet: one ACCEPT, seven OBJECTs; the tie status, the More above cue, the overlay labels and the phone cut tags fixed or measured; the AGENTS limit recorded as two figures; R29 begins)
+
+R28 (commit be5f255; design-panel/R28): ACCEPT Shklovsky. OBJECT Krug (F3), Debord (F3, F6), Holmes (F4), Cairo (F4), Bringhurst (F4), Mace (F6), Aristotle (F3, F4). Not quiet: 0 of 2 quiet rounds.
+
+ADAPTs (one push):
+- The largest-cut status names every tied scene: "on scene 6" for one, "on scenes 6 and 9", and "scenes 6, 9, 11" or more for three or more. The old "(tie: scene N)" clause made a tie three lines at 360 px; the status clamps to two. Measured by page probe (probe-tie28.js), .status scrollHeight against clientHeight: two, three and four tied scenes each take two lines at 360 and 390 px, and fit. (Holmes F4, Cairo F4.)
+- A "More above" cue at the top of the queue when it is scrolled down: .import-queue carries data-above from syncScrollCues, and a ::before shows "More above ↑". Measured: at scroll end data-above is 1, content "More above ↑" (m69 w390-queue-end.png). At rest the queue shows no cue above. (Krug F3, blocking; Mace F10.)
+- Overlay labels: each overlay label says "silent" under its name, and the labels are top-aligned in their rows (.track-label align-self flex-start, padding-top 8px). Measured on the Tracks view, 390 and 360 px (probe-r28.js): Overlay 1 label at 659 to 701 px, inside the first lanes window (584 to 693); before, it was at 703 to 727, below the window. Overlay 2 label is at 772 to 814 (390) and 820 to 862 (360): below the 109 px lanes window, so it appears when the lanes scroll. (Debord F3, Bringhurst F4, Mace F6.)
+- Phone filter box 140 px: the placeholder reads "Filter scenes…" in full at 390 px (m69 w390-queue-end.png). (Holmes F5, Shklovsky F9, Mace F7.)
+- Queue cap is max(45%, 186px) on phones. Measured: the queue box did not grow to 186 px, because the scenes pane is shorter than that and the box shrinks to fit (box 357 to 528). At rest the first row is 432 to 513 and the cue starts at 503, so 10 px of the first row's button edges sit under the scroller edge; the labels show. The cause is the header height (upstream's Add URL, Help, Save and Open rows). DEFERRED: a shorter header is a layout decision for the owner. (Mace F4.)
+
+Measured under load (four busy CPUs; the export ran late, so scenes were shortened):
+- Desktop 1280 px (m66-desktop-load): four cut notes after export, kept through overlay Remove, card click, undo, redo and edit; 30 steps; zero page errors.
+- Phone 390 px (m70-phone-load): two cut notes at 12c, 12y, 12d, 12e, 12f and 13x; the tagged card step runs; 30 steps; zero page errors. Its export is 21.32 s, not 33.75 s: the street import had not finished when the export began (the race in M58, Krug F5), so this run measures the tag behaviour on a shorter edit, not the band.
+- Phone 360 px (m70-phone360-load): zero cut notes; the export is again 21.26 s and shortened no scene; the cut-note step stops with an ERROR. The 360 px tag path is not measured on this build. OPEN.
+- Retraction: the M58 commit title said "cut tags measured under CPU load" for every width. The measurement is desktop and phone 390 px; 360 px is open. (Holmes F7.)
+
+Corrections to M58:
+- The AGENTS byte count "29984" was taken before the band edit. The file is 29969 bytes now.
+- "Holmes F4" was cited for the sound-off cue. The cue was Debord F3 and Bringhurst F5; holmes.md F4 is praise.
+- The 30000-byte figure: M58 DEFERRED it as open for the owner. Two figures are on record, and the file meets both. 30000 is the limit this repository's working instructions were given with (not found in CLAUDE.md or the repo). audit-report.json line 148 names 30720 as the guide for AGENTS.md. The file is 29969 bytes, so it meets 30000 and 30720. Restoring the condensed bullets would take it past 30000 and is not done. OWNER: if 30000 is not wanted, the owner says so and the bullets can be restored up to 30720.
+
+Export band on the merged build (m67; be5f255; 20 runs, no load, zero page errors): desktop 33.192 s edit, deviations -0.060 to -0.018 s; phone 33.746 s edit, deviations -0.048 to -0.018 s; combined -0.060 to -0.018 s. The M57 band (-0.074 to -0.021 s) was measured before the merge. Phone edit length: 33.746 s on the merged build against 33.352 s before it, on the same harness flow. The cause is not established. OPEN: the detection path diff between 5e5e200 and be5f255 is the next check.
+
+DEFERRED (with reasons):
+- Overlay 2 at rest (Bringhurst F4): the phone lanes window is 109 px, so Overlay 2 starts below it and shows when the lanes scroll. A taller window is a layout decision.
+- Left-out Main scene render (Bringhurst F7): not yet captured on this build.
+- Three-way tie render: the phrase fits in two lines (above); no render ties in these runs.
+- The queue's 10 px button overlap at rest (above).
+
+OWNER ITEMS (open): the AGENTS limit (30000 or 30720, above); the queue header height at phone widths; the overlay 2 position at rest.
+
+Stop test (after R28):
+- S1 Frontier closed or declined: open items are the 360 px cut tags (unmeasured), the phone edit length cause, the owner's AGENTS limit, the queue header height, the Overlay 2 position, and the carryOverrun ruling (F56). Not met.
+- S2 Whole round, every verdict on disk, no blocking item: R28 had seven OBJECTs; each blocking item is fixed by measurement above, or open to the owner. Not quiet.
+- S3 Two consecutive quiet rounds: not met (0 of 2). R29 and R30 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met.
