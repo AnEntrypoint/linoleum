@@ -1092,7 +1092,7 @@ Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale
 | F52 short overlay clip hit area | CLOSED | M21 and the M22 render probe: a 0.3 s clip (10.95 px drawn) has a 54.95 px effective box, and the left, centre and right probes all hit it; the lane's overflow was hiding the extension and was made visible |
 | F54 range-less URL sources keep playback sampling | DEFERRED | the sweep's fallback works (measured), but the timing jitter needs a server with byte ranges; the test server has none. Revisit when a ranged host is used. |
 | F55 split export seek gap | CLOSED | M18, measured |
-| F56 export file length, 0.1 s criterion (ten scenes: -0.13 to -0.18 s before the M31 hold; after M35, +0.006 to +0.067 s on the six ten-scene runs; phone harness +0.09 s and desktop +0.07 s in M36 to M38; phone +0.02 s, desktop +0.098 s and +0.011 s in M39 and M40 (two desktop runs, the second measured to 0.0001 s); single scenes about -0.03 s, cause unmeasured) | CLOSED against the 0.1 s criterion (M35, M38); the single-scene residual is recorded, not fixed | M35 record; M36 to M38 runs |
+| F56 export file length, 0.1 s criterion (ten scenes: -0.13 to -0.18 s before the M31 hold; after M35, +0.006 to +0.067 s on the six ten-scene runs; phone harness +0.09 s and desktop +0.07 s in M36 to M38; phone +0.02 s, desktop +0.098 s and +0.011 s in M39 and M40 (two desktop runs, the second measured to 0.0001 s); single scenes about -0.03 s, cause unmeasured) | REOPENED (M41): not met on one single run (+0.245 s, a 0.48 s frame stall); sequential runs -0.024 to +0.052 s; the two concurrent viewport runs in R17 +0.20 and +0.21 s | M35 record; M36 to M38 runs |
 | F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
 | F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
 | R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |
@@ -1580,7 +1580,7 @@ Export residual, measured. The regression harness (measure-states.js) rounds the
 - The run-to-run spread on the same desktop harness is 0.088 s. The cause is not measured. Both runs are inside 0.1 s; the first run is 0.002 s inside.
 - The edit length 33.1920 s comes from the precise run, assuming the harness builds the same edit each time (the displayed edit length matched on every desktop run).
 - phone: ffprobe 33.370222 s against an edit displayed as 0:33.35 (+0.02 s); not measured to four decimals.
-The criterion stays at 0.1 s (the dispatcher's decision). This is a measured near-miss, not a pass with margin; F56 remains closed against the criterion but the spread is open as a cause.
+The criterion stays at 0.1 s (the dispatcher's decision). This is a measured near-miss, not a pass with margin; F56 is reopened (M41), because one measured run is outside the criterion.
 
 Contrast. The silence note's colour --sub is 5.16:1 on the card base (--panel2, computed from the tokens). On the striped background it sits at about 4.1:1 (an estimate from the stripe colour; not measured in the browser). The note now has a solid --panel2 background, so it reads at 5.16:1 (ADAPT, Holmes R16 F8). Probe at 390: five silence cards, the note visible and inside its card, no overflow, status two lines.
 
@@ -1602,3 +1602,30 @@ Resolution of R16 items:
 - Debord F7 (playhead and burned-in timecode not reconciled): DEFERRED. Needs its own measurement.
 - Mace F6, Shklovsky F7, Holmes F4 (a clip plays only over Main of its own source; a left-out clip leaves the lane): DEFERRED to the owner (M37).
 - Mace F4 (five runs per viewport): DEFERRED. The runs are recorded above and in M36 to M39.
+
+## Decision Record, M41 (round R17 not quiet; F56 reopened; the export residual diagnosed as far as measured)
+
+R17 (whole round, commit 04ba786, design-panel/R17): seven seats OBJECT and Krug ACCEPT with the same export item flagged. Blocking: the export length. Other items are non-blocking (lanes chips cut at the pane foot, "N not played" not linked to its clip, the Trim header off-screen after export, the 360 waiting-names clip, the M37 heading). R17 is not quiet. The stop test is not run.
+
+Export length, every measured run against its own status edit length (ffprobe of the downloaded file):
+- Sequential single runs, desktop: +0.245 s (run 1, 33.4366 against 33.192), +0.015 s, -0.008 s.
+- Sequential single runs, phone: +0.014 s, -0.024 s (33.3668 and 33.3283 against 33.3524).
+- Instrumented runs (the probes in the scratchpad harness, measure-instr.js, not the repo): desktop +0.041, +0.052, -0.009 s; phone -0.007 s.
+- The R17 renders, made by running the phone and desktop harnesses at the same time: phone +0.21 s (33.5626 against 33.35), desktop +0.20 s (33.3867 against 33.19).
+- The R16 renders, also run together: phone +0.02, desktop +0.098 (status-based).
+
+Diagnosis, measured on the instrumented runs:
+- Each scene's recorded span matches its trimmed length within about 0.05 s (scenes 1 to 5 record 4.00 to 4.05 s). The per-scene overrun comes from the scene-end timer firing late (the recorder pauses after it, so the late time is recorded).
+- On the +0.245 s run, the packet timestamps show a 0.48 s gap at 6.8 to 7.2 s, with 863 frames against about 985 in the other runs. That is a main-thread stall in frame delivery that ran across a scene end, and the recorder kept recording through it.
+- The concurrent runs slow each other's main thread, which is the same mechanism. This is an explanation consistent with the data, not a proof: the stall's own cause (decode, a seek or the render loop) is not measured.
+
+What this means: the scene timers are not absorbing a stall. The next scene's deadline is set from its own start, so the overrun carries into the file. Two options, each a content-timing choice for the owner:
+(a) absorb an overrun by shortening the following scene (the file then matches the edit exactly, and that scene loses the overrun's worth of content, up to about 0.25 s);
+(b) find and remove the stall source, and keep every scene whole.
+Until one is chosen, F56 is open (REOPENED). Neither was applied in this record.
+
+Corrections: M40 said F56 was closed and that the ten-scene range was +0.01 to +0.10 s. Both were wrong for this build; AGENTS now states the measured range, and the F56 row is reopened. The M40 phrase "closed against the criterion" is withdrawn.
+
+Stop test after R17: S1 NOT MET (F56 open; deferred items). S2 NOT MET (R14, R15, R17 objected). S3 NOT MET (R15 and R17 not quiet; R16 was quiet, then R17 was not, so no two consecutive quiet rounds). S4 MEASURED (M6). S5 NOT MET (F56 and the deferred items are open, not declined).
+
+Not run in this record: R18. The round loop is blocked by the export decision, because a round that passes on the same build would only repeat R17's export objection.
