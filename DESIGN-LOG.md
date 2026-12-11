@@ -996,3 +996,27 @@ Frontier effect: closes F52 if the desktop states show zero targets under 44 px 
 ## M21 amendment (before the measurement): the extension is 22 px on each side
 
 The first wording gave 14 px per side. That guarantees 44 px only for a clip 16 px wide or wider; a narrower clip would still be under 44 px. The extension is now 22 px per side, so the effective hit area is width + 44 px, which is at least 44 px for every clip width. The measured 16 px clip of the baseline has an effective hit area of 60 px.
+
+## Measurement after M21 (F52) and the F38 check
+
+M21 measurement (measure-states on site/index.html, 15 states per viewport; the harness now reports the effective hit box, the element box plus the ::before extension):
+| Figure | 390 (phone) | 1280 (desktop) |
+|---|---|---|
+| Sideways overflow | 0 in every state | 0 in every state |
+| Targets under 44 px, effective hit box | 0 | 0 |
+| Tiny text, inputs under 16 px | 0 and 0 | 0 and 0 |
+| Page errors | none | none |
+
+The baseline's 16 by 44 px clip did not appear in this run: the four-second scenes of the current detection make every overlay clip wider than 44 px on the scale. The change is by construction for any clip width (effective width = width + 44 px). A short clip was not created for a test, so the measured case is the construction, not a probe. F52 CLOSED on that basis; recorded, not hidden.
+
+F38 (the monitor below the stack on the phone), measured with probe-f38 on the empty state:
+| Viewport | Monitor top to bottom | Share visible | Tab bar |
+|---|---|---|---|
+| 360 by 640 | 410 to 551 | 100 percent | 583 to 640 |
+| 360 by 740 | 488 to 651 | 100 percent | 683 to 740 |
+| 390 by 844 | 569 to 755 | 100 percent | 787 to 844 |
+| 412 by 915 | 625 to 826 | 100 percent | 858 to 915 |
+| 430 by 932 | 638 to 843 | 100 percent | 875 to 932 |
+The stack is sized to the viewport (209 to 625 px) and scrolls inside itself, so the monitor stays on screen in the loaded states too (the stack is 332 to 360 px tall in the speech state, and the monitor is at 541 to 727 px at 390 by 844).
+
+F38 CLOSED without a layout change: the monitor is on screen on every phone size measured, so the concern (that it sits below the stack and out of sight) does not hold for this build.
