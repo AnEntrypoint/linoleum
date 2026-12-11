@@ -402,6 +402,7 @@ function thumbAt(t) {
 
 
 const SAMPLE_FPS = 4;
+const EXPORT_DRAW_INTERVAL_MS = 1000 / 30;
 const THUMB_W = 160;
 const THUMB_SAMPLE_GAP = 0.25;
 
@@ -1570,6 +1571,7 @@ async function exportVideo() {
     let totalDur = 0;
     for (const s of list) totalDur += (s.trimOut - s.trimIn);
     let elapsed = 0;
+    let lastDrawAt = -Infinity;
 
     for (const scene of list) {
       const src = sourceFor(scene);
@@ -1626,13 +1628,18 @@ async function exportVideo() {
         setTimeout(endScene, Math.max(0, sceneDeadline - performance.now()));
         cancelWatch = watchSceneBoundary(exportVideoEl, scene, {
           onFrame: async () => {
+            if (performance.now() - lastDrawAt < EXPORT_DRAW_INTERVAL_MS) return;
+            lastDrawAt = performance.now();
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
             const sceneElapsed = (performance.now() - sceneStart) / 1000;
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
             await syncExportTracksBC(absoluteTime, scene.sourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
-            state.exportProgress = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
-      state.status = `Rendering video: ${state.exportProgress}%`;
-            render();
+            const pct = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
+            if (pct !== state.exportProgress) {
+              state.exportProgress = pct;
+              state.status = `Rendering video: ${pct}%`;
+              render();
+            }
           },
           onBoundary: endScene,
         });

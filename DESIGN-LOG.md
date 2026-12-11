@@ -1092,7 +1092,7 @@ Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale
 | F52 short overlay clip hit area | CLOSED | M21 and the M22 render probe: a 0.3 s clip (10.95 px drawn) has a 54.95 px effective box, and the left, centre and right probes all hit it; the lane's overflow was hiding the extension and was made visible |
 | F54 range-less URL sources keep playback sampling | DEFERRED | the sweep's fallback works (measured), but the timing jitter needs a server with byte ranges; the test server has none. Revisit when a ranged host is used. |
 | F55 split export seek gap | CLOSED | M18, measured |
-| F56 export file length, 0.1 s criterion (ten scenes: -0.13 to -0.18 s before the M31 hold; after M35, +0.006 to +0.067 s on the six ten-scene runs; phone harness +0.09 s and desktop +0.07 s in M36 to M38; phone +0.02 s, desktop +0.098 s and +0.011 s in M39 and M40 (two desktop runs, the second measured to 0.0001 s); single scenes about -0.03 s, cause unmeasured) | REOPENED (M41): not met on one single run (+0.245 s, a 0.48 s frame stall); sequential runs -0.024 to +0.052 s; the two concurrent viewport runs in R17 +0.20 and +0.21 s | M35 record; M36 to M38 runs |
+| F56 export file length, 0.1 s criterion (ten scenes: -0.13 to -0.18 s before the M31 hold; after M35, +0.006 to +0.067 s on the six ten-scene runs; phone harness +0.09 s and desktop +0.07 s in M36 to M38; phone +0.02 s, desktop +0.098 s and +0.011 s in M39 and M40 (two desktop runs, the second measured to 0.0001 s); single scenes about -0.03 s, cause unmeasured) | CLOSED against the 0.1 s criterion (M43): twenty sequential exports, ten per viewport, lie between -0.073 and +0.021 s; the M41 overrun was main-thread draw load (M43 profile) | M35 record; M36 to M38 runs |
 | F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
 | F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
 | R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |
@@ -1635,3 +1635,32 @@ Finding: a parallel zero-trust audit ran on the pre-site-move base (54022aa, unc
 Move M42: port vendor/ to site/vendor/ verbatim (Babel 8.1.6, webjsx 0.0.73, rnnoise-wasm 1.0.0; NOTICE.md), repoint site/index.html and the SW shell (v3, all eight vendor files cached), replace the Blob-URL bootstrap import with an inline module script (blob modules cannot resolve relative vendor imports) plus a Babel-undefined guard and static .boot-fallback, add up/down move buttons to overlay chips (moveSceneBCByOffset, matching the A-card arrows), and announce setTrimPoint/dropImport results in the status line. RNNoise copy now says bundled. README corrected (no longer single-file/CDN-free by claim only).
 Measured after (headless Chrome on site/, same fixtures): zero external requests; SW shell v3 active with all vendor files cached; offline reload renders the full editor; Find speech on vendored RNNoise splits 1 speech + 2 silence; BC move swaps chips both ways (toggle-state witness) with ends disabled; Set in reads 'In point set to 0:05.0'; queue removal reads 'Removed second.mp4 from the waiting list'; share POST queues the shared file; Split finds 3 scenes on the cut fixture; two exports match the 30.65 s edit to 0.01 s (their file lengths reported in status); no sub-44px targets at 1280x800 or 390x844; zero page errors throughout.
 Frontier (unchanged): F56 export variance under concurrent load remains reopened on this lineage (one sequential +0.245 s stall run stands in M41); iOS/PWA behaviour, mid-recording stall (F55), and pixel-level visual inspection (no vision tool here; geometric proof only) remain unexercised. The parallel audit's old-base commits are preserved on branch audit-old-base-m21 for provenance; its report checks that this tree superseded (typed trim inputs, recorder tail) were not ported.
+
+## Decision Record, M43 (F56 closed by removing the main-thread load behind the stall; option (b))
+
+Dispatcher decision (R17 follow-up): take option (b), find and remove what blocks the main thread during an export, and measure ten sequential exports per viewport within 0.1 s. Option (a), shortening the following scene, is held in reserve and not used.
+
+Profile (scratchpad harness measure-prof.js, which adds long-task and rAF observers and times each call in the export's frame callback; not in the repo). Before any change, two desktop runs and one phone run:
+- drawSceneFrame at 60 Hz: 1864 to 1978 calls per run, summed 12.1 to 14.7 s of a 33 s export (35 to 45 percent of the main thread), up to 62 ms per call.
+- render() per frame: 1978 calls, summed 2.1 to 2.4 s, although the progress text changes about 100 times.
+- syncExportTracksBC per frame: summed 3.1 to 3.4 s; spikes of 190 to 318 ms at each scene start.
+- Long tasks over 50 ms: 2 to 6 per run. Each packet gap of 0.1 s or more began within 0.03 s of a long task (desktop run 2: long tasks at 18.105, 26.046 and 27.075 s; packet gaps at 18.133, 26.068 and 27.136 s).
+- The M41 run's 0.48 s gap at 6.8 to 7.2 s is the same kind of event, at a larger size.
+
+Change 1: the export's frame draw runs at most 30 times a second (EXPORT_DRAW_INTERVAL_MS = 1000 / 30), the rate the canvas is captured at. The scene-end hold still redraws the last frame. Profile after change 1 alone (three runs): draw summed 4.3 to 4.4 s; no long task over 50 ms; no packet gap over 0.1 s; file minus edit +0.012, -0.015 and -0.026 s.
+
+Change 2: the overlay sync (syncExportTracksBC) and the progress update run inside the same 30 Hz gate, and render() runs only when the whole-percent progress changes. The overlay B and C frames had been drawn at 60 Hz without a gate.
+
+Acceptance, the plain harness (measure-states-precise.js, as in M41), the build with change 1 and change 2, file length by ffprobe against the status edit length (desktop edit 33.1920 s; phone 33.3524 s):
+- Desktop, ten sequential runs: +0.014, +0.012, -0.027, -0.016, +0.007, -0.017, +0.007, -0.017, -0.031, -0.006 s. Range -0.031 to +0.014 s.
+- Phone, ten sequential runs: +0.003, -0.005, +0.002, -0.037, +0.004, +0.005, +0.021, -0.073, -0.009, -0.005 s. Range -0.073 to +0.021 s.
+- Page errors: zero in all twenty. Worst |deviation| 0.073 s (phone run 18). Criterion 0.1 s unchanged.
+- Frame gaps over the twenty files: largest 0.126 s; none over 0.2 s (before: up to 0.34 s).
+
+Intermediate result, recorded because it changed the decision: with change 1 alone, ten desktop runs gave -0.034 to +0.036 s and ten phone runs gave -0.031 to +0.044 s except run 12 at +0.110 s, which failed the criterion. That is why change 2 was added. Those runs are not the acceptance set.
+
+Supersedes the F56 line of the M42 audit record above, which says the export variance remains reopened: this record measures it closed on the merged tree (see the acceptance runs below and the ten-run figures in the next note).
+
+Corrections: M41 said the stall's cause was not measured. It is now measured as main-thread draw load (above). The M41 +0.245 s run is not reproduced in the twenty acceptance runs; a 0.48 s gap is not observed in any gated run.
+
+Not done: the remaining overlay sync spikes of about 200 ms at scene starts (the seeks of the overlay videos, awaited, not blocking the main thread) are not changed; their effect on the file is within the acceptance range.
