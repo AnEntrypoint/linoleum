@@ -842,3 +842,22 @@ Measurements at the same build (measure-states, check_floor.py, scan-contrast-lo
 | Loaded-state contrast under 4.5:1 | 0 |
 
 Frontier after M16: F16 CLOSED for uploads and seekable URL sources (the UI determinism probe, three runs each viewport). F54 opened: a range-less URL source keeps playback sampling (residual). F52 open (short overlay clip below 44 px; content-dependent).
+
+## Decision Record, M17 (BREAK for the export start; F40 closed by isolation). Written before the move.
+
+Isolation of the 0.74 s (F40), by experiment, not assumption:
+- The source is not the cause: kitchen.webm's audio starts at -0.007 s, and its first silence starts at 1.12 s (ffprobe, silencedetect).
+- The export shifts picture and sound together: in the pre-M14 export the video cuts are at 4.76, 8.76 and 12.76 s (source 4.00, 8.00, 12.00), and the silences are 0.77 s late. So the file is one lead-in, not a sync error between the two tracks.
+- The recorder is not the cause alone: a video-only recording (no audio) with the same canvas loop shows leads of 0.06 s and 2.03 s on two runs. The lead is therefore set before the recording's first useful frame, whether or not there is audio.
+- The media clock stalls at play start. A presentation log (requestVideoFrameCallback against currentTime, four plays, same clip, audio routed through MediaElementSource as the export does) shows currentTime held at 0.013 s while presented frames arrive with mediaTime 0.04 to 0.32 s, then a jump. In one run the clock is held for the whole 0.56 s window. The picture freezes while the clock is held, so everything after the stall is later in the file.
+- Test of the fix before the move: recording started after play() (the M14 order) gave the same lead, so the stall happens after play() returns. Starting the recorder once currentTime has moved 0.02 s after play() removes the stall: four plain plays gave leads of 1.886, -0.005, -0.008, -0.008 s (one stalled run in four); four waited plays gave NaN (the wait_1 run; its silence starts at 1.13 s, lead 0.007 s), -0.062, -0.118 and -0.013 s, with audio starting at 0.00 to 0.04 s.
+
+Move M17: exportVideo starts the MediaRecorder only after the first scene's element has played and its currentTime has advanced by 0.02 s (with a 5 s deadline, so a clock that never moves still records). Later scenes are unchanged, because the recorder is already running. The finally block stops the recorder only if it started. Nothing else changes.
+Anchors: Rule Ten Principles of Good Design (the output matches the edit: its length is the sum of the trimmed scenes); Critic Cairo (the export must measure what the UI states: the total is the edit's); Critic Debord (a claim the product makes about its output must hold); Critic Krug (the first frame of a file is the first frame of the first scene).
+Intent: the export file starts with the first scene's first frame and sound, and its length matches the timeline total.
+Formal argument: Claim: the lead is a clock stall between play() and the first clock advance, and recording after the advance removes it. Grounds: the presentation log (held clock, frames ahead), the silence and cut shifts (the same for picture and sound), and the four-run comparison. Warrant: MediaRecorder records from its start; starting it when the media clock runs makes file time equal clock time.
+Alternatives rejected: (a) subtract a measured lead: rejected, the lead varies per run (0.0 to 1.9 s). (b) create the AudioContext after play: rejected in the isolation (the lead was present with the context created first and with it created later, C and D runs with no audio track were invalid and are not counted). (c) fix the browser stall: outside this code.
+Residual: the first 0.02 to 0.1 s of the clock are not recorded (the clock is at 0.01 to 0.08 s when recording starts), so the file starts up to about 0.1 s early in content terms. This is recorded, not hidden; it is one or two frames.
+Fence: the scene cuts, overlay tracks B and C, the gain nodes and the file name are unchanged.
+Frontier effect: closes F40 if the UI export of kitchen.webm (as-is and split) measures within 0.1 s of 16.0 s and both audio and video start within 0.1 s of zero, on three runs each. Opens F55 if the stall reappears mid-recording (not tested here).
+Mode field: Advanced pole: the export is the edit to a frame. Acceptable pole: the export length is within 0.1 s of the timeline total on every run tried.
