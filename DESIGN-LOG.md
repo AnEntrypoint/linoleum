@@ -992,3 +992,7 @@ Warrant: a pseudo-element child of the clip receives pointer events for the clip
 Alternatives rejected: (a) changes the time shown; (c) leaves a known failure of the target size.
 Fence: the drawn clip, the lane scale, the drag and the overlay export are unchanged.
 Frontier effect: closes F52 if the desktop states show zero targets under 44 px by the effective box, and the element box is unchanged at 16 px (both recorded). The phone run must not regress.
+
+## M21 amendment (before the measurement): the extension is 22 px on each side
+
+The first wording gave 14 px per side. That guarantees 44 px only for a clip 16 px wide or wider; a narrower clip would still be under 44 px. The extension is now 22 px per side, so the effective hit area is width + 44 px, which is at least 44 px for every clip width. The measured 16 px clip of the baseline has an effective hit area of 60 px.
