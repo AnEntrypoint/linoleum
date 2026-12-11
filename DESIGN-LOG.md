@@ -1494,7 +1494,7 @@ Not changed. On desktop, the stack still scrolls the first silence scene to its 
 
 Regression after the change: measure-states phone 15 of 15 states, zero overflow, zero text under 12 px, export file 0:33.44 against an edit of 0:33.35 (+0.09 s, inside the 0.1 s criterion); desktop 15 of 15, export 0:33.20 against 0:33.19. check_floor PASS.
 
-## Decision Record, M37 (different-source overlay, overlay canvas pixels, silence labels, Put back and duplicate states)
+## Decision Record, M37 (overlay over the Main scenes of its own source, overlay canvas pixels, silence labels, Put back and duplicate states)
 
 Different-source overlay. The overlay model pairs a clip with the Main scenes of its own source and plays it by source time (overlapsOnA, syncTracksBC, syncExportTracksBC). Measured on the two-source stack (kitchen split into scenes, street added as one scene; street card to Overlay 1, kitchen card 1 to Overlay 2):
 - Preview (probe-two-play2.js, 390 x 844): with the street Main scene selected and played, Overlay 1 (street) is playing (paused false, Main at 1.21 s), and the lane draws it over Main scene 5 (57.1% to 100%). Overlay 2 (kitchen) stays paused, since its span is kitchen scene 1 and Main is not there.
@@ -1670,7 +1670,302 @@ Measured (this machine, headless Chrome, site/ tree): forced main-thread stalls 
 Frontier: the exact R17 conditions (33 s ten-scene edit, concurrent desktop+phone harnesses, ffprobe packet analysis) were not rerun here (no ffprobe in this environment; durations probed via the browser). Final-scene lateness remains unabsorbable in principle. F56 is closed on the runs tried here; the R18 round on this lineage remains the arbiter for its own harness conditions.
 WebKit/iOS note: obtaining a Safari-engine browser in this environment was attempted and exhausted (Playwright fork CLI fails with TypeError onExit; sudo blocked by no-new-privileges; extracted Epiphany/WebKitGTK dies at startup on the accessibility bus/AppArmor read-only filesystem with no DRI3). I15 in audit-report.json records this chain; no iOS claim is made.
 
-## Decision record, M45 (GUI quality-of-life batch driven by a zero-trust audit)
+## Decision Record, M45 (non-blocking items fixed; overlay placement chosen by measurement)
+
+Dispatcher items. Each item was probed before and after with probe-items.js (scratchpad harness, puppeteer on the site tree; the overlay set is kitchen Split, street As is, street copied to Overlay 1 and its Main scenes removed, kitchen copied to Overlay 2).
+
+- Overlay lanes at 390 x 844: before, the chip row was cut at the pane foot (scrollH 288, clientH 245, last chip bottom 758 against a pane bottom of 725) and nothing signalled that the pane scrolled. After, the pane's bottom edge fades while content lies below it (data-more 1); the fade is removed at the end of the scroll (data-more 0 at 1280, where the pane does not overflow). The cue is the fix; the pane still scrolls, so the chip is still below the fold until scrolled.
+- "N not played" link: before, the track label said "1 not played" and no chip said which clip. After, the chip of the unplaced clip reads "not played" beside its number at 390 and at 1280. The track-label count is unchanged.
+- 360 px waiting names: before, four names were 428 px in a 336 px line (clipped, bar 62 px). After, the line wraps to two lines in a 70 px bar: 336 of 336 px, no clipping, at 360; 366 of 366 at 390. Four names: kitchen.webm, street.webm, nature.webm, long.webm.
+- Trim header after Find speech: before, the silence card was scrolled into view and the active scene (Trim: Scene 1 of 12) sat above the stack (top -126 px; not visible) at 390 and at 1280 (top -137 px). After, the active card is scrolled into view at both sizes (visible true); the silence card is no longer scrolled to, so it may be off-screen, and the status line states the counts.
+- M37 heading: renamed from "different-source overlay" to "overlay over the Main scenes of its own source"; the text was already same-source.
+
+Overlay placement, chosen by measurement. Candidates, against the Main scenes' controls (Leave out, move, Remove) and the overlay's own span:
+- A. Source-time matching (kept): a clip plays and is laned only where its own source is on the Main track. Measured: removing the Main scenes of the street clip made its clip "not played" (lane and chip), with no manual step; a clip whose source is on the Main track is laned across its full overlap (M37).
+- B. Sequence-anchored placement: a clip keeps a fixed position on track A's timeline and plays whatever Main scene is there. Measured by reasoning from the model, not run: this breaks the rule that the overlay plays over the Main scenes of its own source, and it would not follow Remove or move on the Main track.
+- C. Hide unplaced clips from the chip row: rejected; it removes the only per-clip sign that a clip plays nowhere.
+Choice: A, with the chip label of the candidate's unplaced state (this record). Its span and controls are measured in the overlay probe above.
+
+Export and AGENTS: the export set (M42, M43) and the two-mechanism AGENTS bullet (M44) are on main; AGENTS is 29905 bytes after the trims in this record (the trimmed bullets are the header, the keydown and B/C composition bullets, and the Trim-handle bullet, with the same rationale).
+
+## Decision Record, M46 (round R18 quiet; the shipped build's twenty exports; the post-R18 fixes)
+
+R18 (whole round, commit 54970f9, design-panel/R18): eight verdicts, all ACCEPT, none blocking. R18 is quiet, the first quiet round. The R17 blocker (the export residual) measured inside 0.1 s on the R18 renders (phone -0.04 s, desktop -0.05 s; sequential runs, one per viewport). The stop test needs a second consecutive quiet round, so R19 runs next.
+
+Changes after R18, in this commit:
+- Find speech makes the first new silence card the active scene and scrolls it into view (speechSplitEdit). Measured with probe-items.js on a stack with the speech scene first: before the change, the Trim card (Scene 1 of 12) sat above the stack (top -126 px at 390, -137 px at 1280) and the silence card was in view; after the first version (Trim active only) the silence card was off-screen; after this change the active silence card is in view at both sizes (Scene 3 of 12, top 334 px at 390, 448 px at 1280) and its note is visible. Correction: M45 traded away the first silence card's view (Holmes R18 F6, Shklovsky R18 F3), and this change restores it.
+- The unplaced chip's "not played" label is one line (white-space nowrap) (Holmes R18 F7).
+- The scene-pane note reads "Overlay clips play over Main scenes of their own source" (Aristotle R18 F4). The earlier wording said Overlay 1 and 2 play over Main, which is the cross-source claim the placement rule does not make.
+- The export status states whether the file is within 0.1 s of the edit, or how far off it is (Debord R18 F3). The status now reads, for example, "File is 0:33.31 long; the edit is 0:33.35, within 0.1 s."
+
+Final acceptance on the shipped build (the 30 Hz gate of M42 and the M44 absorb on main; measure-states-precise.js; file minus edit from ffprobe; edit lengths 33.1920 s desktop, 33.3524 s phone; zero page errors in all twenty):
+- Desktop, ten sequential runs: -0.061, -0.032, -0.024, -0.035, -0.059, -0.042, -0.024, -0.036, -0.039, -0.058 s.
+- Phone, ten sequential runs: -0.041, -0.023, -0.026, -0.025, -0.024, -0.045, -0.048, -0.035, -0.022, -0.044 s.
+- Worst |deviation| 0.061 s. Every run is inside 0.1 s. The absorb shortens each scene's tail by any overrun, so the shipped build sits slightly short; the earlier set (M43, before the absorb) was -0.073 to +0.021 s. AGENTS now carries this range.
+
+Commit naming: the 30 Hz stall fix is pushed as 9a1fca7 with the title "(M42, F56)". This record calls it M43, because the M42 number was taken by another lane's audit record on main (0b47acf, 2ddd37d). Record M43 is the measured fix; this is its only label change.
+
+Overlay placement (M45, kept): source-time matching. Not changed in this round.
+
+Deferred, non-blocking, with reasons (R18 verdicts in design-panel/R18):
+- The queue runs under the monitor at 390 and its nature.webm row is cut (Bringhurst R18 F3). A layout change; not made here.
+- "sections." stands alone on line 2 of the Find speech status at 390 (Bringhurst R18 F4). Wording; not made here.
+- The Trim pane at 390 shows only the In row above the status line; Out, Reset trim and Preview clip sit below the fold with no scroll cue (Bringhurst R18 F5).
+- Overlay actions (copy, Leave out, Remove, move) write no status line (Cairo R18 F9); the Overlay 2 chip row sits below the fold at 390 until the pane is scrolled, with the fade as the only cue (Holmes R18 F7, Mace R18 F3).
+- Partly covered clips at 0 s and 2 s are not captured (Cairo R18 F6).
+- The absorb shortens a scene by its overrun without a status note (Shklovsky R18 F5). The owner decides whether to say so.
+
+Open ruling for the dispatcher: the dispatcher's order was option (b) first and option (a) only as a fallback. Another lane landed option (a) on main as 5744f89 (M44, "absorb the export scene-end overrun into the following scene") after the (b) fix. (b) alone passed the twenty-run test (-0.073 to +0.021 s, M43), so (a) is not needed for the criterion. It is still on main. Reverting it is a one-commit change; it has not been reverted here, because it is another lane's commit and the dispatcher has not ruled on it. The shipped numbers above include it.
+
+Overlay placement, option B (sequence-anchored, not run): reasoned, not measured. It would play the clip over whatever Main scene sits at its anchor, which breaks the own-source rule.
+
+Stop test after R18: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET for R14, R15, R17 (objections), MET for R18 (no blocking item). S3 NOT MET (one quiet round; R19 needed). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+## Decision Record, M47 (round R19 not quiet: the unplaced chip cut at phone widths; fixed and measured)
+
+R19 (whole round, commit 9102f17, design-panel/R19): four blocking OBJECTs (Krug F3, Debord F9, Mace F4, Aristotle F5) on one defect: in the "not played" state the chip's Remove control ended at x 405 px in a 390 px pane (and 405 px at 360), so it read "Remo" and could not be reached (the pane clips with overflow-x hidden). Holmes, Cairo, Bringhurst and Shklovsky ACCEPT. R19 is not quiet. Correction: M46's check measured page overflow (scrollWidth) only, and so did not see the controls inside the chip; the M46 claim that the "not played" chip was fixed is withdrawn. Bringhurst's note that R18 and R19 were both quiet is wrong; R19 is not quiet.
+
+Fix, measured with probe-items.js (overlay set; each button's rectangle against the lanes pane):
+- Before (from the seats' probes): Remove right edge 405 px in a 390 px pane; 405 px in a 360 px pane; pane scrollWidth 406.
+- After: .bc-clip wraps its own controls (flex-wrap, max-width 100%). Buttons outside the pane: 0 of 8 at 390 (rightmost 365 px in a 390 px pane), 0 of 8 at 360 (rightmost 310 px in a 360 px pane), 0 of 8 at 1280 (rightmost 708 px in a 960 px pane).
+- The chip list is taller now: at 390 the lanes pane holds 336 px of content in 237 px, so the last chip sits below the fold until the pane is scrolled; at 360 it is 384 px in 207 px. The fade (data-more 1) is the cue; this is the deferred item from M46, now more visible, not a new fault.
+
+Other items raised by R19, changed in this commit (each probed or measured where stated):
+- Overlay actions write a status line: copy, Leave out or Put back, and Remove. Measured: "Copied to Overlay 2 as clip 1" after a copy. Before: none (Cairo R19 F8, Shklovsky R19 F5, Holmes R19 F7).
+- Export end scrolls the active card into view (Holmes R19 F5, Debord R18 F2). Not separately measured; it changes no timing.
+- Find speech wording is now "N speech and N silence sections." so no single word stands alone on line 2 at 390 (Bringhurst R19 F4, Holmes R19 F8). Measured at 390: the status reads "Find speech: 4 scenes split into 6 speech and 6 silence sections.", the silence card is active and in view (top 334 px, Scene 3 of 12).
+
+Renders and export on the R19 build (fresh, run one after another): phone 33.298 s against the edit 33.352 s (-0.054 s); desktop 33.136 s against 33.192 s (-0.056 s). The M46 phone set was -0.022 to -0.048 s, so the phone band was not a bound (Debord R19 F4). AGENTS now carries the range over both viewports: -0.061 to -0.022 s over the twenty M46 runs, with the two R19 renders inside it.
+
+Server note: the static server on port 8765 stopped during R19 (exit 144), after a seat's probe stopped the server it had started. It was restarted for the next measurements; the failure is not a build fault.
+
+Deferred, non-blocking (with reasons): the queue sits under the monitor at 390 (Bringhurst R18 F3, R19 F3; a layout change); the Trim pane at 390 shows only the In row above the fold with no cue (Bringhurst R18 F5, R19 F5; a layout change); the lanes pane has no scroll cue beyond the fade (Holmes R19 F7); partly covered clips at 0 s and 2 s are not captured (Cairo R18 F6); the absorb shortens a scene's tail without a status note (Shklovsky R19 F4, Cairo R19 F4; owner decision with the option (a) ruling below); placement option B reasoned, not run (M45).
+
+Open for the dispatcher: option (a) is on main as 5744f89 (M44, another lane). The dispatcher ordered (b) first and (a) only as a fallback. The twenty-run criterion holds without the absorb (M43: -0.073 to +0.021 s) and with it (M46: -0.061 to -0.022 s). The ruling is needed to keep or revert it; it has not been reverted here.
+
+Stop test after R19: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET (R14, R15, R17 and R19 each had objections; R18 had none). S3 NOT MET (R18 quiet, R19 not; the next two quiet rounds count from R20). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+Next: R20 renders and round on the commit that holds this record.
+
+## Decision Record, M48 (round R20 quiet on its first count; the undo status; the deferred items)
+
+R19 (commit 9102f17 build, renders m48) verdict in M47: not quiet. R20 (commit 324ff27 build, renders m49, design-panel/R20): all eight seats ACCEPT, no blocking item. R20 is the first of the two quiet rounds the stop test needs. The R20 verdicts resolve the R19 blocking defect on every seat's probe: each overlay button sits inside the lanes pane at 390, 360 and 1280 (rightmost 365, 310 and 708 px against panes of 390, 360 and 960 px; pane scrollWidth equals clientWidth).
+
+R20 export figures on the 324ff27 build (ffprobe against the edit): phone 33.308 s against 33.352 s (-0.044 s); desktop 33.163 s against 33.192 s (-0.030 s). Both inside 0.1 s; with the earlier M46 and R19 figures the twenty-run band stays -0.061 to -0.022 s.
+
+Changed after R20 (in this commit):
+- Undo and redo write a status line, "Undid the last change." and "Redid the last change." Measured (probe-undo.js, 1280): a copy reads "Copied to Overlay 1 as clip 1" with one overlay chip; undo reads "Undid the last change." with zero chips; redo reads "Redid the last change." with one chip. Before: undo and redo set no status, so the copy line stayed on screen after the clip was gone (Shklovsky R20 F5, Cairo R20 F12).
+- Removing a scene writes "Scene removed from the stack." Before: no status. A removal can leave an overlay clip not played (Cairo R20 F12); the track label still states the count, so this line states only the removal itself.
+- Captured for the record: design-panel/evidence/M47/lanes-overlay-390-scrolled.png (Aristotle R20 F4; the lanes pane scrolled to the Overlay 1 row at 390).
+
+Deferred, non-blocking, with reasons:
+- The lanes fade (28 px, line 65) covers the bottom of the lanes pane, so the Overlay 2 label and a wrapped Remove at 360 sit under it until the pane is scrolled (Aristotle R20 F5, Shklovsky R20 F6, Debord R20 F5, Holmes R20 F9, Krug R20 finding 3). The pane's chip rows exceed its height at 390 and 360 (336 px in 237 px; 384 px in 207 px). Shortening the fade or the rows is a layout change; it is recorded, not made.
+- Overlay controls are numbered rows under the track, not under each clip's bar (Debord R20 F4, R19 F6 remainder). A layout change.
+- Partly covered clips at 0 s and 2 s are not captured (Cairo R20 F6, R18 F6).
+- The concurrent desktop-plus-phone export pair (Mace R20 F5, R19 F6): the dispatcher's criterion names ten sequential exports per viewport; a concurrent pair is not part of that criterion and is not run.
+- The queue runs under the monitor at 390 and the Trim pane shows only the In row above the fold (Bringhurst R20 F3, F5; R18 F3, F5). Layout changes.
+- carryOverrun shortens a scene's tail with no status note (Shklovsky R20 F4, Cairo R19 F4). Owner ruling below.
+- Option (a) stays on main as 5744f89 (M44). The dispatcher ordered (b) first with (a) as fallback. The twenty-run criterion holds without the absorb (M43: -0.073 to +0.021 s) and with it (M46: -0.061 to -0.022 s). The ruling is still needed; the code has not been reverted here.
+
+Stop test after R20: S1 NOT MET (the deferred items above are open, not declined). S2 NOT MET (R14, R15, R17, R19 each had blocking objections; R18 and R20 had none). S3 NOT MET (one quiet round so far, R20; R21 must also be quiet). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+## Decision Record, M49 (round R21 quiet: the second consecutive quiet round; the stop test)
+
+R21 (commit 129e8d2, renders m50, design-panel/R21): all eight seats ACCEPT, no blocking item. R20 and R21 are consecutive quiet rounds, so the round condition of the stop test holds.
+
+Figures, R21 build: phone 33.292 s against the 33.352 s edit (-0.060 s, ffprobe); desktop 33.158 s against 33.192 s (-0.034 s). Every renders run is inside 0.1 s.
+
+Concurrent exports (Mace R21, own probes, scratchpad r21/concurrent-pair*): six runs, desktop and phone at the same time: phone -0.054, -0.086, -0.052 s; desktop -0.060, -0.015, -0.033 s. All inside 0.1 s. The concurrent band (-0.086 to -0.015 s) is wider than the sequential band (AGENTS.md:96, -0.061 to -0.022 s). The criterion names ten sequential exports per viewport, so the concurrent band is recorded, not gated. Mace's request to record it is met here.
+
+Undo, redo and removal status (M48) measured again by Holmes and Mace on this build: "Undid the last change." with zero overlay chips; "Redid the last change." with one; removal from four scenes to three with "Scene removed from the stack."
+
+Stop test (after R21):
+- S1 Frontier closed or declined: NOT MET. Open items carried through R18 to R21, none declined by the dispatcher: the overlay rows sit below the 28 px lanes fade at 390 and 360 (the Overlay 2 label is dimmed, Krug R21 F5, Aristotle R21 F5, Bringhurst R21 F7, Holmes R21 F7); the expanded import queue runs under the monitor at 390 (Bringhurst R21 F5); the Trim pane shows only the In row above the fold at 390 (Bringhurst R21 F6); overlay rows sit under the whole track, not each clip's bar (Debord R21 F4); carryOverrun shortens scenes with no status note (Shklovsky R21 F4); undo and removal name no clip (Cairo R21 F2, Shklovsky R21 F7, Mace R21 F6); no partly covered clip at 0 s or 2 s is captured (Cairo R21 F4). These are layout or design choices. Each needs the owner's direction, so this round does not close them.
+- S2 Whole round, all PASS, no Andon: MET for R20 and R21. The floor check passes on each render set (both viewports, 15 steps each, zero overflow, zero under-44 targets, zero page errors).
+- S3 Two consecutive quiet rounds: MET (R20, R21).
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined: NOT MET (open, not declined; same items as S1).
+
+Result: the round condition is met and S2, S3 and S4 are met; S1 and S5 are not, so the stop test does not pass. The run is not declared complete. The open items above are the next choices for the owner: (a) shorten the lanes fade or give the overlay rows room at 390 and 360; (b) cap the import queue to the visible stack height at 390; (c) give the Trim pane a scroll cue or move Preview clip above the fold; (d) place each overlay row under its clip's bar; (e) name the clip in undo, redo and removal statuses; (f) rule on option (a), carryOverrun, which still shortens scenes silently; (g) capture a partly covered clip at 0 s and 2 s. Items (a) to (e) and (g) are small and can be done in the next whole round on the owner's word.
+
+specs/queue/linoleum.md does not exist in this repository (checked; the pasted instruction named it). The R17 verdicts were used instead.
+
+## Decision Record, M50 (the seven layout and status items from the dispatcher; carryOverrun kept; the stop test to run)
+
+The dispatcher's seven items, each measured before and after (scratchpad harness, probe-layout.js and probe-named.js, probe-partial.js; before is the committed HEAD served by request interception).
+
+1. Overlay labels under the lanes fade. Before (390): the fade (mask over the pane's last 28 px) dimmed the Overlay 2 label and its Leave out, up, down and Remove buttons (6 elements in the fade). After: no mask; the lanes scroll in .lanes-scroll above a "More below" line, so no label is dimmed. At 390 the lanes hold 302 px of content in 213 px (Overlay 2 is reached by scrolling, and the line shows it); at 360, 398 in 183; at 1280 no overflow and no line.
+2. Import queue at 390, capped to the visible stack height. Before: the queue ran under the monitor (queue to y 605, monitor at 565) and the stack showed 16 px; at 360 the queue ran to 631 (monitor 529) with the stack at 16 px; at 1280 the stack was 16 px. After: the queue section is capped to 45% of the scenes pane and scrolls inside it: 390 box 253 to 413 (monitor 565), stack 131 px; 360 box 253 to 397 (monitor 529), stack 111 px; 1280 box 119 to 414, stack 244 px. The queue no longer reaches the monitor.
+3. Trim scroll cue at 390. Before: Out, Reset trim and Preview clip sat below the pane bottom (Preview clip at y 775, pane bottom 717), with no cue. After: a "More below" line at 693 to 717; the Trim panel scrolls (436 px of content in 298 px); Preview clip is still below the fold and is reached by scrolling, as the dispatcher asked (not moved). At 1280 no overflow and no line.
+4. Overlay rows under each clip's own bar. Before: one row of all chips under the whole track. After: one row per clip, with a tick under each bar segment where that clip plays. Measured: at 1280 the bar spans 378 to 948 and the tick 378 to 948, with the row at y 614 below the bar's bottom (607); at 390 the bar 98 to 378, the tick 98 to 378, the row at 606 below the bar's bottom (599). Chips still wrap inside their own rows; no button leaves the lanes pane at 390, 360 or 1280.
+5. Undo, redo and removal statuses name the clip. Before: "Undid the last change.", "Redid the last change.", "Scene removed from the stack." After (measured, named probe at 1280 and 390): "Undid removing Main scene 1 (kitchen.webm).", "Redid a change to Overlay 1 clip 1 (kitchen.webm).", "Removed Main scene 1 (kitchen.webm) from the stack.", "Overlay 1 clip 1 (kitchen.webm) removed; 0 clips left on it", "Undid removing Overlay 1 clip 1 (kitchen.webm)."
+6. carryOverrun. Removed first, then tested: without it, desktop runs 1 to 5 landed at -0.029, +0.030, +0.293, -0.001 and +0.235 s; runs 3 and 5 are outside 0.1 s, so the test stopped at five (the rule needs every run inside). carryOverrun is therefore kept, and the status now names each scene it shortens ("Shortened to hold the edit length: scene N (file) by X s; ..."). With it, the final build's twenty sequential exports (carryOverrun on, every item above in place) were: desktop runs 1 to 10 from +0.050 to -0.067 s, phone runs 11 to 20 from -0.069 to -0.024 s, zero page errors, every run inside 0.1 s. Every run shortened 8 to 9 scenes, by up to 0.87 s on one street scene (phone run 14) and 0.58 s (desktop run 10). Known wording issue, left for the round: the status lists every scene with a nonzero overrun, including "by 0.00 s".
+7. Partly covered clip at 0 s and 2 s. Set-up: a kitchen.webm overlay clip (16 s) over a Main scene trimmed to 0 to 4 s, so 4 s of the clip is covered and 12 s is not. Playback was frozen by setting the video's playbackRate to 0 while the app still counted as playing, so the overlay kept drawing. Captures (design-panel/evidence/M50): 1280, frozen at 0.093 s and 2.019 s; 390, at 0.048 s and 2.008 s. The overlay pixel is drawn at both times. The monitor frames look the same, because the overlay and the Main scene show the same source frame; the lanes captures carry the evidence (the clip's 0 to 4 s span, with the playhead at 0 and at 2 s).
+
+Checks: floor PASS on the committed layout; the twenty export runs above; zero page errors in every probe.
+
+Stop test (provisional, before the R22 round on this commit):
+- S1 Frontier closed or declined: items 1 to 7 fixed or declined with a measured reason (item 6 declined with the measured failure). Pending R22.
+- S5 Dotted edges applied or declined: the same items. Pending R22.
+- S2, S3, S4: as in M49 (S2 met for R20 and R21; S3 met on R20 and R21; S4 measured in M6). R22 must be quiet for S3 to hold again on consecutive rounds (R21 and R22).
+
+## Decision Record, M51 (round R22 not quiet: the status clamp and the zero-length cut entries; fixed; the stop test before R23)
+
+Correction to M50 item 7: the capture times recorded there (0.093 s and 2.019 s) came from a run in which the playback clock was read before the screenshot and not after it. The clock now holds steady across each screenshot: 1280 at 0.024 s and 2.021 s, and 390 at 0.024 s and 2.021 s, each read before and after the capture (probe fields clockBeforeShot0, clockAfterShot0, clockBeforeShot2, clockAfterShot2). The burned-in timecode in kitchen.webm reads 2.200 at clock 2.021 s; it is the file's own burn-in, not the playback clock, and is not used as a time. The overlay canvas pixel is drawn at both times (alpha 255). The Main scene was set to contain after the copy, so the overlay keeps its cover framing; the two frames still look alike on the monitor, so the lane captures remain the evidence of the clip's 0 to 4 s span.
+
+R22 (commit 19b4a0b, design-panel/R22): ACCEPT, Krug and Shklovsky. OBJECT, Debord, Holmes, Cairo, Bringhurst, Mace and Aristotle, on one blocking item: item 6. At 390 the status clamps to two lines, so the names of the shortened scenes were not readable (the text showed only as a hover title, which a touch screen lacks), and the list named scenes shortened by 0.00 s. R22 is not quiet, so the second consecutive quiet round does not hold (R20 and R21 were quiet; R22 is not).
+
+Fixes in this commit, measured:
+- Status wording: "File is X long; the edit is Y, within 0.1 s. N shortened, most scene P (file) by S s." Measured in the browser with no wrapping (width.js): the new wording is 596 px on one line; the earlier 118-character wording was 643 px. Two lines hold 732 px at 390 px (the status box is 366 px wide). At 360 px the box is about 336 px, so two lines hold about 672 px, which is computed from the box width and not rendered at 360. The leading "Exported." was dropped to keep a margin at 360 px.
+- Cut list: a scene is listed only when its cut is at least 0.005 s, so no "by 0.00 s" entries.
+- Per-card tag: each shortened scene's card shows "Cut S s at export" (cutNote; state.exportCuts, cleared when the next export starts), so every shortened scene is readable on its card at any width.
+- Playhead: .bc-row is positioned above the playhead (z-index 1), so the chip numbers are not covered (Krug R22 F6, Debord R22 F5, Holmes R22 F4, Cairo R22 F5, Bringhurst R22 F6, Mace R22 F1, Shklovsky R22 F4 reported this).
+- The item 7 capture: see the correction above.
+
+Twenty sequential exports on this build (the same code as this commit; each run measured with measure-states-precise.js, file length from ffprobe against the edit length in the status): desktop runs 1 to 10 from -0.079 to -0.017 s; phone runs 11 to 20 from -0.074 to -0.022 s; zero page errors; every run exits 0. Shortened scenes per run: 1 to 8; the largest single cut in these runs was 0.03 s. Earlier sets (the 20-run set before the status change) had larger single cuts, up to 0.87 s, so the amount cut varies by run; these figures are the current build's.
+
+Declined or deferred (with the reason):
+- Queue fade (line 156, Aristotle R22 F6): the mask covers the bottom 20 px, which is the queue-list's own bottom padding (padding 6px 0 20px); no row is dimmed. Declined.
+- Preview clip below the fold (Bringhurst R22 F3, R21 F5): the dispatcher said not to move the Preview clip. Declined.
+- Import queue rows with no scroll cue (Mace R22 F2): needs a cue element outside the queue's own scroller, a layout change. Deferred.
+- Overlay 2 clip count on the track label (Holmes R22 non-blocking): deferred.
+- A 360 px render and a removal render (Shklovsky R22 F7, Aristotle R22 F5): not rendered this round. The layout probe covers 360 px; the named probe covers the removal statuses at 1280 and 390 px.
+- Repository checks for the chip rectangles, undo and removal statuses (Debord R22 F6): declined. The repo holds no browser test harness; the probes are in the scratchpad, outside the repo.
+- Option (a), carryOverrun: kept as the dispatcher directed. Without it, runs 3 and 5 of five desktop runs finished +0.29 s and +0.24 s late, so the late-end stall that option (b) targeted is still present on this build; the absorb is what keeps the runs inside 0.1 s. Left open for the owner (F56).
+- Concurrent desktop and phone exports: recorded in M49, not gated.
+
+Stop test (before R23):
+- S1 Frontier closed or declined: items 1 to 7 are fixed or declined with a measured reason above (item 7 with the caveat that the monitor frames match). Pending R23.
+- S2 Whole round, all PASS, no Andon: R22 had a blocking item (not met for R22). R23 pending.
+- S3 Two consecutive quiet rounds: not met (R22 not quiet); R23 must be quiet with R22's blocking item fixed, and R24 would be needed if it is not.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: the same items as S1. Pending R23.
+
+## Decision Record, M52 (round R23 not quiet: three blocking objections; the fixes and their measurements; the stop test before R24)
+
+R23 (commit c4d9384, design-panel/R23; eight seats, Bringhurst relaunched once after a blocked subagent): ACCEPT, Krug, Debord, Holmes, Mace, Aristotle. OBJECT, Cairo, Shklovsky, Bringhurst. R23 is not quiet, so the two-quiet-round test starts again at R24.
+
+R23 blocking objections, each resolved by a measurement:
+- Shklovsky F3 and Cairo F2 (the status clamp hid the cut amount at 390 and 360 for realistic names, and the list named one scene only): the status no longer carries a file name. It reads "File is 0:33.33 long; the edit is 0:33.35, within 0.1 s. 9 shortened; largest cut 0.08 s on scene 4." The render measures status clientWidth 366 and scrollWidth 366 at 390, 336 and 336 at 360, and 1256 and 1256 at 1280; the 360 capture shows the full two-line text (design-panel/evidence/M51/phone360-export-status.png). Each shortened scene's card carries its own tag: phone390-scenes-tab-after-export.png shows "Shortened 0.04 s at export" on scene 3 at 390 px. ADAPT.
+- Bringhurst F4 and Mace F4 (the 390 import queue hid its file rows with no cue): .import-queue now has a sticky "More below" line, set by syncScrollCues like the lanes and Trim cues. Measured at 390 with two files waiting: data-more 1, cue box y 380 to 404 inside the queue box y 253 to 413; at 360 the cue is y 380 to 404 and at 1280 (desktop, 263 px box) y 381 to 405. phone390-queue-cue-02.png. ADAPT.
+
+Other objections, each dispositioned:
+- Playhead over the chip number (Krug F5, Mace F3, Aristotle F5, Holmes F5, Shklovsky F5, Bringhurst F6): .bc-clip has margin-left 8px. Measured: the 0 s playhead is x 98 to 100 at 390 and 378 to 380 at 1280; the chip number starts at x 106 (390) and x 386 (1280), 6 px clear of the line. ADAPT.
+- Stale cut tags (Debord F5, Krug F4, Cairo F6): state.exportCuts clears when the stack changes (captureHistoryIfChanged, after the snapshot comparison). Measured: after Remove on the overlay clip, the Scenes tab has zero .cut-note elements at 390, 360 and 1280. ADAPT.
+- Cut floor 0.005 s (Krug F4): OVERRULE. The tag and the status report the amount the export applied. Hiding cuts under 0.05 s would omit real shortening (this round's phone run applied 0.01 s to one scene); the floor only drops exact zeros.
+- Tag wording (Bringhurst F3, Aristotle F2): ADAPT. The tag reads "Shortened S s at export", matching the status. The status names the largest cut and its scene, as Aristotle asked ("largest cut 0.08 s on scene 4").
+- Item 7 with a Main source that differs from the overlay (Cairo F4, Aristotle F3, Holmes F6, Mace F5, Shklovsky F4): OVERRULE, measured by the source files and the code. All three assets (kitchen, street, nature) are 640 by 360, 16:9, so contain and cover give the same frame and no fit change can separate the monitor from the overlay; and overlapsOnA plays an overlay clip only over enabled Main scenes of its own source, so an overlay of another source is never drawn. The overlay's presence is shown by the canvas pixel (alpha 255 at 0 s and 2 s) and the lane span, as in M50.
+- Item 7 at 5 s, uncovered (Mace F5, Shklovsky F4): OVERRULE. The overlay covers only its own Main span, so an uncovered time has no Main frame to draw over in the sequence; the uncovered part of a clip never plays. The monitor and the canvas show nothing at that time by rule.
+- Largest cut (Shklovsky F7, Mace F6, Aristotle F7): CORRECTED. M51 said the largest single cut in the twenty runs was 0.03 s. Those twenty runs were measured on the earlier build; the cut is run-dependent, and this round's three renders show 0.08 s (phone, scene 4), 0.08 s (desktop, scene 2) and 0.09 s (360, scene 6). The status reports whichever is largest in the run.
+- Concurrent band in AGENTS (Mace F6): DEFERRED. AGENTS.md is held under its 30000-byte limit (29993 bytes); the band (-0.086 to -0.015 s) is recorded in M49.
+- carryOverrun owner ruling (F56, Mace F6): still open for the owner; not changed in M52.
+- Removal render (R22 F7) and 360 render (R22 non-blocking): DONE. phone390-removed-overlay-13.png and phone360 renders in m55-phone360-24; the removal status reads "Overlay 1 clip 1 (kitchen.webm) removed; 0 clips left on it".
+
+Twenty sequential exports: not re-run for M52 (the change touches only the status text, the tag, the history clear and CSS; no timing code changed). The three renders this round: phone -0.072 s (33.325 against 33.35 s edit reading), desktop -0.05 s (33.138 against 33.19), 360 -0.06 s (33.235 against 33.29). All inside 0.1 s, zero page errors.
+
+Stop test (before R24):
+- S1 Frontier closed or declined: items fixed or declined with a measured reason in M51 and M52. Met for R23's list; R24 pending.
+- S2 Whole round, every seat's verdict on disk, no blocking item: R23 had blocking items (Cairo, Shklovsky, Bringhurst); the fixes are measured above. R24 pending.
+- S3 Two consecutive quiet rounds: not met (R22 not quiet; R23 not quiet). R24 and R25 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: the same items as S1. Met for R23's list; R24 pending.
+
+## Decision Record, M53 (round R24 not quiet: five OBJECTs; the ADAPTs, their measurements, and the DEFERRED items; the stop test before R25)
+
+Round R24 (commit 379af2b, design-panel/R24): OBJECT, Bringhurst, Cairo, Debord, Holmes, Krug. ACCEPT, Aristotle, Mace, Shklovsky. The seats were launched twice by a script fault (a fire-and-forget launch, then a relaunch), so five wrote two verdicts; the files on disk hold the later verdict, and they match the counts above.
+
+Corrections to M52: the phone export deviation there was -0.025 s (33.325 against 33.35 s), not -0.072 s. The cut floor in M52 dropped any cut under 0.005 s; it did not drop only exact zeros. M53 replaces the floor with one frame (1/30 s).
+
+ADAPTs (applied in one push; renders m58 on this commit, 390, 1280 and 360):
+- Status and card numbering (Holmes F4, Cairo F2, Debord F4, Shklovsky F4): the status now numbers the largest cut in card order (orderedScenes), with three decimals, and each card shows the same figure. Measured after export: 390 status "largest cut 0.048 s on scene 5", card "Scene 5 · street.webm | Shortened 0.048 s at export"; 1280 "largest cut 0.044 s on scene 6", card "Scene 6 | Shortened 0.044 s"; 360 "largest cut 0.071 s on scene 5", card "Scene 5 | Shortened 0.071 s". The 390 status reads in full on two lines (statusScrollW 366 equals statusClientW 366; 360 336 and 336; 1280 1256 and 1256).
+- Cut tags cleared only by edits (Cairo F3, Debord F3, Krug F3): captureHistoryIfChanged clears them only when scenes, order or overlay tracks change, so a card click or Play keeps them; applyHistorySnapshot clears them on undo and redo. Measured at 390: cut-note count equals the status count after export (4 and 4); after a card click it stays 4; after Undo 0; after Redo 0. The restored stack does not get the old tags back, by design.
+- Sub-frame cuts (Krug F4, Cairo F6): cuts under one frame (1/30 s) are neither applied to the card nor counted. Measured in m58 at 390: the smallest reported cut is 0.034 s, which is above 1/30 s. Timing is unchanged: the threshold only controls what is reported, and the export still uses carryOverrun for every scene.
+- Import queue (Bringhurst F3, Krug F5, Cairo F4, Holmes F8, Mace F4, Debord F8): the file rows and "Add all as" now sit above the mode legend, inside a .queue-scroll that scrolls, and the "More below" cue is outside the scroller, so it covers no text. Measured at 390 with two files waiting: first file row at y 328, cue at y 388 to 412, box bottom 413, data-more 1. The second row is clipped by the scroller, not hidden under the cue. Measured at 360: the same layout; phone360-queue-02.png shows "Add all as", the first row with its mode buttons, and the cue in its own band.
+- Playhead over the chip number (R23 carry-over): unchanged from M52; the chip number starts 6 px clear of the 0 s playhead at 390 and at 1280.
+
+DEFERRED (with the measured reason):
+- Overlay audio doubles the copy's sound (Holmes F2, Krug F2, Debord F5): measured. The same 16 s kitchen clip exported with a full-length overlay copy averages -11.9 dB mean, and without it -14.8 dB: +2.9 dB, not the +6 dB of a perfect sum, and both peaks reach 0.0 dB, so the mix clips. Overlay tracks B and C keep their own audio path by design (AGENTS: each gets its own gain node). Whether an overlay copy should be silent by default or carry its own level is a product decision for the owner. Not changed here.
+- carryOverrun (F56): the owner ruling is still open; carryOverrun is unchanged.
+- Concurrent band in AGENTS (Mace F8, Debord F6, Cairo F8): AGENTS.md is 29993 bytes against the 30000-byte limit, so the band is not added; it is recorded in M49 (-0.086 to -0.015 s).
+
+MEASURED, not changed (the item-7 proof):
+- Overlay visibility (Cairo F5, Holmes F3, Krug F7, Aristotle F3, Mace F5): the 16:9 kitchen monitor could not show the overlay, because a 16:9 source fits the 16:9 canvas the same under cover and contain. A 4:3 test clip (testsrc2, 16 s, silent Opus) with Main set to contain and an overlay copy left at cover shows the difference: at 2 s the overlay frame spans x 106 to 574 and without the overlay x 66 to 614 (design-panel/evidence/M53/fit43-overlay-copy-2s-monitor.png and fit43-no-overlay-2s-monitor.png). The overlay canvas pixel is alpha 255 at 2 s with the copy and 0 without. The overlay draws with its own fit over the Main frame.
+
+DECLINED (with the reason):
+- Uncovered-time capture at 5 s (Mace F5, Shklovsky F4): overlapsOnA plays an overlay only where an enabled Main scene of its source covers it, so at an uncovered time no overlay is drawn and the monitor shows Main alone by rule. Not rendered.
+- Remove button on a second line at 360 (Holmes F8): the chip controls wrap inside the pane by design (M47: every control inside the lanes pane at 390, 360 and 1280).
+
+Twenty sequential exports: not re-run. This round changes no export timing: the floor and the status and tag code only report. The three renders of this commit are inside 0.1 s: phone 33.30 s against 33.35 s (-0.05 s), 1280 33.15 s against 33.19 s (-0.04 s), 360 33.24 s against 33.29 s (-0.05 s). Zero page errors in all three.
+
+Stop test (before R25):
+- S1 Frontier closed or declined: every R24 objection is ADAPTed with a measurement, DECLINED or DEFERRED with its reason, except the overlay-audio decision, which waits for the owner. Not met until that decision.
+- S2 Whole round, every verdict on disk, no blocking item: R24 had blocking items; this round's fixes are measured above. R25 pending.
+- S3 Two consecutive quiet rounds: not met (R23 and R24 were not quiet). R25 and R26 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same items as S1. Not met until the overlay-audio decision.
+
+## Decision Record, M54 (round R24 dispositions judged on disk; ADAPTs applied; overlay audio corrected; R25 begins)
+
+R24 (commit 379af2b; eight seats; design-panel/R24): five OBJECT, three ACCEPT. M53 recorded the dispositions. Judged here on disk:
+
+Corrections to M53:
+- Overlay audio: M53 said the +2.9 dB rise was a summed-level clip. That was wrong. The original kitchen clip peaks at 0.0 dB, so a rise in mean level is not evidence of clipping in one sum. Krug (R25 seat, scratch measurement) mixed the clip with itself: a coherent copy gives -9.0 dB mean (+5.8 dB over the -14.8 dB original); a copy offset by 20 ms or more gives about -11.8 dB (+3.0 dB). The offset figure is the echo signature. The default path plays the overlay copy's sound unmuted in preview (line 2375 to 2376) and in export (line 1590), so the copy repeats the Main sound. Owner ruling on the product behaviour is still open (see DEFERRED).
+- Cut figure: M53 and the status wrote a cut to three decimals as if measured. It is the scheduled cut (scene length minus the export target), so it is now labelled "planned cut" and written to two decimals.
+
+ADAPT (applied in this commit):
+- Cut tags are cleared only when the Main scenes or their order change (captureHistoryIfChanged compares scenes and order, not overlay tracks). Measured on the renders m60 (phone, desktop, 360): tags before an overlay Remove 2, 1, 2; after the Remove 2, 1, 2. Before this change the Remove cleared them (Krug R24 F3; M53 reported zero after Remove, which was the defect). Undo and redo still clear them, because they restore a different stack.
+- Wording: "largest planned cut X s on scene N" (status) and "Planned cut X s" (card), two decimals, numbered in card order. Measured: phone 0.07 s on scene 5 with card "Scene 5 | Planned cut 0.07 s"; desktop 0.11 s on scene 4 with card "Scene 4 | Planned cut 0.11 s"; 360 0.06 s on scene 4 with its card. Status clamp: 366 of 366 at 390, 336 of 336 at 360, 1256 of 1256 at 1280 (no overflow).
+- Evidence added: the queue scrolled to its last row (02b), the first tagged card in view (12h), and the 360 status (design-panel/evidence/M54).
+
+DEFERRED (owner ruling needed, with the measured reason):
+- Overlay copy sound (Krug F2, Holmes F2, Debord F5): a copy repeats Main, so its sound doubles in the mix. Options: mute the copy's audio by default (preview and export) or keep it and document the echo. Changing it is a product decision and it touches export audio, so it waits for the owner. Measured: +2.9 dB mean rise on one 16 s clip (-14.8 to -11.9 dB) with both peaks at 0.0 dB; a self-mix at 20 ms offset shows +3.0 dB.
+- carryOverrun (F56): owner ruling still open.
+- Concurrent band (Mace, Cairo): AGENTS.md 29993 bytes of 30000; the band is in M49.
+
+DECLINED (with the reason):
+- Uncovered-time capture at 5 s (Mace, Shklovsky): an overlay draws only where an enabled Main scene of its source covers it (overlapsOnA), so at an uncovered time the monitor shows Main alone by rule.
+- Remove wrapping at 360 (Holmes F8): chip controls wrap inside the lanes pane by design (M47).
+
+Stop test (before R25):
+- S1 Frontier closed or declined: the R24 objections are ADAPTed (tags, wording, queue) or DECLINED/DEFERRED with reasons; the overlay-audio ruling is open with the owner. Not met until that ruling.
+- S2 Whole round, every verdict on disk, no blocking item: R24 had blocking items; this commit fixes them as measured. R25 pending.
+- S3 Two consecutive quiet rounds: not met. R23 and R24 were not quiet. R25 and R26 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met until the overlay-audio ruling.
+
+## Decision Record, M55 (round R25 not quiet: seven OBJECTs; the overlay-copy sound fixed and measured; the M54 deferral withdrawn; R26 begins)
+
+R25 (commit 2f99ae7; eight seats; design-panel/R25): OBJECT, Krug, Debord, Holmes, Cairo, Bringhurst, Aristotle, Mace. ACCEPT, Shklovsky. Not quiet.
+
+Withdrawn from M54: the overlay-copy sound DEFERRED. Seven seats showed it was a defect, not an owner choice: a same-source overlay copy repeats Main's sound, so the mix is an echo (self-mix at 20 ms offset: +3.0 dB mean; coherent copy +5.8 dB; M53 and M54 measured +2.9 dB on one clip). The M53 line "clipped sum" and the M54 line "not evidence of clipping" were both wrong: Mace measured the copy's summed peaks at +6.9 dB (0 ms) and +4.0 dB (20 ms) before the fix, with the zero-dB sample count rising from 44 to 4933. The M54 cut figures (phone 0.07 s on scene 5, desktop 0.11 s on scene 4, 360 0.06 s on scene 4) were not in the cited renders and are retracted; the m61 renders below are the current figures.
+
+ADAPTs (one commit):
+- Overlay copy sound muted: trackVideoB and trackVideoC are muted in preview (muted attribute), and their export gain is 0 (was 1). Measured on the same 16 s kitchen clip, export with one overlay copy against export without one: mean -14.8 dB and -14.9 dB; max -0.0 dB and -0.0 dB. The preview video elements read muted true at 390, 360 and 1280 (harness step 02y). No owner opt-in control is built; the gain value in exportVideo (syncExportTracksBC path) is the single switch if the owner wants the copy's sound.
+- Queue list: the nested scroller (max-height 30vh, its own scroll and mask) is removed from .queue-list; only the outer .queue-scroll scrolls, and the cue sits outside it. Measured: .queue-list computed overflow visible and max-height none; phone-02b (queue scrolled to its last row) shows the second file's row and its buttons, and the cue has cleared.
+- Largest cut named with a tie: the status adds "(tied with scene N)" when another shortened scene has the same two-decimal figure. Not exercised by these renders (no tie occurred in m61); checked by reading only.
+- Cut tags survive an undo or redo that changes only overlay tracks: applyHistorySnapshot clears them only when Main scenes or their order differ. Measured in m61 (overlay-only undo): tags 2 before, 2 after undo and 2 after redo at 390 and 360; 5, 5, 5 at 1280. An undo that changes Main was not measured in this round, so it stays as coded (clears).
+- AGENTS: the overlay sound rule is recorded (Tracks B and C bullet), the cut figures are the M50 and M60 measured values, and the export band is updated to the twenty runs below. AGENTS.md is 29993 bytes.
+
+Measured on this build (commit 2f99ae7 plus these ADAPTs; renders m61 and the m62 runs):
+- Export status and cards agree at 390, 360 and 1280: phone "largest planned cut 0.08 s on scene 6" (card "Scene 6 | Planned cut 0.08 s"); desktop "0.06 s on scene 6"; 360 "0.07 s on scene 5". The status clamp: 366 of 366 at 390, 336 of 336 at 360, 1256 of 1256 at 1280.
+- Waiting line with a 41-character file name and a second file: 524 px on one line; two lines hold 672 px at 360 (336 px box), so it fits in two lines (Shklovsky F4).
+- Twenty sequential exports on this build (m62; ten desktop, ten phone): desktop -0.026, -0.046, -0.036, -0.072, -0.074, -0.020, -0.040, -0.031, -0.036, -0.046; phone -0.033, -0.039, -0.052, -0.068, -0.065, -0.045, -0.033, -0.037, -0.062, -0.067. Band -0.074 to -0.020 s. Zero page errors; every exit 0. Within 0.1 s.
+
+DECLINED or DEFERRED (with the reason):
+- The 30000-byte limit's source (Mace F6, Aristotle F4): the limit is the owner's working rule for AGENTS.md; audit-report.json records 30720 for another file's budget, and I have not established where it applies. Kept at 30000 until the owner names it.
+- A 390 "not played" chip capture (Aristotle F7): deferred. The code path exists (overlay clips with no same-source Main are marked not played, line 2096), but a probe needs a clip with no same-source Main; not in this round's renders.
+- desktop-05b relabel (Shklovsky F8): declined. The step is the single-file Add-all view; the two-file "Add all as" is measured at 390 and 360 (phone-02, phone360-02).
+- carryOverrun (F56): the owner ruling is still open; unchanged.
+- Undo that changes Main (Shklovsky F3, asked to keep the tags only on overlay-only changes): kept as coded; the rule clears on Main change, and that is what the measured behaviour shows for an overlay-only undo.
+
+Stop test (before R26):
+- S1 Frontier closed or declined: open items are the carryOverrun owner ruling (F56) and the not-played capture (deferred). Not met.
+- S2 Whole round, every verdict on disk, no blocking item: R25 had seven blocking objections, all ADAPTed or withdrawn as measured above. R26 pending.
+- S3 Two consecutive quiet rounds: not met (R23, R24 and R25 not quiet). R26 and R27 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met.
+
+## Decision record, M56 (GUI quality-of-life batch driven by a zero-trust audit; drafted as M45 against the M44 base, placed after M55 on the merge that integrated it)
 
 The GUI had strong core flows but uneven completeness: the URL field accepted any string as a source, import modes were unchecked string literals, trim points were read-only, timelines were mouse-only and not keyboard-operable, scene cards were not focusable, there were no bulk actions, no duplicate or split-at-playhead, no mute/loop/fullscreen/prev-next transport, no help, and no way to save a project. This batch closes those gaps in site/index.html only (no new dependencies, no service-worker shell change: sw.js is network-first, so the updated index.html reaches installed copies on the next online fetch and overwrites the cached shell entry).
 

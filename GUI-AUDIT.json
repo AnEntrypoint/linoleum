@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11T16:13:40Z",
+  "role": "Zero-Trust Closed-World Auditor (GUI quality-of-life pass)",
+  "verdict": {
+    "proven_controls": "On the current site/ tree: every GUI input is labelled and validated with quarantine-in-status (URL, file, import mode, ratio, fit, trim text, project JSON); scene/trim/transport/timeline controls are keyboard-operable and touch-scrubbable; bulk scene operations, duplicate, split-at-playhead, clip preview, help, projects, and prefs are proven live in headless Chrome at desktop and mobile sizes with zero page errors, and export/speech/overlay regressions pass.",
+    "perfect_gui_claim": "NOT CLAIMED. UNPROVEN items are quarantined in checks G03/G18-G21/G23: unknown-mode guard has no live UI path, fullscreen activation and loop wrap were not asserted, human visual judgment is unavailable (vision unsupported; pixel and geometry assertions substituted), and iOS/WebKit remains as in the prior audit. Export duration tolerances from M43/M44 were not rerun here.",
+    "counts": {
+      "PASS": 16,
+      "FIXED": 1,
+      "UNPROVEN": 6,
+      "total": 23
+    }
+  },
+  "scope_files": {
+    "site/index.html": {
+      "bytes": 137402,
+      "lines": 3112,
+      "sha256": "cbd715c75d97ef938578600babdab0df7b1244b2a01bcaf0a178266cf3376799"
+    },
+    "site/sw.js": {
+      "bytes": 2733,
+      "lines": 61,
+      "sha256": "bfbbee6350e566414a1f20a0fef316840bd90acd515b64a50651996da435db32"
+    },
+    "README.md": {
+      "bytes": 5772,
+      "lines": 39,
+      "sha256": "0e4bda44c5a65817961f5c3ee744490fc6713b57e66f0b19d72cf35a4f83d4a4"
+    },
+    "AGENTS.md": {
+      "bytes": 34551,
+      "lines": 110,
+      "sha256": "074e61363c1f8a86f484ace15e235b368f20ad1578422049e4353be2faf7c1ce"
+    },
+    "DESIGN-LOG.md": {
+      "bytes": 227588,
+      "lines": 1681,
+      "sha256": "d74f8437ea36015567d027f849926300fc419c988f485e1923937e235be24138"
+    }
+  },
+  "ssot": {
+    "external_urls": [],
+    "vendored": {
+      "babel": "site/vendor/babel.min.js (@babel/standalone 8.1.6)",
+      "webjsx": "site/vendor/webjsx/ (webjsx 0.0.73 es2022)",
+      "rnnoise": "site/vendor/rnnoise/ (@timephy/rnnoise-wasm 1.0.0)",
+      "sw_shell_cache": "linoleum-shell-v3 (network-first; unchanged this pass)",
+      "deployable": "site/ (root index.html redirects)"
+    },
+    "new_state_fields": [
+      "muted",
+      "loopPlay",
+      "showHelp",
+      "sceneFilter",
+      "dragOverId",
+      "clipPreviewSceneId"
+    ],
+    "new_persisted_prefs": "localStorage linoleum-prefs-v1 {v:1, canvasRatio, pane, muted, loopPlay} validated on load"
+  },
+  "inputs_read": [
+    {
+      "path": "site/index.html",
+      "disposition": "parsed in full (CSS, state SSOT, 102 pre-existing functions plus new helpers, all JSX render paths); every input field inventoried before editing"
+    },
+    {
+      "path": "site/sw.js",
+      "disposition": "parsed; network-first shell confirmed, cache name kept at v3"
+    },
+    {
+      "path": "README.md",
+      "disposition": "parsed; feature list amended for the new controls"
+    },
+    {
+      "path": "AGENTS.md",
+      "disposition": "parsed; IMPORT_MODES bullet amended for the mode guard, rationale bullets appended"
+    },
+    {
+      "path": "DESIGN-LOG.md",
+      "disposition": "tail parsed (M43/M44 export constraints honoured: export loop untouched); M45 record appended"
+    },
+    {
+      "path": "audit-report.json",
+      "disposition": "parsed as prior-pass evidence (I01-I16); superseded for GUI scope by this report, not rewritten"
+    },
+    {
+      "path": "audit-log.jsonl",
+      "disposition": "parsed (seq 1-6); appended seq 7-11, history preserved"
+    },
+    {
+      "path": "baseline harness inventories",
+      "disposition": "generated live (desktop empty/queued/loaded, mobile empty): pre-batch buttons without aria-labels and mouse-only timelines quarantined as gaps G01-G11"
+    }
+  ],
+  "quarantined_unproven": [
+    "G03",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G23"
+  ],
+  "checks": [
+    {
+      "id": "G01",
+      "result": "PASS",
+      "evidence": "URL quarantine: non-URL, ftp scheme, and empty input each rejected with Error status and no source created (gui-check invalid-url-quarantine)."
+    },
+    {
+      "id": "G02",
+      "result": "PASS",
+      "evidence": "File validation by type-or-extension, duplicate skipping for files and URLs, per-item isolation in enqueueImports (url-dedupe, file-import-and-dedupe)."
+    },
+    {
+      "id": "G03",
+      "result": "UNPROVEN",
+      "evidence": "Unknown import-mode guard in resolvePendingImport is code-present and keeps the item waiting, but no UI path supplies an unknown mode, so no live exercise was possible in the suite."
+    },
+    {
+      "id": "G04",
+      "result": "PASS",
+      "evidence": "Trim numeric entry: 0:00.5 accepted, banana and 9:59.0 rejected keeping 0:00.5, blur commits 0:00.2 (trim-numeric-inputs)."
+    },
+    {
+      "id": "G05",
+      "result": "PASS",
+      "evidence": "Scene cards focusable and Enter-selectable with aria-label/current and status announcement; ArrowRight on a focused card selects the next scene (scene-card-keyboard)."
+    },
+    {
+      "id": "G06",
+      "result": "PASS",
+      "evidence": "Filter narrows and clears; Enable all / Leave all out toggle the timeline and export availability; Remove left-out plus Undo round-trips (scene-filter, bulk-enable-disable, duplicate-and-undo-remove). Remove-silence shares removeScenesWhere but the sine fixture produced no silence scenes to exercise its predicate live."
+    },
+    {
+      "id": "G07",
+      "result": "PASS",
+      "evidence": "Duplicate adds a scene after the original; Split at playhead turns 4 scenes into 5 at 0:02.0 (duplicate-and-undo-remove, split-at-playhead)."
+    },
+    {
+      "id": "G08",
+      "result": "PASS",
+      "evidence": "Transport readout shows sequence/total time; Mute and Loop toggles flip aria-pressed and status (transport-mute-loop-time)."
+    },
+    {
+      "id": "G09",
+      "result": "PASS",
+      "evidence": "Main timeline keyboard Home/+1s/End read 0:00.0, 0:01.0, 0:08.0; mobile touch scrub moved the readout 0:00.0 to 0:04.8 (timeline-keyboard, mobile-touch-scrub)."
+    },
+    {
+      "id": "G10",
+      "result": "PASS",
+      "evidence": "Preview clip plays and its button offers Stop preview; stopping pauses the element; the boundary watcher ends it at trimOut (clip-preview-stops)."
+    },
+    {
+      "id": "G11",
+      "result": "PASS",
+      "evidence": "Help button opens the shortcut panel and Esc closes it (help-panel)."
+    },
+    {
+      "id": "G12",
+      "result": "PASS",
+      "evidence": "Project save downloads linoleum JSON naming the skipped blob source; open restores 2 valid scenes, 1 overlay clip, and ratio 9:16 while quarantining 2 sources and 2 scenes, and rejects non-JSON untouched (project-save-blob-skip, project-open-quarantine)."
+    },
+    {
+      "id": "G13",
+      "result": "PASS",
+      "evidence": "Canvas ratio preference survives reload via localStorage linoleum-prefs-v1 (prefs-persist); pane/mute/loop ride the same validated prefs object."
+    },
+    {
+      "id": "G14",
+      "result": "PASS",
+      "evidence": "Export still downloads a complete WebM (linear-edit.webm, 308422 bytes) with zero page errors. M43/M44 duration tolerances were not rerun (no ffprobe in this environment); the export timing loop is untouched."
+    },
+    {
+      "id": "G15",
+      "result": "PASS",
+      "evidence": "Overlay 1 copy and Find speech regression pass (regress.mjs): 1 BC clip, speech split completes, zero page errors."
+    },
+    {
+      "id": "G16",
+      "result": "PASS",
+      "evidence": "No horizontal overflow and minimum 44px transport targets at 1280x800 and 390x844; mobile tab switching shows Trim inputs and Tracks timelines (geometry-desktop, mobile-tabs-trim-tracks)."
+    },
+    {
+      "id": "G17",
+      "result": "PASS",
+      "evidence": "Zero page errors and zero console errors across the desktop and mobile suites."
+    },
+    {
+      "id": "G18",
+      "result": "UNPROVEN",
+      "evidence": "Fullscreen control is present, labelled, and calls requestFullscreen on the preview stage with errors caught into status; activation was not exercised in the headless suite."
+    },
+    {
+      "id": "G19",
+      "result": "UNPROVEN",
+      "evidence": "Loop wrap-around is implemented in both sequence boundary watchers and the toggle state is proven, but the wrap at sequence end was not asserted live."
+    },
+    {
+      "id": "G20",
+      "result": "UNPROVEN",
+      "evidence": "Human visual judgment: no vision-capable viewer exists in this environment (vision tool unsupported). Substituted evidence: 8 screenshots are non-blank with 3953-8854 unique colours and dominant-colour share at most 0.741, plus DOM geometry assertions."
+    },
+    {
+      "id": "G21",
+      "result": "UNPROVEN",
+      "evidence": "iOS/WebKit carry-over from the prior audit (I15): no Safari engine obtainable here; no iOS claim made. This batch adds no iOS-specific paths."
+    },
+    {
+      "id": "G22",
+      "result": "FIXED",
+      "evidence": "Stale transport readout after async seeks: timeline-keyboard first run read Home=0:01.8 and +1s=0:00.0 because seekToSequenceTime rendered before its seek landed. Fixed by re-rendering after currentTime is set in seekToSequenceTime (both branches), selectScene, and syncActiveVideo; rerun reads 0:00.0 and 0:01.0."
+    },
+    {
+      "id": "G23",
+      "result": "UNPROVEN",
+      "evidence": "Offline boot of the installed copy was not rerun this pass. site/sw.js is unchanged and network-first (successful fetches overwrite the shell cache), so the prior I03 evidence carries for the mechanism but not as a fresh live result on this tree."
+    }
+  ],
+  "verification": {
+    "suite": "headless Chrome via Playwright-core (chromium-1248), fixture generated in-browser (6 s, three hard cuts, sine audio, /tmp/linofix/fixture.webm)",
+    "gui_check": "25/25 PASS, zero page errors (desktop 1280x800, mobile 390x844)",
+    "regression": "regress.mjs PASS: Overlay 1 copy, Find speech completion, zero page errors",
+    "export": "linear-edit.webm downloaded, 308422 bytes",
+    "screenshots": "8 PNGs in local .audit-shots/ (gitignored): fixed-desktop-empty/queued/loaded/help, fixed-mobile-empty/loaded/trim/tracks; pixel stats in G20",
+    "known_limits": [
+      "fullscreen activation not asserted",
+      "loop wrap not asserted",
+      "? shortcut handler present in the same branch family as the proven Esc path but not separately pressed in the suite",
+      "remove-silence predicate shares the proven removeScenesWhere path but the sine fixture yielded no silence scenes"
+    ]
+  }
+}

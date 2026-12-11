@@ -61,13 +61,20 @@
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
-  .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);overflow-y:auto;}
+  .pane-lanes{position:relative;padding:0;border-top:1px solid var(--border);overflow:hidden;}
+  .lanes-scroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 12px;}
+  .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
+  .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .track-note{display:block;font-weight:400;}
-  .bc-clips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:8px;}
-  .bc-clip{display:inline-flex;align-items:center;gap:4px;}
+  .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+  .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
+  .bc-ticks{position:relative;height:6px;}
+  .bc-tick{position:absolute;top:0;height:6px;min-width:3px;border-radius:2px;}
+  .bc-note{font-size:12px;color:var(--sub);white-space:nowrap;}
+  .bc-clip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;margin-left:8px;}
   .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
@@ -99,6 +106,7 @@
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
   .scene-card .meta .silence-note{font-size:12px;color:var(--sub);background:var(--panel2);display:inline-block;padding:1px 6px;border-radius:4px;}
+  .scene-card .meta .cut-note{font-size:12px;color:var(--accent-ink);display:inline-block;padding:1px 6px;border-radius:4px;background:var(--panel);}
   .scene-card .move{display:flex;gap:4px;margin-top:4px;}
   .scene-card .move button{min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:16px;cursor:pointer;}
   .scene-card .move button:disabled{color:var(--sub);cursor:default;}
@@ -137,16 +145,18 @@
   .fit-btn{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--sub);padding:7px 4px;border-radius:6px;font-size:14px;cursor:pointer;text-transform:capitalize;}
   .fit-btn:hover{border-color:var(--accent);color:var(--text);}
   .fit-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
-  .statusbar{display:flex;flex-direction:column;justify-content:center;gap:2px;height:62px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;overflow:hidden;}
+  .statusbar{display:flex;flex-direction:column;justify-content:center;gap:2px;height:70px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;overflow:hidden;}
   .status{font-size:12px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .status-waiting{font-size:12px;line-height:1.4;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px;}
+  .status-waiting{font-size:12px;line-height:1.4;color:var(--accent-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px;}
   .status.busy{color:var(--accent2);}
   .tabbar{display:none;}
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);}
-  .queue-list{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;padding:6px 0 20px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);}
+  .import-queue{border-bottom:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel2);min-height:0;max-height:45%;overflow:hidden;}
+  .queue-scroll{display:flex;flex-direction:column;gap:6px;padding:8px;min-height:0;overflow-y:auto;}
+  .import-queue[data-more="1"] > .scroll-cue{display:block;}
+  .queue-list{display:flex;flex-direction:column;gap:6px;padding:6px 0 20px;}
   .mode-keys{margin:0;padding:0;list-style:none;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:2px;}
   .tab-main{white-space:nowrap;}
   .tab-sub{font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap;}
@@ -286,6 +296,8 @@ function captureHistoryIfChanged() {
   const snap = snapshotUndoSlice();
   const json = JSON.stringify(snap);
   if (json === lastSnapshotJSON) return;
+  const prevEdit = history[historyIndex];
+  if (!prevEdit || JSON.stringify([prevEdit.scenes, prevEdit.order]) !== JSON.stringify([snap.scenes, snap.order])) state.exportCuts = {};
   const cloned = JSON.parse(json);
   history.splice(historyIndex + 1);
   history.push(cloned);
@@ -313,6 +325,7 @@ function cleanSnapshotTrack(t) {
   return { scenes: scenes, order: cleanSnapshotOrder(t.order, scenes) };
 }
 function applyHistorySnapshot(snap) {
+  const sameMain = JSON.stringify([state.scenes, state.order]) === JSON.stringify([snap.scenes, snap.order]);
   restoringHistory = true;
   const safeSnap = snap && typeof snap === "object" ? snap : {};
   state.scenes = cleanSnapshotScenes(safeSnap.scenes);
@@ -324,20 +337,59 @@ function applyHistorySnapshot(snap) {
     C: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.C),
   };
   lastSnapshotJSON = JSON.stringify(snapshotUndoSlice());
+  if (!sameMain) state.exportCuts = {};
   render();
   restoringHistory = false;
 }
 
+function cutNote(scene) {
+  const c = (state.exportCuts || {})[scene.id];
+  return c === undefined ? null : <div class="cut-note">{`Planned cut ${c.toFixed(2)} s`}</div>;
+}
+function sceneFileName(scene) {
+  const src = scene && sourceFor(scene);
+  return src ? src.name : "clip";
+}
+function clipGroups(snap) {
+  const bc = snap.tracksBC || {};
+  return [
+    ["Main scene", snap.scenes || [], snap.order || []],
+    ["Overlay 1 clip", (bc.B && bc.B.scenes) || [], (bc.B && bc.B.order) || []],
+    ["Overlay 2 clip", (bc.C && bc.C.scenes) || [], (bc.C && bc.C.order) || []],
+  ];
+}
+function clipChange(from, to) {
+  const gf = clipGroups(from);
+  const gt = clipGroups(to);
+  for (let g = 0; g < gf.length; g++) {
+    const mf = new Map(gf[g][1].map((s) => [s.id, s]));
+    const mt = new Map(gt[g][1].map((s) => [s.id, s]));
+    for (const id of new Set([...mf.keys(), ...mt.keys()])) {
+      const a = mf.get(id);
+      const b = mt.get(id);
+      if (a && b && JSON.stringify(a) === JSON.stringify(b)) continue;
+      const noun = !a ? "adding" : !b ? "removing" : "a change to";
+      const pos = (b ? gt[g][2] : gf[g][2]).indexOf(id) + 1;
+      return `${noun} ${gt[g][0]} ${pos} (${sceneFileName(b || a)})`;
+    }
+  }
+  return "the last change";
+}
 function undo() {
   if (!canUndo()) return;
+  const left = history[historyIndex];
   historyIndex--;
   applyHistorySnapshot(history[historyIndex]);
+  state.status = `Undid ${clipChange(history[historyIndex], left)}.`;
+  render();
 }
-
 function redo() {
   if (!canRedo()) return;
+  const before = history[historyIndex];
   historyIndex++;
   applyHistorySnapshot(history[historyIndex]);
+  state.status = `Redid ${clipChange(before, history[historyIndex])}.`;
+  render();
 }
 
 function canvasRatioValue() {
@@ -932,10 +984,11 @@ function removeSceneBC(trackId, id) {
   const t = trackBCState(trackId);
   if (!t) return;
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
-  const n = t.order.indexOf(id) + 1;
+  const pos = t.order.indexOf(id) + 1;
+  const bcScene = getSceneBC(trackId, id);
   t.scenes = t.scenes.filter(s => s.id !== id);
   t.order = t.order.filter(x => x !== id);
-  state.status = label + " clip " + n + " removed — Undo (Ctrl+Z) restores it";
+  state.status = `${label} clip ${pos} (${bcScene ? sceneFileName(bcScene) : "clip"}) removed; ${plural(t.order.length, "clip")} left on it — Undo (Ctrl+Z) restores it`;
   render();
 }
 
@@ -955,10 +1008,10 @@ function copySceneToTrack(sceneId, trackId) {
     fit: source.fit,
   };
   t.scenes = t.scenes.concat([copy]);
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   t.order = t.order.concat([copy.id]);
   const place = orderedScenes().findIndex(s => s.id === sceneId) + 1;
-  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
-  state.status = "Scene " + place + " copied to " + label + " as clip " + t.order.length + " — it plays where its source time overlaps Main";
+  state.status = `Copied to ${label} as clip ${t.order.length} (Main scene ${place}) — it plays where its source time overlaps Main`;
   render();
 }
 
@@ -972,13 +1025,14 @@ function toggleScene(id) {
 }
 
 function removeScene(id) {
-  const n = state.order.indexOf(id) + 1;
+  const pos = state.order.indexOf(id) + 1;
+  const scene = getScene(id);
   state.scenes = state.scenes.filter(s => s.id !== id);
   state.order = state.order.filter(x => x !== id);
   if (state.activeSceneId === id) {
     state.activeSceneId = state.order[0] || null;
   }
-  if (n > 0) state.status = "Scene " + n + " removed — Undo (Ctrl+Z) restores it";
+  state.status = `Removed Main scene ${pos} (${scene ? sceneFileName(scene) : "clip"}) from the stack. Undo (Ctrl+Z) restores it`;
   render();
 }
 
@@ -1554,7 +1608,7 @@ async function speechSplitEdit(sceneIds = null) {
 
   state.scenes = rebuiltScenes;
   state.order = rebuiltOrder;
-  state.activeSceneId = rebuiltOrder[0] || null;
+  state.activeSceneId = (newScenesBySlot.find((ns) => ns.isSilence) || {}).id || rebuiltOrder[0] || null;
   state.speechScanning = false;
   state.speechScanProgress = 100;
   const rejectedSuffix = rejectedTooShortIds.size
@@ -1562,10 +1616,10 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}.`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${speechCount} speech and ${silenceCount} silence sections.`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
-  document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
+  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
 }
 
 
@@ -1612,7 +1666,7 @@ async function syncExportTracksBC(absoluteTime, mainSourceId, exportVideoElBC, c
       node.connect(gainNodeBC[trackId]);
       connectedElBC[trackId] = el;
     }
-    gainNodeBC[trackId].gain.value = 1;
+    gainNodeBC[trackId].gain.value = 0;
 
     if (Math.abs(el.currentTime - absoluteTime) > 0.3) el.currentTime = absoluteTime;
     if (el.paused) await el.play().catch(() => {});
@@ -1636,6 +1690,7 @@ async function exportVideo() {
   const list = enabledOrderedScenes();
   if (!list.length || state.exporting) return;
 
+  state.exportCuts = {};
   state.exporting = true;
   state.exportProgress = 0;
   state.status = `Rendering video: 0%`;
@@ -1700,10 +1755,11 @@ async function exportVideo() {
 
   const finished = new Promise((resolve) => { recorder.onstop = resolve; });
 
-  let recording = false;
   let carryOverrun = 0;
   let lastSceneStart = 0;
   let lastSceneTarget = 0;
+  const cuts = {};
+  let recording = false;
 
   try {
     let totalDur = 0;
@@ -1748,6 +1804,7 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
       const targetDur = Math.max(0, sceneDur - carryOverrun);
+      if (sceneDur - targetDur >= 1 / 30) cuts[scene.id] = sceneDur - targetDur;
       lastSceneStart = sceneStart;
       lastSceneTarget = targetDur;
 
@@ -1825,10 +1882,16 @@ async function exportVideo() {
 
   state.exporting = false;
   state.exportProgress = 100;
-  state.status = fileSeconds != null
-    ? `Export complete — download started. File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}.`
-    : "Export complete — download started";
+  const cutList = list.filter(s => cuts[s.id] !== undefined);
+  const worst = cutList.reduce((a, s) => (!a || cuts[s.id] > cuts[a.id] ? s : a), null);
+  const edited = fileSeconds != null
+    ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
+    : "Export complete.";
+  const tie = worst && cutList.find(s => s !== worst && cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2));
+  state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on scene ${orderedScenes().indexOf(worst) + 1}${tie ? ` (tied with scene ${orderedScenes().indexOf(tie) + 1})` : ""}.` : edited;
+  state.exportCuts = cuts;
   render();
+  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
 }
 
 
@@ -2065,7 +2128,7 @@ function selectAdjacentScene(dir) {
 }
 function toggleMute() {
   state.muted = !state.muted;
-  for (const el of [mainVideoEl(), trackVideoEl("B"), trackVideoEl("C")]) if (el) el.muted = state.muted;
+  const mainEl = mainVideoEl(); if (mainEl) mainEl.muted = state.muted;
   state.status = state.muted ? "Sound muted" : "Sound on";
   persistPrefs();
   render();
@@ -2433,6 +2496,7 @@ function SceneCard(scene, index) {
       <div class="meta">
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
+        {cutNote(scene)}
         {scene.isSilence && <div class="silence-note">No speech detected here</div>}
         <div class="move">
           <button title="Move this scene up" aria-label={`Move scene ${index + 1} up`} disabled={index === 0} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index - 1].id); }}>↑</button>
@@ -2544,6 +2608,7 @@ function TimelineTrack(trackId) {
     return { s, i, spans: pieces.map((q) => ({ start: q.start, len: q.end - q.start })) };
   });
   const unplacedClips = placed.filter((x) => x.spans.length === 0).length;
+  const unplayedIds = new Set(placed.filter((x) => x.spans.length === 0).map((x) => x.s.id));
   return (
     <div class="track-row">
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
@@ -2563,16 +2628,26 @@ function TimelineTrack(trackId) {
           )))}
         </div>
         {list.length ? (
-          <div class="bc-clips">
-            {list.map((s) => (
-              <span class="bc-clip">
-                <span class="bc-num">{list.indexOf(s) + 1}</span>
-                <button title={`${s.enabled ? "Leave out" : "Put back"} this overlay clip`} aria-label={`${s.enabled ? "Leave out" : "Put back"} overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "Leave out" : "Put back"}</button>
-                <button title="Move this overlay clip up" aria-label={`Move overlay clip ${list.indexOf(s) + 1} up on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === 0} onclick={() => moveSceneBCByOffset(trackId, s.id, -1)}>↑</button>
-                <button title="Move this overlay clip down" aria-label={`Move overlay clip ${list.indexOf(s) + 1} down on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === list.length - 1} onclick={() => moveSceneBCByOffset(trackId, s.id, 1)}>↓</button>
-                <button title="Remove this overlay clip" aria-label={`Remove overlay clip ${list.indexOf(s) + 1} from ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => removeSceneBC(trackId, s.id)}>Remove</button>
-              </span>
-            ))}
+          <div class="bc-rows">
+            {list.map((s) => {
+              const spans = (placed.find((x) => x.s.id === s.id) || { spans: [] }).spans;
+              return (
+                <div class="bc-row">
+                  <div class="bc-ticks">
+                    {spans.map((p) => (
+                      <span class="bc-tick" style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}></span>
+                    ))}
+                  </div>
+                  <span class="bc-clip">
+                    <span class="bc-num">{list.indexOf(s) + 1}</span>{unplayedIds.has(s.id) ? <span class="bc-note">not played</span> : null}
+                  <button title={`${s.enabled ? "Leave out" : "Put back"} this overlay clip`} aria-label={`${s.enabled ? "Leave out" : "Put back"} overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "Leave out" : "Put back"}</button>
+                  <button title="Move this overlay clip up" aria-label={`Move overlay clip ${list.indexOf(s) + 1} up on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === 0} onclick={() => moveSceneBCByOffset(trackId, s.id, -1)}>↑</button>
+                  <button title="Move this overlay clip down" aria-label={`Move overlay clip ${list.indexOf(s) + 1} down on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === list.length - 1} onclick={() => moveSceneBCByOffset(trackId, s.id, 1)}>↓</button>
+                  <button title="Remove this overlay clip" aria-label={`Remove overlay clip ${list.indexOf(s) + 1} from ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => removeSceneBC(trackId, s.id)}>Remove</button>
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ) : null}
       </div>
@@ -2767,33 +2842,36 @@ function ImportQueue() {
   if (!state.importQueue.length) return null;
   return (
     <section class="import-queue" aria-label="Files waiting to be added">
-      <details class="queue-files" open={!orderedScenes().length}>
-        <summary>{`Waiting files (${state.importQueue.length}): choose how to add`}</summary>
-        <ul class="mode-keys">
-          {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
-        </ul>
-        {state.importQueue.length > 1 && (<div class="queue-head">
-          <div class="queue-all">
-            <span class="queue-all-label">Add all as</span>
-            {IMPORT_MODES.map(m => (
-              <button class="mode-btn" title={m.title} aria-label={"Add all waiting files: " + m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+      <div class="queue-scroll">
+        <details class="queue-files" open={!orderedScenes().length}>
+          <summary>{`Waiting files (${state.importQueue.length}): choose how to add`}</summary>
+          {state.importQueue.length > 1 && (<div class="queue-head">
+            <div class="queue-all">
+              <span class="queue-all-label">Add all as</span>
+              {IMPORT_MODES.map(m => (
+                <button class="mode-btn" title={m.title} aria-label={"Add all waiting files: " + m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+              ))}
+            </div>
+          </div>)}
+          <div class="queue-list">
+            {state.importQueue.map(item => (
+              <div class="queue-row">
+                <div class="queue-name" title={item.name}>{item.name}</div>
+                <div class="queue-modes">
+                  {IMPORT_MODES.map(m => (
+                    <button class="mode-btn" title={m.desc} aria-label={m.title + ": add " + item.name} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
+                  ))}
+                  <button class="mode-btn remove" title="Remove this file from the queue" aria-label={"Remove " + item.name + " from the waiting list"} onclick={() => dropImport(item.id)}>Remove</button>
+                </div>
+              </div>
             ))}
           </div>
-        </div>)}
-        <div class="queue-list">
-          {state.importQueue.map(item => (
-            <div class="queue-row">
-              <div class="queue-name" title={item.name}>{item.name}</div>
-              <div class="queue-modes">
-                {IMPORT_MODES.map(m => (
-                  <button class="mode-btn" title={m.desc} aria-label={m.title + ": add " + item.name} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
-                ))}
-                <button class="mode-btn remove" title="Remove this file from the queue" aria-label={"Remove " + item.name + " from the waiting list"} onclick={() => dropImport(item.id)}>Remove</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </details>
+          <ul class="mode-keys">
+            {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
+          </ul>
+        </details>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">More below ↓</div>
     </section>
   );
 }
@@ -2876,15 +2954,15 @@ function App() {
             {list.map((s, i) => ({ s: s, i: i })).filter(({ s, i }) => sceneMatchesFilter(s, i)).map(({ s, i }) => SceneCard(s, i))}
             {list.length > 0 && !!state.sceneFilter && !list.some((s, i) => sceneMatchesFilter(s, i)) && <div class="trim-empty">No scenes match your filter.</div>}
           </div>
-          <div class="pane-foot">{list.length ? "Overlay 1 and 2 play over Main. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Overlay clips play over Main scenes of their own source. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
         <section class="monitor">
           <div class="preview-stage">
             <video id="mainVideo" playsInline={true} preload="auto" muted={state.muted} aria-label="Main preview" style={state.scenes.length ? "" : "display:none"}></video>
             <canvas id="overlayCanvas" class="overlay-canvas" style={state.scenes.length ? "" : "display:none"}></canvas>
-            <video id="trackVideoB" class="offscreen-track-video" playsInline={true} preload="auto" muted={state.muted} aria-hidden="true"></video>
-            <video id="trackVideoC" class="offscreen-track-video" playsInline={true} preload="auto" muted={state.muted} aria-hidden="true"></video>
+            <video id="trackVideoB" class="offscreen-track-video" playsInline={true} muted={true} preload="auto" aria-hidden="true"></video>
+            <video id="trackVideoC" class="offscreen-track-video" playsInline={true} muted={true} preload="auto" aria-hidden="true"></video>
             {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.<br /><button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>Choose files</button></div>}
           </div>
           <div class="transport">
@@ -2902,13 +2980,16 @@ function App() {
         </section>
 
         <section class="pane pane-lanes">
+          <div class="lanes-scroll">
           {TimelineTrack("A")}
           {TimelineTrack("B")}
           {TimelineTrack("C")}
           <div class="shared-playhead" style={`left:calc(98px + (100% - 110px) * ${sharedPlayheadPct()} / 100)`}></div>
+          </div>
+          <div class="scroll-cue" aria-hidden="true">More below ↓</div>
         </section>
 
-        <section class="pane pane-trim">{TrimPanel()}</section>
+        <section class="pane pane-trim">{TrimPanel()}<div class="scroll-cue" aria-hidden="true">More below ↓</div></section>
 
         <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`} role="status" aria-live={state.status.startsWith("Error") ? "assertive" : "polite"} title={state.status}>{state.status}</span><span class="status-waiting" title={state.importQueue.map(i => i.name).join(", ")}>{state.importQueue.length ? `Waiting to be added: ${state.importQueue.map(i => i.name).join(", ")}` : ""}</span></div>
       </div>
@@ -2925,7 +3006,17 @@ function render() {
   applyDiff(root, tree);
   syncActiveVideo();
   drawOverlayCanvas();
+  syncScrollCues();
 }
+
+function syncScrollCues() {
+  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".queue-scroll"]]) {
+    const pane = document.querySelector(paneSel);
+    const sc = document.querySelector(scrollSel);
+    if (pane && sc) pane.dataset.more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 2 ? "1" : "0";
+  }
+}
+document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("queue-scroll")) syncScrollCues(); }, true);
 
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");
