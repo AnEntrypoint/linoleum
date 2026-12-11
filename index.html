@@ -2293,7 +2293,7 @@ function enqueueImports(items) {
 async function readSharedPayload() {
   if (!new URLSearchParams(location.search).has("share")) return;
   const base = new URL("./", location.href).href;
-  history.replaceState(null, "", base);
+  window.history.replaceState(null, "", base);
   const store = await caches.open("linoleum-share");
   const metaRes = await store.match(base + "shared/meta.json");
   if (!metaRes) return;

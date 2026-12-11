@@ -909,3 +909,16 @@ Warrant: window.history is the browser's History object; the module's history is
 Alternatives rejected: (a) rename the undo array: a larger edit touching every undo path for one call. (b) drop the query-string reset: the reset keeps a reload from re-queuing the share, so it stays.
 Frontier effect: closes F24 if the share POST with the worker in control queues the file and the URL share queues the link, on the probe, and the cache is empty after the read. Opens nothing; the no-worker case (bypass) stays as measured: the file is not kept, because the page has no server store; this is by design of the share target (the installed app always has the worker).
 Anchors: Rule Ten Principles (the smallest edit that restores the path); Aristotle (Rhetoric) F3 as the original claim: the share queue exercised, not asserted.
+
+## Measurement after M19: F24 closed (the share queue is exercised through the worker's POST)
+
+Probe: a local server on port 8767 that serves the repo and accepts POST (it records each body and answers 303 to ?share=1). Chromium, three fresh browser contexts.
+
+| Case | POST answered by | Server received | Queue after ?share=1 | Share cache after the read |
+|---|---|---|---|---|
+| Before M19, worker in control (file share) | worker (opaque redirect) | 0 | empty (readSharedPayload threw: history.replaceState is not a function) | still present (1) |
+| After M19, worker in control (file share) | worker (opaque redirect) | 0 | kitchen.webm, As is, Split, Split + speech, Remove | removed (0) |
+| After M19, worker in control (text with a link) | worker (opaque redirect) | 0 | kitchen.webm (the linked clip, loaded by URL) | removed |
+| After M19, worker bypassed (no worker) | the server (303) | 1 | empty | not applicable |
+
+F24 CLOSED for the installed app, where the worker is in control. The bypass row is a limit of the share target, not a defect: without the worker the file goes to the server, and the page has no store to read it from. Recorded, not changed.
