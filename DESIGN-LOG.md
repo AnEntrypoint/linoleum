@@ -922,3 +922,21 @@ Probe: a local server on port 8767 that serves the repo and accepts POST (it rec
 | After M19, worker bypassed (no worker) | the server (303) | 1 | empty | not applicable |
 
 F24 CLOSED for the installed app, where the worker is in control. The bypass row is a limit of the share target, not a defect: without the worker the file goes to the server, and the page has no store to read it from. Recorded, not changed.
+
+## Decision Record, M20 (the deploy file set: F-deploy). Written before the move.
+
+Layout: the deployable site is the folder site/. It holds index.html, sw.js, manifest.webmanifest, icons/ and public/ (the icon-font files), moved with git mv so their history follows. The app uses no absolute path (no href or src begins with a slash; the worker registers "sw.js", and the manifest and the shell list are relative), so the move changes no URL the app reads.
+
+Root files:
+- index.html: a redirect to site/ (keeps the query and the hash), for hosts that serve the root (GitHub Pages).
+- vercel.json: framework null, empty installCommand and buildCommand, outputDirectory "site", cleanUrls true, fluid true.
+- fluid.json: project "linoleum", static_dir "site", routes [{pattern "/", target "static"}].
+- .vercelignore: root-anchored entries for what the site does not ship: /AGENTS.md, /DESIGN-LOG.md, /README.md, /design-panel/, /runs/, /.vscode/, /.gitignore.
+Inside site/:
+- vercel.json: outputDirectory "." (the second file the skill asks for).
+- index.html: og:title, og:description, og:url and og:image. og:image is absolute on the site address: https://linoleum.shadw.app/icons/icon-512.png. The page had none.
+
+Alternatives rejected: (a) keep the app at the root and rely on .vercelignore alone: the root then ships the design panel and the logs unless every one is listed, and any missed file is served. (b) a build step that copies the site: the site is already built; a build command would make the deploy depend on one.
+Anchor: Rule WCAG 2.2 (deployment), the ledger's anchor for F-deploy. The address comes from the repo name, linoleum.shadw.app.
+Verification planned: a file check (each path the manifest, the worker's shell list and og:image names exists under site/; outputDirectory and static_dir name existing folders; .vercelignore entries are root-anchored); the app at site/index.html loads with no page errors and its worker registers at site/; the root index.html redirects to site/; check_floor on site/.
+Frontier effect: closes F-deploy if the file check and the load check pass. No deploy target is needed to close it: the files are the deliverable.
