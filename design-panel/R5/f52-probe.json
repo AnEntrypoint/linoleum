@@ -1,1 +1,24 @@
-{"s1":"ok","t1":"0:00.3","toOv":"ok","s2":"ok","t2":"0:16.0","segs":[{"atLeftProbe":"DIV.seg seg-bc 1","text":"1","drawnW":10.95,"drawnH":44,"effectiveW":54.95,"beforeContent":"\"\"","beforeLeft":"-22px","beforeRight":"-22px","leftEdgeHitsSeg":true,"rightEdgeHitsSeg":true,"centreHitsSeg":true}],"errs":[]}
+{
+ "s1": "ok",
+ "t1": "0:00.3",
+ "toOv": "ok",
+ "s2": "ok",
+ "t2": "0:16.0",
+ "segs": [
+  {
+   "atLeftProbe": "DIV.seg seg-bc 1",
+   "text": "1",
+   "drawnW": 10.95,
+   "drawnH": 44,
+   "effectiveW": 54.95,
+   "beforeContent": "\"\"",
+   "beforeLeft": "-22px",
+   "beforeRight": "-22px",
+   "leftEdgeHitsSeg": true,
+   "rightEdgeHitsSeg": true,
+   "centreHitsSeg": true
+  }
+ ],
+ "errs": [],
+ "viewport": "1280x800"
+}

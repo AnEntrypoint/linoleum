@@ -1196,3 +1196,75 @@ Stop test (S1 to S5, after M25):
 | S5 every dotted edge applied or declined | NOT MET | Debord R6 F2 is open; the seats' R6 items are all resolved above except the deferred polish |
 
 Frontier after M25: open with reasons: F56 (export length; DEFERRED: the cause needs per-run timing that is not measured); F54 (range-less URL sources; DEFERRED: a server with byte ranges is needed to test it). Deferred polish: queue fade, orphan and non-breaking binds, tab label wrap, first-card action row at the foot on 390, desktop first-card title in view. Round R7 runs next in design-panel/R7 on the current build.
+
+## Decision Record and measurement, M26 (ten-scene export; R7 resolved; corrections to M25)
+
+Export measurement. The edit is ten scenes: long.webm (34.040 s) split in the UI into nine scenes, and street.webm (12.008 s) as one scene, added as-is. Exact edit length from the sources (ffprobe): 46.048 s. UI total: 0:46.0. Procedure: probe-multi.js (headless Chromium through puppeteer; 1280 by 800, or 390 by 844 with mobile emulation). It uploads long.webm and chooses Split, uploads street.webm and chooses As is, clicks Export, waits for the completion status, and reads linear-edit.webm with ffprobe. Each run wrote to its own new directory (r0/m28-ten-<viewport>-<run>-<stamp>). Nothing was deleted.
+
+| Viewport | Run | File length (s) | File minus exact (s) | Audio start (s) | UI status |
+|---|---|---|---|---|---|
+| 1280x800 | 1 | 45.922 | -0.126 | 0.019000 | File is 0:45.9 long; the edit is 0:46.0. |
+| 1280x800 | 2 | 45.873 | -0.175 | 0.031000 | File is 0:45.9 long; the edit is 0:46.0. |
+| 1280x800 | 3 | 45.893 | -0.155 | 0.023000 | File is 0:45.9 long; the edit is 0:46.0. |
+| 390x844 | 1 | 45.879 | -0.169 | 0.018000 | File is 0:45.9 long; the edit is 0:46.0. |
+| 390x844 | 2 | 45.905 | -0.143 | 0.024000 | File is 0:45.9 long; the edit is 0:46.0. |
+| 390x844 | 3 | 45.865 | -0.183 | 0.026000 | File is 0:45.9 long; the edit is 0:46.0. |
+
+Criterion: the file within 0.1 s of the edit's exact length. Result: not met in six of six runs, at both viewports. Every deviation is negative (-0.126 to -0.183 s). The UI status shows "0:45.9 long; the edit is 0:46.0", and the rounding to one decimal hides a gap of about 0.15 s.
+
+Resolution of Debord R7 F2 (blocking): DEFERRED. The cause is not measured. M18 recorded a loss of about 0.02 s per scene from the clock wait; for ten scenes that predicts about 0.2 s, which is consistent with the measured -0.13 to -0.18 s but does not prove it. No change to the export timing is made, because a change without a measured cause would be a guess. F56 stays open. Stop-test S1 is not met on this item.
+
+Regression on this build (commit after 69a9671 with the Remove colour rule removed): phone and desktop, 15 of 15 states measured each, zero overflow, zero targets under 44 px, zero tiny text, zero page errors. check_floor: 12 of 12 at 360, 390 and 430.
+
+Changes in this move:
+- The queue's Remove button no longer uses the sub colour (Bringhurst R7 F8). It now takes the mode-button text colour, like the other buttons.
+- AGENTS.md export sentence: "The file can run up to about 0.2 s short of the edit's exact length (every ten-scene run in DESIGN-LOG M26); no cause is measured." The clause that gave a cause was removed (Holmes R7 F6).
+- design-panel/R5/f52-probe.json records its viewport, 1280 by 800 (Mace R7 F4).
+
+Corrections to earlier records:
+- M25 gave the phone export spread as "about 0.8 s". That was an arithmetic error: 33.70 minus 33.25 is 0.45 s, and those two runs came from different builds (Cairo R7 F4).
+- M25 said the phone and desktop regression passes covered 15 states each. They stopped at step 06 with ERROR, because the As is button sat in the closed waiting-files fold. The first complete pass is this one (see above). The harness now clicks the row's As is button, which is inside the fold; clickRow opens the fold first.
+- M25 gave md5 prefixes for the step 05 frames. Those prefixes belonged to the m24b run, not m25 (Aristotle R7 F8). The step 05 frames do differ from step 05a in the saved set, and the sets are in design-panel/R6.
+- M25 described the AGENTS export range as "about 0.3 s". Replaced by the measured figure above (Debord R7 F3).
+
+Seat resolutions for R7 (design-panel/R7):
+
+| Seat | Verdict | Finding | Resolution |
+|---|---|---|---|
+| Krug | ACCEPT | F4 M25 said the status names the waiting file; after a run it names the last result | ADAPT: the claim is withdrawn here. The fold's summary names the action; the status line names the file only until a run (DEFERRED: a persistent waiting status) |
+| Krug | ACCEPT | F5 tab label wraps at 390 | DEFERRED: non-blocking |
+| Krug | ACCEPT | F6 first card's Leave out and Remove at the stack's foot edge | DEFERRED: non-blocking; the stack scrolls |
+| Shklovsky | ACCEPT | F3 no silence word at the measured widths | ACCEPT as recorded: labels hide under 56 px; no fixture segment is wider than 43 px, so the word is carried by the card and the hatch (M25) |
+| Shklovsky | ACCEPT | F5 export render not captured | ADAPT: six export renders and their lengths are in the table above |
+| Shklovsky | ACCEPT | F6 status drops the waiting file's name after a run | DEFERRED: as Krug F4 |
+| Holmes | OBJECT | F3 silence labels hidden at every measured width | ACCEPT as recorded (as Shklovsky F3) |
+| Holmes | OBJECT | F4 first card's action row cut at the foot | DEFERRED: as Krug F6 |
+| Holmes | OBJECT | F6 (blocking) AGENTS states a cause not measured | ADAPT: the clause is removed |
+| Holmes | OBJECT | F7 the step after 05a fails | ADAPT: step 05b uses the nature row's As is button; 15 of 15 states complete |
+| Cairo | ACCEPT | F4 "about 0.8 s" | ADAPT: corrected above |
+| Cairo | ACCEPT | F5 tab label wraps | DEFERRED: as Krug F5 |
+| Cairo | ACCEPT | F6 "Split + speech" alone on row two at 1280 | DEFERRED: non-blocking layout |
+| Cairo | ACCEPT | F7 status grows to three lines at 390, moving the stack by 28 px | DEFERRED: non-blocking; reserving the status height is a layout change |
+| Mace | ACCEPT | F2 step 05a repeats step 05's state | DEFERRED: the two captures are one state by design (the queue has one file in both); a distinct capture would need a queue change |
+| Mace | ACCEPT | F3 first card's action row at the foot | DEFERRED: as Krug F6 |
+| Mace | ACCEPT | F4 the f52 probe has no viewport | ADAPT: recorded (1280 by 800) |
+| Mace | ACCEPT | F5 no silence segment at 56 px or wider in the renders | DEFERRED: no fixture gives one; the regression set has no wider silence |
+| Aristotle | ACCEPT | F7 the F56 row and frontier said "about 0.2 s" | ADAPT: this record gives the measured range |
+| Aristotle | ACCEPT | F8 md5 prefixes | ADAPT: corrected above |
+| Bringhurst | ACCEPT | F2 the 40vh cap cuts the Remove button at 1280 | DEFERRED: layout pass (queue fade or cap change) |
+| Bringhurst | ACCEPT | F3 orphans "cuts.", "scenes.", "reorder." | DEFERRED: non-breaking-space pass with a layout check |
+| Bringhurst | ACCEPT | F6 tab label wraps | DEFERRED: as Krug F5 |
+| Bringhurst | ACCEPT | F8 Remove uses the sub colour | ADAPT: the rule is removed |
+| Bringhurst | ACCEPT | F9 two export lengths with no cause | DEFERRED: Debord R7 F2 |
+| Debord | OBJECT | F2 (blocking) the export length gap, unmeasured on this build | DEFERRED: six runs measured above; the criterion fails in all six; the cause is not measured (see above). S1 not met |
+| Debord | OBJECT | F3 the AGENTS range is not supported | ADAPT: replaced by the six measured runs |
+| Debord | OBJECT | F4 first desktop card's title scrolls out after export | DEFERRED: non-blocking |
+
+Stop test after M26:
+- S1 (every Frontier item closed or declined): NOT MET. F56 is open with a reason; the deferred layout and polish items (tab label, orphans, queue cap, card action rows at the foot, persistent waiting status) are deferred, not declined.
+- S2 (a WHOLE round with every critic PASS, no Andon): NOT MET. R7: Holmes and Debord OBJECT.
+- S3 (two consecutive quiet WHOLE rounds): NOT MET. No quiet round since R2.
+- S4 (ambition push measured): MEASURED (M6).
+- S5 (every dotted edge applied or declined): NOT MET. Debord R7 F2 is open (DEFERRED with a reason; not declined).
+
+Frontier after M26: F56 open (DEFERRED; cause unmeasured; six runs recorded). F54 open (DEFERRED; needs a server with byte ranges). The layout and polish items above are DEFERRED. Round R8 runs next, in design-panel/R8, on the commit that holds this entry.
