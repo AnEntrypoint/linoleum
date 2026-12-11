@@ -7,3 +7,5 @@ tune/
 config.bat
 node_modules
 .playwriter/
+.audit-shots/
+runs/

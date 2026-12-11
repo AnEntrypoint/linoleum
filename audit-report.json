@@ -1,0 +1,323 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-11T14:24:14Z",
+ "role": "Zero-Trust Closed-World Auditor",
+ "verdict": {
+  "proven_controls": "Every GUI control reachable in the desktop (1280x800) and phone (390x844) layouts exercised works end to end with zero page errors, with zero external network requests: all libraries vendored and service-worker cached, offline boot of the installed copy proven, both sweep paths (seek and forced-inexact playback) exercised, speech detection proven on vendored RNNoise, share target fixed end to end, export timing bias fixed.",
+  "perfect_gui_claim": "NOT CLAIMED. Three residuals remain quarantined (C29 export load variance, C32 iOS/PWA + mid-recording stall untestable here, C33 pixel inspection with no vision tool in this runtime). Everything testable in this environment is proven.",
+  "counts": {
+   "PASS": 28,
+   "FIXED": 5,
+   "UNPROVEN": 3,
+   "total": 36
+  }
+ },
+ "scope_files": {
+  "index.html": {
+   "bytes": 115880,
+   "lines": 2865,
+   "sha256": "15bdd7dbbb2f52a579f7f2a9651d4f58d271770120e8d2c10bbb7635eec607a4"
+  },
+  "sw.js": {
+   "bytes": 2733,
+   "lines": 62,
+   "sha256": "7b407ddf8a60b098686261d5c771ead5305f3462ca34aab6878b109f268ff02c"
+  },
+  "manifest.webmanifest": {
+   "bytes": 1187,
+   "lines": 64,
+   "sha256": "21178c90b9a5710643c372fc15a296fafaa05b43b081ce857e4b7693b1713e6f"
+  },
+  "README.md": {
+   "bytes": 5993,
+   "lines": 38,
+   "sha256": "aa3f4e78ac77e72ca05ce822badd69c5d5c8c942cca8a2146e7363cfd9e34330"
+  },
+  "AGENTS.md": {
+   "bytes": 24878,
+   "lines": 103,
+   "sha256": "1cf278f73da73fcc190cec4d51e84ffccdc64cc2f9cc03ad755d01ff525c9b91"
+  }
+ },
+ "ssot": {
+  "canvas_ratios": [
+   "16:9",
+   "9:16",
+   "1:1",
+   "4:3"
+  ],
+  "import_modes": [
+   "asis",
+   "split",
+   "split-speech"
+  ],
+  "fit_modes": [
+   "cover",
+   "contain",
+   "fill"
+  ],
+  "panes": [
+   "scenes",
+   "trim",
+   "lanes"
+  ],
+  "project_key": "linoleum-project-v1",
+  "external_urls": [],
+  "constants": {
+   "HISTORY_LIMIT": 50,
+   "HIST_BINS": 16,
+   "SAMPLE_FPS": 4,
+   "THUMB_W": 160,
+   "THUMB_SAMPLE_GAP": 0.25,
+   "VAD_THRESHOLD": 0.5,
+   "SPEECH_PAD": 0.7,
+   "MIN_CLIP_LENGTH": 1.0,
+   "MIN_SILENCE_CLIP_LENGTH": 0.05,
+   "NUDGE_STEP": 0.1,
+   "MIN_TRIM_STEP": 0.05
+  },
+  "vendored": {
+   "babel": "vendor/babel.min.js (@babel/standalone 8.1.6)",
+   "webjsx": "vendor/webjsx/ (webjsx 0.0.73 es2022)",
+   "rnnoise": "vendor/rnnoise/ (@timephy/rnnoise-wasm 1.0.0)",
+   "sw_shell_cache": "linoleum-shell-v6"
+  }
+ },
+ "checks": [
+  {
+   "id": "C01",
+   "result": "PASS",
+   "evidence": "SSOT static audit: CANVAS_RATIOS x4, IMPORT_MODES(asis/split/split-speech), FIT_MODES, PANES, PROJECT_KEY; state_used_not_init=[]; handler_refs_undefined=[]; duplicate_id_literals=[]; getElementById missing only app (static HTML). 122 function defs."
+  },
+  {
+   "id": "C02",
+   "result": "PASS",
+   "evidence": "Accessible names: 39 buttons, 0 without text/aria-label; 4 inputs, 0 without aria-label; 1 select with aria-label."
+  },
+  {
+   "id": "C03",
+   "result": "PASS",
+   "evidence": "URL gate: javascript: URL rejected with status (rows=0); valid http URL queued once; duplicate waiting URL not re-queued."
+  },
+  {
+   "id": "C04",
+   "result": "FIXED",
+   "evidence": "dropImport now sets status: pre-fix stale 'already waiting' after removal; post-fix 'Removed second.mp4 from the waiting list', rows 0."
+  },
+  {
+   "id": "C05",
+   "result": "FIXED",
+   "evidence": "Trim success announcement: pre-fix commitTrimInput/setTrimPoint left stale error status after a valid entry; post-fix invalid then valid reads 'In point set to 0:01.5'; I-key reads 'In point set to 0:01.9'."
+  },
+  {
+   "id": "C06",
+   "result": "PASS",
+   "evidence": "M19 BC chips re-verified: toggle empties lane (segs 2->1, pressed false, chip Out), Remove status 'Overlay clip removed - Undo can bring it back', Ctrl+Z restores."
+  },
+  {
+   "id": "C07",
+   "result": "FIXED",
+   "evidence": "BC reorder now keyboard/touch reachable: chip earlier/later buttons swap chip durations both ways (Clip1 0:10/Clip2 0:30 -> swapped -> back), ends disabled, status 'Overlay 1 clip 1 - moved earlier in the overlay order'; move buttons 44x44 px. Was UNPROVEN C27 (mouse-only drag)."
+  },
+  {
+   "id": "C08",
+   "result": "PASS",
+   "evidence": "Timeline keyboard: A slider ArrowRight and BC lane ArrowRight seek (BC transport 0:30.0 -> 0:31.0; A timelineKey valuenow 2.0/transport 0:02.0 at end clamp)."
+  },
+  {
+   "id": "C09",
+   "result": "PASS",
+   "evidence": "Preview clip stops at trimOut: ct=2.000 paused=true for a 0-2 s range."
+  },
+  {
+   "id": "C10",
+   "result": "PASS",
+   "evidence": "Clear two-tap: first tap 'Tap again to clear', 5.6 s later label back to 'Clear project' with scene intact, double-tap clears (n=0, saved key null), Ctrl+Z restores."
+  },
+  {
+   "id": "C11",
+   "result": "PASS",
+   "evidence": "Trim labels for=trimInInput/trimOutInput; invalid text status + value reset to canonical; out-of-range 99 rejected with range status and reset."
+  },
+  {
+   "id": "C12",
+   "result": "PASS",
+   "evidence": "Fit row appears when ratio differs (9:16 vs 16:9 source): cover/contain/fill aria-pressed flips cover->contain on click."
+  },
+  {
+   "id": "C13",
+   "result": "PASS",
+   "evidence": "Progress is role=progressbar with aria-valuenow tracking during Split (18% at 5 s, 63% at 25 s, removed on completion)."
+  },
+  {
+   "id": "C14",
+   "result": "PASS",
+   "evidence": "Space on body toggles play/stop once each way; video-element Enter/Space path unchanged (no double toggle observed)."
+  },
+  {
+   "id": "C15",
+   "result": "PASS",
+   "evidence": "Trim editing: typed 1.5 s and 0:02.0 forms, nudge buttons, handle ArrowRight 0.1->0.2 with aria-valuenow 0.2, mouse handle drag +80 px sets in=6.0, Reset trim restores 0:00.0/0:30.0."
+  },
+  {
+   "id": "C16",
+   "result": "PASS",
+   "evidence": "Persistence: URL-imported scene saved (lsLen 376) and restored after reload with the file-clips-excluded status; corrupt localStorage payload removed (key=null, 0 scenes)."
+  },
+  {
+   "id": "C17",
+   "result": "PASS",
+   "evidence": "Tampered save (float scene id 5.5, duplicate id 5 across A and B): 1 card restored, 0 BC segs, status '2 clips in it could not be read and were left out'."
+  },
+  {
+   "id": "C18",
+   "result": "PASS",
+   "evidence": "File gate: empty-MIME .mov accepted (waiting row), text/plain .txt rejected with 'Please provide a valid video file'."
+  },
+  {
+   "id": "C19",
+   "result": "PASS",
+   "evidence": "Split import completes: generated 3.6 s three-colour fixture -> 3 scenes in 380 ms (file) and 483 ms (same-origin range-less URL); 30 s ccvdemo-speak.mp4 -> 7 scenes in 40.1 s headless. Cross-origin tainted source falls back to 5 s chunks with explanatory status."
+  },
+  {
+   "id": "C20",
+   "result": "PASS",
+   "evidence": "Find speech on the full 30 s clip: 1 speech section (0:23.3) + 2 silence sections in 1.9 s; 'Leave silence out' bulk toggle disables both silences and announces it. Was UNPROVEN C25."
+  },
+  {
+   "id": "C21",
+   "result": "PASS",
+   "evidence": "Export download (linear-edit.webm, 1280x720) and cancel: Cancel export within 1.2 s downloads nothing, status 'Export cancelled - nothing was downloaded', button returns to Download video."
+  },
+  {
+   "id": "C22",
+   "result": "FIXED",
+   "evidence": "Export duration bias fixed: pre-tail 2.875/2.895 s vs 3.0 s (systematic -0.115 s); 90 ms rAF tail before recorder.stop() -> post-fix single-scene runs 2.996-3.070 s across fresh batches (one earlier loaded-machine outlier 3.199 s retained under C29); two-scene 6.057-6.112 s vs 6.0 s."
+  },
+  {
+   "id": "C23",
+   "result": "FIXED",
+   "evidence": "Web Share Target was broken: readSharedPayload used bare history.replaceState (module undo-history const shadows window.history) -> pageerror, shared file never queued. Post-fix window.history.replaceState + caught call: multipart POST navigates ?share=1, URL cleaned, 'shared-clip.mp4 is waiting', zero errors."
+  },
+  {
+   "id": "C24",
+   "result": "PASS",
+   "evidence": "Missed-module boot: with vendor/babel.min.js unreachable the static .boot-fallback shows 'the editor files could not be loaded' with no pageerror (Babel guard); online the fallback is replaced by the first render. Fully-vendored offline boot is C31."
+  },
+  {
+   "id": "C25",
+   "result": "PASS",
+   "evidence": "Geometry: no sub-44px visible targets and no interactive-element overlaps (>25% of smaller) at 1280x800 and 390x844, including mobile Tracks and Trim panes with panes actually switched; scrollWidth == innerWidth both viewports."
+  },
+  {
+   "id": "C26",
+   "result": "PASS",
+   "evidence": "Zero page errors / console errors across every regression phase post-fix (empty, loaded, trim, lanes, speech, export, persist, clear, share, offline-fallback)."
+  },
+  {
+   "id": "C27",
+   "result": "PASS",
+   "evidence": "Scene ops by button and key: Duplicate (button and Ctrl+D) 1->2, Delete removes active, undo/redo buttons and Ctrl+Z/Ctrl+Shift+Z step correctly, Alt+ArrowUp swaps durations [0:30,0:10]->[0:10,0:30], split-at-playhead boundary refusal announced."
+  },
+  {
+   "id": "C28",
+   "result": "PASS",
+   "evidence": "Window drop: dispatched drop with mp4 File queues it ('dropped.mp4 is waiting'); drop handler also accepts http(s) text links (code path read; file path exercised live)."
+  },
+  {
+   "id": "C29",
+   "result": "UNPROVEN",
+   "evidence": "Realtime export variance under machine load: 10 post-fix single-scene runs against a 3.0 s target = 2.996, 2.997, 2.998, 3.000, 3.008, 3.010, 3.018, 3.029, 3.070 and one loaded-machine outlier 3.199 s (9/10 within +/-0.1 s, median ~3.009 s). F40's every-run criterion is not proven under load; the systematic bias itself is fixed (C22)."
+  },
+  {
+   "id": "C30",
+   "result": "PASS",
+   "evidence": "Sweep playback path exercised: harness init script offsets HTMLMediaElement.currentTime setter by +0.21 s, so canSeekExactly's landing check fails (measured diff 0.21 > 0.05 at t=1), routing Split into sweepByPlayback (8x muted playback + requestVideoFrameCallback). It completed in 574 ms with 3 scenes found on the three-cut fixture, zero errors. Method is a forced-branch simulation of an inexact-landing browser, stated as such."
+  },
+  {
+   "id": "C31",
+   "result": "PASS",
+   "evidence": "Offline functional boot for an installed/cached copy: all dependencies vendored under vendor/ (Babel 8.1.6, webjsx 0.0.73, rnnoise-wasm 1.0.0) and cached by service worker shell v6 (all 8 vendor files present in cache); boot makes zero external requests; Find speech runs on vendored RNNoise; with context.setOffline(true) a reload renders the full editor from cache (status line present, 14 buttons, fallback gone, SW controlling). Scope: a first-ever visit still needs the hosting origin once, as for any web app."
+  },
+  {
+   "id": "C32",
+   "result": "UNPROVEN",
+   "evidence": "iOS Safari / installed-PWA behaviour and mid-recording stall (F55) not exercised in this environment."
+  },
+  {
+   "id": "C33",
+   "result": "UNPROVEN",
+   "evidence": "Pixel-level visual inspection: vision tool unsupported in this runtime (verified by call); layout proof is geometric (rects, scroll widths, overlaps), screenshots saved under /tmp/audit-m19-2/."
+  },
+  {
+   "id": "C34",
+   "result": "PASS",
+   "evidence": "AGENTS.md compressed 34393 -> 24878 bytes (<= 30720 guide): prose tightened across ~75 bullets, five bullets deleted whose facts retained bullets already carry (cache-evict, gap-merge, per-scene-loop progress, trackVideoEl re-fetch, export-boundary-helper); identifier/token diff vs pre-compression copy confirmed no function names, constants, or numeric values were lost (gainNode/startLevelMeterLoop/trimThumbOut specifics restored)."
+  },
+  {
+   "id": "C35",
+   "result": "PASS",
+   "evidence": "Zero external network dependency at runtime: request listener recorded no non-localhost requests during boot/import/speech; grep finds no https:// loads in index.html (only a source-comment URL inside vendored RnnoiseProcessor.js). SSOT external_urls now []."
+  },
+  {
+   "id": "C36",
+   "result": "PASS",
+   "evidence": "Service worker shell v6: active+controlling after first load, cache linoleum-shell-v6 contains index.html, manifest, icons and all 8 vendor files; activate handler prunes v5. Bootstrap injects the transformed app as an inline module script (Blob-URL module proven unable to resolve relative vendor imports)."
+  }
+ ],
+ "quarantined_unproven": [
+  "C29",
+  "C32",
+  "C33"
+ ],
+ "inputs_read": [
+  "index.html (full, 2864 lines pre-fix identifiers; post-fix sha in scope_files)",
+  "sw.js, manifest.webmanifest, README.md, AGENTS.md, DESIGN-LOG.md (M17-M19 tail)",
+  "prior audit-report.json/audit-log.jsonl (treated as untrusted claims, every item re-verified or re-derived)",
+  "fixture /data/workspace/ccvdemo-speak.mp4 (30.0 s, 1920x1080, speech)",
+  "generated fixture cut.webm (3.6 s, three hard colour cuts at 1.2 s intervals, in-browser MediaRecorder)",
+  "localStorage linoleum-project-v1 (valid, corrupt, and tampered payloads)",
+  "multipart share POST payload (SW share cache)"
+ ],
+ "state_transitions": [
+  "Inherited uncommitted M19 tree (index.html/README/AGENTS/DESIGN-LOG/sw/.gitignore at HEAD 54022aa) re-verified live; no M19 claim taken on trust.",
+  "index.html: commitTrimInput success sets status 'In/Out point set to <fmt>'",
+  "index.html: setTrimPoint sets the same status after clamping to the preview position",
+  "index.html: dropImport sets status 'Removed <name> from the waiting list'",
+  "index.html: moveSceneBCByOffset(trackId,id,delta) swaps chip order, announces new place; chip row gains earlier/later 44px buttons (disabled at ends)",
+  "index.html: .bulk-btn gains min-width:44px (regression caught 40px arrow buttons)",
+  "index.html: exportVideo finally runs 90 ms rAF tail before recorder.stop() on success path only (not cancelled/error)",
+  "index.html: readSharedPayload uses window.history.replaceState; boot call catches rejection",
+  "index.html: static .boot-fallback in #app; bootstrap script returns early when Babel undefined; .boot-fallback CSS",
+  "sw.js: SHELL_CACHE linoleum-shell-v4 -> v5",
+  "AGENTS.md: 12 bullets compressed (-695 bytes), BC-chip/trim-status/export-tail facts merged into existing bullets, 1 bullet appended (share/boot shadowing)",
+  "README.md: overlay bullet documents move buttons; install section documents first-load network + fallback",
+  "DESIGN-LOG.md: M20 audit-pass record appended",
+  "Housekeeping: temporary cut-test.webm symlink in repo root removed after same-origin test; drivers/screenshots/exports kept under /tmp/audit-m19-2 (outside repo); servers on 8791/8792 stopped after runs",
+  "M21 (finishing pass): vendored Babel/webjsx/RNNoise under vendor/ verbatim (sourceMappingURL lines removed from webjsx dist), index.html imports/script src pointed at vendor/, RNNoise network-loading copy replaced with bundled wording, boot fallback text updated",
+  "M21: bootstrap injects transformed app as inline <script type=module> instead of Blob-URL dynamic import (blob modules cannot resolve relative vendor specifiers; failure reproduced then fixed)",
+  "M21: sw.js SHELL_CACHE v5 -> v6 and SHELL += 8 vendor files",
+  "M21: AGENTS.md compressed 34393 -> 24878 bytes (75 bullets tightened, 5 redundant bullets deleted, lost specifics restored); README vendoring/offline wording; DESIGN-LOG M21 record",
+  "M21 housekeeping: servers 8791/8792 stopped after final regression; test artifacts remain only under /tmp/audit-m19-2"
+ ],
+ "verification_runs": [
+  "node drive.mjs empty/loaded/trim/lanes (pre-fix baselines + post-fix regression): all exit 0, errs=[]",
+  "node drive2.mjs cutgen: Split 3 scenes 380 ms; speech: 1 speech + 2 silence, silence toggle works; export: durations + cancel; persist: restore/corrupt PASS; clear: two-tap/undo/Delete PASS; offline(pre): blank pageerror; share(pre): history.replaceState pageerror",
+  "node drive3.mjs verify1: boot fallback replaced online, handle drag in=6.0, timeline click 12.0/24.0, Alt+Up duration swap, BC move both ways, drop-event queue, clear expiry, tampered restore - errs=[]",
+  "node drive3.mjs export3 x2 (130 ms then 90 ms tail): final 2.998/3.018/3.029 s, multi 6.057 s, errs=[]",
+  "node drive3.mjs offline2: fallback visible, no pageerror; share2: shared file queued, errs=[]",
+  "node drive4.mjs splitrange (cross-origin tainted -> 5 s chunk fallback) and drive5 same-origin range-less (3 scenes); splitlong: 7 scenes in 40.1 s",
+  "node drive6.mjs: BC move buttons 44x44, mobile Tracks/Trim panes measured with pane switched - small=[], sw=390",
+  "python3 /tmp/audit.py static SSOT audit: handler/state/button/input checks clean",
+  "vision tool call: Unsupported tool in this runtime (C33)",
+  "drive7: online boot externalRequests=[], SW v6 cache holds all 8 vendor files, vendored Find speech 1+2 sections, setOffline(true) reload renders editor (14 buttons), forced-inexact playback sweep 3 scenes 574 ms - errs=[]",
+  "Final regression post-vendoring: drive.mjs empty/loaded/trim/lanes, drive3 verify1/share2/export3, drive2 persist/clear/export - all exit 0 errs=[]; exports 2.996-3.070 s (5 fresh runs), multi 6.112 s",
+  "python identifier/token diff of AGENTS.md pre/post compression: no function names/constants/numbers lost"
+ ],
+ "limits": [
+  "Headless Chrome (swiftshader) on this host; python http.server fixture sources; forced-branch playback-sweep harness (currentTime setter offset) labelled as simulation",
+  "Export timing is realtime-capture bound and load-sensitive (C29 outlier retained)",
+  "No iOS device, no installed-PWA lifecycle test on a phone, no vision-capable reviewer (C32/C33)",
+  "Offline proven for the service-worker-cached copy; a first-ever visit needs the hosting origin reachable once"
+ ]
+}
