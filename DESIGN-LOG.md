@@ -1086,13 +1086,13 @@ Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale
 | F28 to F31 keyboard and phone stack | CLOSED | record (line 513) |
 | F32 to F37 card grid, hints, tabs, forced colours | CLOSED | record (line 552) |
 | F38 monitor position on the phone | CLOSED | measured at five phone sizes (M21 record) |
-| F39 and F41 Find speech gloss, silence card on screen | CLOSED | M12 record (line 596) |
+| F39 and F41 Find speech gloss, silence card on screen | CLOSED again in M39 (reopened by R15 Aristotle F3: the gloss was a hover title only) | M12 record (line 596); M39 visible silence note, measured |
 | F40 export lead and length | CLOSED | M18 (start and seek gap) measured; length residual is F56 |
 | F43 to F51 lanes, status, queue, glosses, toggle, silence, manifest, footer, card scroll | CLOSED | M13 record (line 641) |
 | F52 short overlay clip hit area | CLOSED | M21 and the M22 render probe: a 0.3 s clip (10.95 px drawn) has a 54.95 px effective box, and the left, centre and right probes all hit it; the lane's overflow was hiding the extension and was made visible |
 | F54 range-less URL sources keep playback sampling | DEFERRED | the sweep's fallback works (measured), but the timing jitter needs a server with byte ranges; the test server has none. Revisit when a ranged host is used. |
 | F55 split export seek gap | CLOSED | M18, measured |
-| F56 export file length (ten scenes: -0.13 to -0.18 s before the M31 hold; -0.00 to +0.13 s after it) | OPEN | measured in M26, M31 and M32; the status reports both lengths; the cause of the residual is not measured |
+| F56 export file length, 0.1 s criterion (ten scenes: -0.13 to -0.18 s before the M31 hold; after M35, +0.006 to +0.067 s on the six ten-scene runs; phone harness +0.09 s and desktop +0.07 s in M36 to M38; single scenes about -0.03 s, cause unmeasured) | CLOSED against the 0.1 s criterion (M35, M38); the single-scene residual is recorded, not fixed | M35 record; M36 to M38 runs |
 | F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
 | F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
 | R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |
@@ -1541,3 +1541,31 @@ Resolution of every R14 item:
 Export records. The ledger row F56 is closed against the 0.1 s criterion from M35 on. Runs since then: phone harness +0.09 s (M36, M37, M38), desktop harness +0.01 s (M37) and +0.07 s (M38). The M35 line "largest +0.067" is for the six ten-scene runs only; the phone harness runs are separate. Measured spread on the ten-scene runs remains +0.006 to +0.067 s.
 
 Regression after the fixes: measure-states phone 15 of 15, zero overflow, under-44, tiny text and page errors; desktop 15 of 15, same zeros. check_floor PASS.
+
+## Decision Record, M39 (round R15 resolved; the silence note is visible text)
+
+R15 (whole round, commit 1c9f9ab, all eight seats filed in design-panel/R15). Verdicts: seven ACCEPT, one OBJECT (Aristotle, blocking F3: the silence explanation is a hover title, so touch users cannot read what "silence" means). Round R15 is not quiet.
+
+OBJECT resolved. Aristotle F3 (blocking) and the same finding from Debord F9, Cairo F3, Bringhurst F4, Shklovsky F6, Mace F7, Holmes F7: ADAPT. Each silence card now shows "No speech detected here" as visible 12 px text under its duration. Measured on a real Find speech run of long.webm (probe-silnote.js): five silence cards at 390 x 844 and at 360 x 800; the note is visible and inside its card (no overflow) in both; the Find speech status stays two lines and unclipped (34 px of 34 px). Captures: design-panel/evidence/M39 (silnote-390.png, silnote-360.png).
+
+Corrections to M38. M38 said the F56 ledger row was "updated below". It was not, and Aristotle R15 F4 caught it. The row is now closed against the 0.1 s criterion, with the single-scene residual recorded. M38 also said the silence explanation was "moved to a title", which left it hover-only on touch; this record reopens that finding (F39) and closes it again with visible text. The AGENTS export line states the residual (ten-scene +0.01 to +0.09 s; single scenes about -0.03 s; cause unmeasured).
+
+Resolution of every R15 item:
+- Aristotle F3 (OBJECT, blocking), and the silence-explanation items above: ADAPT. Measured above.
+- Aristotle F4 and F6 (M38 record and AGENTS residual): ADAPT. Corrected above.
+- Aristotle F5 and Bringhurst F6 (duplicate capture cuts the third chip row): DEFERRED. The lanes pane scrolls, so the third row is reached by scrolling; a scrolled capture is not made this round.
+- Shklovsky F7, Krug F3 and Bringhurst F2 (chip row or queue cut at the pane foot, no scroll cue): DEFERRED. A cue is a design choice; the pane scrolls.
+- Holmes F3, Debord F3 (desktop stack scrolled off the first card after speech or export): DEFERRED. The scroll after speech is intended (line 1415); the export case is recorded and not changed.
+- Holmes F4 (the phone and desktop harness edits total 33.35 s and 33.19 s, and the cause of the gap is not recorded): DEFERRED. The gap is the harness edit's total, not an export error; the export lengths are measured against each edit.
+- Holmes F5 (M37 heading says different-source): DEFERRED. The M37 text states the same-source limit; the heading is kept as recorded.
+- Shklovsky F4, Mace F9, Holmes F5 (a clip plays only over Main of its own source): DEFERRED to the owner. Measured in M37.
+- Shklovsky F5 and Cairo F4 (a left-out clip leaves the lane; "N not played" has no action): DEFERRED. Needs a link design.
+- Krug F4 and F7, Shklovsky F8 (chips are bare numbers): DEFERRED.
+- Cairo F7 (queue folded while the status says choose how to add): DEFERRED.
+- Debord F2, Krug F7 (five runs per viewport; export tolerance shown): DEFERRED. The criterion is the dispatcher's; the runs are in M36 to M38.
+- Debord F5 ("matches" wording): DEFERRED.
+- Debord F7 (playhead and burned-in timecode not reconciled): DEFERRED. Needs its own measurement.
+- Bringhurst F3 (phone status ends on "sections."): DEFERRED. Cosmetic; the status is two lines and unclipped.
+- Cairo F5 (partly covered clip at 0 s and 2 s not captured): DEFERRED.
+
+Regression after the change: measured at 390 and 360 (above). The phone and desktop regression are in M38; this change touches only the silence card markup and its CSS rule.

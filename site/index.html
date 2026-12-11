@@ -96,6 +96,7 @@
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
+  .scene-card .meta .silence-note{font-size:12px;color:var(--sub);}
   .scene-card .move{display:flex;gap:4px;margin-top:4px;}
   .scene-card .move button{min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:16px;cursor:pointer;}
   .scene-card .move button:disabled{color:var(--sub);cursor:default;}
@@ -1850,6 +1851,7 @@ function SceneCard(scene, index) {
       <div class="meta">
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
+        {scene.isSilence && <div class="silence-note">No speech detected here</div>}
         <div class="move">
           <button title="Move this scene up" aria-label={`Move scene ${index + 1} up`} disabled={index === 0} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index - 1].id); }}>↑</button>
           <button title="Move this scene down" aria-label={`Move scene ${index + 1} down`} disabled={index === orderedScenes().length - 1} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index + 1].id); }}>↓</button>
