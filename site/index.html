@@ -220,7 +220,7 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar>*{flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px) and (max-height:760px){body{overflow:auto;}.workspace{flex:none;}.pane-scenes{height:300px;}.pane-lanes{height:260px;}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -1891,11 +1891,11 @@ async function exportVideo() {
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
   const tieNumbers = worst ? cutList.filter(s => cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2)).map(s => orderedScenes().indexOf(s) + 1) : [];
-  const tieText = tieNumbers.length > 3 ? `${tieNumbers.length} scenes` : tieNumbers.length > 2 ? `scenes ${tieNumbers.slice(0, -1).join(", ")} and ${tieNumbers[tieNumbers.length - 1]}` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
+  const tieText = tieNumbers.length > 2 ? `${tieNumbers.length} scenes` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
   state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on ${tieText}.` : edited;
   state.exportCuts = cuts;
   render();
-  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
+  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "start" });
 }
 
 

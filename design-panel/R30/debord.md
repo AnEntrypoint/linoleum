@@ -1,0 +1,17 @@
+# Critic: Debord, round R30
+
+Observed:
+- site/index.html:70 (.track-label, top padding removed), :2618 (Overlay label "silent"), :53 and :2959 (.stack-list), :2881 (scenes cue), :3020 (syncScrollCues lists lanes, trim and queue only), :1894-1895 (tie text), :213 (filter width), :223 (phone queue cap).
+- /config/tmp/claude-1000/s/584290413727/scratchpad/r0/m73-phone360-load/phone-results.json and m74-phone-load/phone-results.json: results[].m.{ovf,under44,tiny,inputsUnder16,offRightCount} (all 0), pageErrors ([]), results[12c|12y|13x].n (7 and 8), 12g.cards, 08.m.trackRows, 02x-queue-cue.
+- PNGs under the same r0 folder: m73-phone360-load/phone-08-overlay-tracks-b-c.png, m74-phone-load/phone-08-overlay-tracks-b-c.png, m73 and m74 phone-12h-tagged-card.png, m73 and m74 phone-12-export-done.png, m73 and m74 phone-02b-queue-scrolled.png, m75-desktop-filter/w1280-queue-end.png, m72-both/w390-tracks-lanes.png; design-panel/evidence/M60/w390-tracks-lanes-label-fixed.png, w390-tagged-card-load.png, w390-queue-end-fixed.png.
+
+Findings:
+F1 [praise] R29 F3 is met in the render. "silent" sits whole above the lanes window edge at 360 and 390 px (both phone-08 PNGs; evidence/M60/w390-tracks-lanes-label-fixed.png). The top padding is gone (site/index.html:70).
+F2 [praise] R29 F4 is met under load. The 360 run has 7 cut notes and the 390 run 8 at steps 12c, 12y and 13x, and they persist through the overlay removal and undo/redo (12d to 12f). The 390 status reads "largest planned cut 0.08 s on scenes 5 and 6" in two lines (m74 12-export-done statusText; phone-12-export-done.png). Both exports land 0.03 s short of the edit.
+F3 [praise] Floor is clean: ovf, under44, tiny, inputsUnder16 and offRightCount are 0 at all 20 steps of both runs, and pageErrors is empty. The queue cue appears at scroll end with one row under it (02x-queue-cue). The desktop filter reads "Filter scenes" whole at 1280 px (w1280-queue-end.png; :213).
+F4 [defect] Non-blocking. The scenes stack has no scroll cue. .stack-list scrolls (:53, :2959), and the cue at :2881 shows only when .pane[data-more] is set, but syncScrollCues (:3020) sets it for lanes, trim and queue only. The tagged card at 12h (both phone-12h PNGs) is cut at top and bottom, its scene number and file name hidden, with no cue. The capture cannot show which scene carries the tag.
+F5 [defect] Non-blocking, owner-deferred. At 360 px the Overlay 2 row starts below the first lanes window (08.m.trackRows [64,161,161] in m73; [64,113,113] at 390 in m74). Its "silent" label is unseen at rest; "More below" is the only route to it. The 161 px row is chip wrap, still OPEN in DESIGN-LOG M60.
+F6 [claim] The 360 tie fit and label clearance rest on probe-r29.js and probe-tie29.js. Neither script nor any PROBE29 output is on disk; DESIGN-LOG.md names them only in M60. The status metrics check horizontal overflow only (statusScrollW against statusClientW), so no metric checks vertical fit of the two-line status. The three-name tie phrase is not rendered at either width.
+F7 [claim] AGENTS.md:95 records the -0.077 s phone export as the outlier to the -0.060 to -0.018 s band. It is still unexplained, and M60 declines to restate the band. The two loaded runs (-0.03 s) fall inside it but do not close the question. AGENTS.md:95 also cites M61 render figures (0.06 to 0.08 s) with no M61 render in evidence/M60.
+
+Verdict: NOT BLOCKED. Blocking: none. R29 blocking items F3 and F4 are met in the render. Not quiet: F4 to F7 stay open as non-blocking objections; the quiet count stays at 0 of 2.

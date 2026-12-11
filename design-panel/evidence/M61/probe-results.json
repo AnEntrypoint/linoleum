@@ -1,0 +1,242 @@
+{
+ "stackBefore": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   468,
+   502
+  ],
+  "stackList": [
+   502,
+   518
+  ],
+  "bulkBar": [
+   357,
+   468
+  ],
+  "paneFoot": [
+   518,
+   573
+  ],
+  "firstCard": [
+   510,
+   764
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "stackRevertFlex": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   468,
+   494
+  ],
+  "stackList": [
+   494,
+   510
+  ],
+  "bulkBar": [
+   357,
+   468
+  ],
+  "paneFoot": [
+   510,
+   565
+  ],
+  "firstCard": [
+   502,
+   756
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "bulkRowOnly390": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   419,
+   453
+  ],
+  "stackList": [
+   453,
+   510
+  ],
+  "bulkBar": [
+   358,
+   419
+  ],
+  "paneFoot": [
+   510,
+   565
+  ],
+  "firstCard": [
+   461,
+   715
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "bulkRowAndFooterHidden390": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   419,
+   453
+  ],
+  "stackList": [
+   453,
+   565
+  ],
+  "bulkBar": [
+   358,
+   419
+  ],
+  "paneFoot": [
+   0,
+   0
+  ],
+  "firstCard": [
+   461,
+   715
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "fixedStack390": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   419,
+   453
+  ],
+  "stackList": [
+   453,
+   565
+  ],
+  "bulkBar": [
+   358,
+   419
+  ],
+  "paneFoot": [
+   0,
+   0
+  ],
+  "firstCard": [
+   461,
+   715
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "fixedStack360": {
+  "paneScenes": [
+   313,
+   565
+  ],
+  "queueBox": [
+   419,
+   453
+  ],
+  "stackList": [
+   453,
+   565
+  ],
+  "bulkBar": [
+   358,
+   419
+  ],
+  "paneFoot": [
+   0,
+   0
+  ],
+  "firstCard": [
+   461,
+   715
+  ],
+  "queueRows": 1,
+  "queueFilesOpen": false,
+  "status": "nature.webm is waiting: choose how to add it"
+ },
+ "fixedRestQueue390": {
+  "firstRowRest": "433-514",
+  "scrollerRest": "358-519",
+  "label": [
+   {
+    "t": 659,
+    "b": 693
+   }
+  ],
+  "window": [
+   584,
+   693
+  ],
+  "transport": [
+   600,
+   717
+  ],
+  "docOvf": 0
+ },
+ "fixedRestQueue360": {
+  "firstRowRest": "433-514",
+  "scrollerRest": "358-519",
+  "label": [
+   {
+    "t": 659,
+    "b": 693
+   }
+  ],
+  "window": [
+   584,
+   693
+  ],
+  "transport": [
+   600,
+   717
+  ],
+  "docOvf": 0
+ },
+ "tieProbe360_390": "TIE28 {\"360\":{\"two2d\":{\"lines\":2,\"fits\":true},\"three2d\":{\"lines\":3,\"fits\":false},\"count3\":{\"lines\":2,\"fits\":true},\"two2dCount\":{\"lines\":2,\"fits\":true}},\"390\":{\"two2d\":{\"lines\":2,\"fits\":true},\"three2d\":{\"lines\":2,\"fits\":true},\"count3\":{\"lines\":2,\"fits\":true},\"two2dCount\":{\"lines\":2,\"fits\":true}}}",
+ "short640": {
+  "stackFixed": "PROBE30 {\"paneScenes\":[313,613],\"queueBox\":[419,453],\"stackList\":[453,613],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+  "restFixed": "PROBE29 {\"width\":390,\"tie\":{\"two\":{\"scrollH\":34,\"clientH\":34,\"lines\":2},\"three\":{\"scrollH\":34,\"clientH\":34,\"lines\":2}},\"label\":{\"window\":{\"t\":519,\"b\":778},\"labels\":[{\"text\":\"Main\",\"rect\":{\"t\":529,\"b\":546}},{\"text\":\"Overlay 1silent\",\"rect\":{\"t\":594,\"b\":628}},{\"text\":\"Overlay 2silent\",\"rect\":{\"t\":707,\"b\":741}}]},\"queueTop\":{\"firstRow\":\"433-514\",\"box\":\"358-544\",\"cueDisplay\":\"block\",\"scroller\":\"358-519\",\"above\":\"0\"},\"scroller\":{\"scroller\":[382,543],\"row1\":[322,403],\"transport\":[600,717],\"scrollerScroll\":[296,161],\"docOvf\":0},\"queueEnd\":{\"above\":\"1\",\"beforeContent\":\"\\\"More above ↑\\\"\"}}",
+  "stackBefore": "PROBE30 {\"paneScenes\":[313,398],\"queueBox\":[374,408],\"stackList\":[408,424],\"bulkBar\":[357,374],\"paneFoot\":[0,0],\"firstCard\":[416,670],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+  "restBefore": {
+   "firstRow": "433-514",
+   "box": "358-544",
+   "scrollerRest": "358-519",
+   "label": [
+    {
+     "t": 594,
+     "b": 628
+    }
+   ],
+   "window": [
+    519,
+    531
+   ],
+   "transport": [
+    600,
+    717
+   ],
+   "docOvf": 0
+  }
+ },
+ "loaded390Final": "m80: 30 steps, zero page errors, 4 shortened, largest planned cut 0.13 s on scene 4 (status), tagged card header visible",
+ "unloaded390Final": "m79: export 33.33 s, zero page errors, no scene shortened (expected unloaded)"
+}

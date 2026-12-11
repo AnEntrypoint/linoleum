@@ -2142,3 +2142,38 @@ Stop test (after R30 is decided):
 - S3 Two consecutive quiet rounds: 0 of 2. R30 and R31 must both be quiet.
 - S4 Ambition measured: MET (as recorded in M6).
 - S5 Dotted edges applied or declined with reason: NOT MET until R30's dispositions are on disk.
+
+## Decision Record, M61 (round R30 not quiet: four blocking items fixed (tie, phone scene list, post-export card, short phones); the scene-list cause corrected; R31 next)
+
+R30 (HEAD 34d2a03; design-panel/R30): ACCEPT Bringhurst, Mace. Shklovsky quiet with no blocking item. Debord not blocked, not quiet. OBJECT with blocking items: Holmes (F4), Cairo (F4, F5), Krug (F5). Aristotle (F11) blocking for the owner only (the 30000 or 30720 byte limit). Not quiet: 0 of 2.
+
+Dispositions (ADAPT applied; each measured as stated):
+1. Tie status clipped at 360 px with two-digit names (Holmes F4, Cairo F4): three names wrap to three lines (scrollHeight 50 against 34). ADAPT: the status names up to two tied scenes; three or more give the count ("3 scenes"). Measured by probe-tie30.js: "scenes 10 and 11" and "3 scenes" fit two lines at 360 and 390 px; "scenes 10, 11 and 12" does not fit at 360. The two-name tie is in the live export at 390 px (M74).
+2. Phone scene list a sliver with a file waiting (Krug F5, Cairo F5): ADAPT, with the cause corrected. Krug's reading (the queue cap) was wrong. With scenes present the queue folds to 34 px, and with the earlier shrinkable rule the list is still 16 px (probe-stack30.js, m77). The cause is the bulk bar (111 px) and the pane footer (55 px) inside a 252 px scenes pane. Under 719 px: the bulk bar scrolls on one row (its last button clipped at the edge as the cue) and the pane footer is hidden (phones have no keyboard). Measured (m78): bulk bar 61 px; scene list 112 px, first card at 461 px, at 390 and 360 px. This is a layout choice I made; the owner may prefer another.
+3. Post-export card header hidden under the bulk bar (Shklovsky F6, Mace F10, Krug F6): ADAPT. The post-export scroll (site/index.html:1898) uses block "start" instead of "nearest". Measured in a loaded 390 px run (m80): the card "Scene 4 · kitchen.webm 0:04.0 Planned cut 0.13 s" shows its header and thumbnail (evidence/M61).
+4. Short phones (Mace F11; measured here): ADAPT. At 390 x 640 the scenes pane shrank to 85 px (list 16 px) and the lanes window to 12 px (m81). The page is one fixed-height screen (site/index.html:25 body overflow hidden; :49 workspace flex; :50 pane min-height 0) and the header takes about 313 px. ADAPT: under 760 px tall, the body scrolls, the workspace stops shrinking, and the scenes and lanes panes keep 300 and 260 px. Measured (m82, m83): at 640 px the scene list is 160 px, the lanes window 259 px with both overlay labels inside it, and the first queue row whole. At 844 px the layout is unchanged (stack 112 px; label 659 to 693; transport 600 to 717). Floor PASS.
+5. Desktop and phone probes not on disk (Debord F6): ADAPT. Probe scripts and results are in design-panel/evidence/M61 (probes/, probe-results.json).
+
+Deferred (with reasons):
+- A "More below" cue for the scene list (Debord F4): the list is 112 px at 844 px tall and 160 px at 640 px; a cue costs 24 px of it. Owner decides between the cue and the list height.
+- Overlay 1 bar about 10 px beyond the lanes window edge at rest (Mace F6): the lanes window is 109 px at 844 px tall and scrolls. Owner decides with the window height.
+- Overlay 2 hidden at rest at 844 px (Krug, Bringhurst, Mace; R29 owner item): at 640 px it is inside the window after the short-height rule; at 844 px it is below the window and reached by scrolling.
+- Overlay row height 161 px at 360 px against 113 px at 390 px (Bringhurst F5, Shklovsky F7): not investigated; chip wrap is likely. OPEN.
+- Idle level meter reads as an empty control (Mace F8, R29 F7): owner design question.
+
+Measured under load (m80, the final build, 390 px): 30 steps, zero page errors, four shortened scenes, status "largest planned cut 0.13 s on scene 4". That is larger than the 0.06 to 0.08 s largest cuts of the earlier loaded runs (m73, m74). The cut code and carryOverrun are unchanged since 5e5e200; only CSS and status text changed in R29 and R30. One run, so it is recorded as observed, not as a regression. OPEN.
+Unloaded (m79, 390 px, the same build before the short-height rule): export 33.33 s, zero page errors, no scene shortened (expected unloaded). The 390 px 844-tall layout was rechecked after the short-height rule (probe at 844 px, unchanged).
+
+Corrections:
+- M60 ADAPT 2 treated the 186 px queue cap as the phone fix. Its probe measured only the rest state with no scenes. The scenes-with-waiting state (where Krug F5 and Cairo F5 found the sliver) was not measured then. Corrected here (item 2).
+- M60 said a three-name tie fits at 360 px. True only for single-digit names. Corrected: two names at most (item 1).
+- AGENTS.md said "four names fit at 360 px" for the waiting line. Not measured (Bringhurst F7). Replaced by "the waiting line is clamped to two lines in the 70 px status bar" (measured by the clamp rule, index.html:149).
+- M60's phone deviations of -0.0275 s and -0.028 s (cited by Mace in R30) were taken against the rounded 33.75 s status edit, so they are approximate to about 0.005 s. The M71 -0.077 s outlier is still unexplained; the band is not restated. OPEN.
+- M59 and earlier said the phone layout is tested at 844 px. Heights below 760 px were untested until this round (item 4).
+
+Stop test (after R30; R31 next):
+- S1 Frontier closed or declined: NOT MET. Open: the overlay row height at 360 px; the loaded 0.13 s cut; the M71 band outlier; the owner items (the 30000 or 30720 limit; the scene-list cue; the lane window height; the idle meter).
+- S2 Whole round, every verdict on disk, no blocking item: NOT MET (R30 blocking items are fixed here; R31 must confirm).
+- S3 Two consecutive quiet rounds: 0 of 2. R31 and R32 must both be quiet.
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined with reason: NOT MET until R31's dispositions are on disk.
