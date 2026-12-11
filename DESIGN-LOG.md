@@ -1372,7 +1372,7 @@ Record fixes from R9:
 
 ## Decision Record, M31 (export hold; preview and lane follow the source; round R10 partial)
 
-Export shortfall (Debord R9 F2, R10 F2; the 0.1 s criterion from M28). The cause was the recorded length falling short: each scene's last frame was not held for its full trimmed length, so the file lost time at scene ends. Change: exportVideo keeps drawing the scene's last frame after onBoundary until (now - sceneStart) reaches the scene's trimmed length, then resolves. The clock wait before each scene is unchanged, so the M18 lead fix is intact.
+Export shortfall (Debord R9 F2, R10 F2; the 0.1 s criterion from M28). The cause was the recorded length falling short: each scene's last frame was not held for its full trimmed length, so the file lost time at scene ends. Hypothesis tested: each scene's last frame was not held for its full trimmed length. Change: exportVideo keeps drawing the scene's last frame after onBoundary until (now - sceneStart) reaches the scene's trimmed length, then resolves. The clock wait before each scene is unchanged, so the M18 lead fix is intact.
 Measured (probe-multi, file length by ffprobe, exact length from the edit's trimmed lengths):
 | Export | Runs (file minus exact, s) | Before the hold (M26/M28) |
 |---|---|---|
@@ -1380,7 +1380,7 @@ Measured (probe-multi, file length by ffprobe, exact length from the edit's trim
 | ten scenes, 1280 (exact 46.048) | +0.031, +0.071, +0.058 | -0.126 to -0.175 |
 | street as-is, 1280 (exact 12.008) | -0.035, -0.034 | -0.084, -0.087 |
 | long as-is, 1280 (exact 34.040) | -0.042 | -0.054, -0.049 |
-All nine runs lie within ±0.1 s. The status to 0.01 s ran on every one of them (ten-scene 390 "File is 0:46.06 long; the edit is 0:46.05"). The residual is now both signs and about 0.01 s to 0.07 s, so the hold fixes the loss; the exact source of the remaining spread is unmeasured. The criterion is met on measurement, not on a stated tolerance. F56 closes for the measured cases.
+All nine runs lie within ±0.1 s. The status to 0.01 s ran on every one of them (ten-scene 390 "File is 0:46.06 long; the edit is 0:46.05"). The residual is now both signs and about 0.01 s to 0.07 s, so the hold fixes the loss; the exact source of the remaining spread is unmeasured. Those nine runs were within 0.1 s. M32 then found a +0.13 s phone run, so F56 stays OPEN (see M32).
 
 Overlay matching in preview (Holmes R10 F6). drawOverlayCanvas now draws a B or C clip only when it is playing and an enabled scene of the source mainVideo has loaded (mainVideo.dataset.loadedSourceId) covers the time. Before, it matched by time alone, so the preview used another source's clip and fit (AGENTS.md said preview matched export). Verified by reading; a frame-level check of the preview canvas is not measured.
 
@@ -1416,8 +1416,32 @@ Round R11 (design-panel/R11, on 9b18eea): Krug, Debord, Holmes, Shklovsky, Bring
 | Aristotle F4, Mace F4 | phone-05a is the same state as phone-05 (the queue fold closed) | DEFERRED: no real queue change was captured | phone-05a |
 | Mace F5 | the silence label under 56 px is not exercised by any render | DEFERRED: no fixture | none |
 
-Export (F56). The regression harness (phone, 15 steps) after this change gave "File is 0:33.48 long; the edit is 0:33.35" (+0.13 s); the desktop run gave "0:33.19 … 0:33.19" (0.00 s). The harness phone run in M31 gave +0.09 s and the desktop run +0.06 s. The probe runs in M31 were within ±0.1 s (-0.003 to +0.071). The hold holds a finished frame until the scene's trimmed length has passed on the wall clock, so it can only add time. A long residual is therefore the expected sign whenever a scene's video takes longer than real time to play, and the size of that residual is not measured. The 0.1 s criterion is not reliably met, so F56 is OPEN, not closed.
+Export (F56). The regression harness (phone, 15 steps) after this change gave "File is 0:33.48 long; the edit is 0:33.35" (+0.13 s); the desktop run gave "0:33.19 … 0:33.19" (0.00 s). The harness phone run in M31 gave +0.09 s and the desktop run +0.06 s. The probe runs in M31 were within ±0.1 s (-0.003 to +0.071). The hold holds a finished frame until the scene's trimmed length has passed on the wall clock, so it adds time at each scene end and never removes it. Single-scene runs still fall short by 0.035 to 0.042 s; the hold does not cover that loss, and its start latency is unmeasured. A long residual is therefore the expected sign whenever a scene's video takes longer than real time to play, and the size of that residual is not measured. The 0.1 s criterion is not reliably met, so F56 is OPEN, not closed.
 
 Regression on this build (m32): phone and desktop 15 of 15 states each; zero overflow, zero under 44 px, zero tiny text, zero page errors. check_floor PASS.
 
 Stop test after M32: S1 NOT MET (F56 open; deferred polish listed above). S2 NOT MET until R12 re-judges the blocking F3 resolution. S3 NOT MET (R11 was not quiet). S4 MEASURED (M6). S5 NOT MET (F56 open, not declined). Round R12 is the whole round on the commit that holds this entry, with all eight seats, in design-panel/R12.
+
+## Decision Record, M33 (controls for overlay clips; duplicate-safe lane; round R12 resolved)
+
+Round R12 (design-panel/R12, on b17b437): Krug, Holmes, Shklovsky, Bringhurst and Aristotle ACCEPT. Debord OBJECT (blocking F2: the export criterion). Mace OBJECT (blocking F8: the same criterion). Cairo OBJECT (blocking F3: no way to remove or mute an overlay clip in the UI, so the "not played" cue had no action).
+
+| Seat | Finding | Resolution | Measurement |
+|---|---|---|---|
+| Cairo | F3 blocking: no remove or mute for overlay clips (toggleSceneBC and removeSceneBC had no caller) | ADAPT: each overlay clip has Leave out or Put back and Remove buttons in a row under its track bar (bc-clips, 44 px targets), calling toggleSceneBC and removeSceneBC | 390, probe-controls: after copy the chips are Leave out, Remove; Leave out clears the lane segment and shows Put back; Put back restores it; Remove clears the row. No page errors |
+| Aristotle | F7: a clip copied twice plays once but the lane drew both | ADAPT: the lane subtracts spans an earlier clip of the track already plays (unclaimed), so the lane shows what playback plays | 390, probe-dup (the same clip copied twice): one lane segment, the second copy "1 not played"; Leave out of the first shows the second on the lane; Remove restores the first |
+| Mace | F7: AGENTS.md:65 said track A is "labelled A" | ADAPT: AGENTS now says "labelled Main", as the label reads | the track label in the regression captures |
+| Aristotle | F5, F6: record claims (line 1375 cause, line 1383 "F56 closes", line 1419 "can only add time") | ADAPT: corrected as below; the hold is recorded as a tested hypothesis, and single-scene residuals are listed as unexplained | M31 and M32 runs |
+| Debord, Mace | F2, F8 blocking: the export criterion | NOT RESOLVED. See the decision below | M31 and M32 runs and the regression in this entry |
+| Debord F7 | the playhead and the burned-in timecode disagree in one screenshot | DEFERRED as a capture artefact: the playhead reads sequence time (2.9 s minus the 2.0 s in-point, about 0.9 s); the timecode is read from the frame a few tenths of a second later | the m32-overlap-1280 capture |
+| Cairo F2 | a fixture for a partly covered clip, lane and playback at sequence 0 and 2 s | PARTLY: the overlap probe gives the lane segment and the playing state of the overlay at 0.5 s of play; sequence 2 s is not captured | m32-overlap-1280 |
+| Holmes F5, Krug F6, Shklovsky F4 | a frame where a Main clip of one source plays with an overlay of the other | the cross-source case cannot play, since only a same-source clip plays; the probe shows the other source's overlay paused | m32-two-play-390 |
+| Krug, Bringhurst, Shklovsky, Debord, Cairo | the tab label wraps, the first card's action row and title are cut at the stack foot, the queue cap, the status does not name the waiting file, the stack drops with a wrapped status | DEFERRED with the same reasons as M32 | the regression captures |
+
+Export (F56), all runs against their exact edit lengths: probe runs in M31 (nine, within ±0.1 s, -0.042 to +0.071); harness phone runs +0.09 (M31), +0.13 (M32), +0.00 (M33); harness desktop runs +0.06 (M31), 0.00 (M32), +0.06 (M33). The residual is positive on the harness runs and both signs on the probe runs. The cause of the residual is not measured, and tuning an offset is not a fix (DESIGN-LOG M18). F56 stays OPEN.
+
+Decision for the user (blocking the stop test). The 0.1 s criterion in M28 is not reliably met by any build recorded here. Two options: (a) keep 0.1 s and start a diagnosis of the recorder's frame timing, which is not begun; (b) amend the criterion to a stated tolerance, for example 0.15 s, which every run recorded here meets (the largest is +0.13 s). This entry does not change the criterion.
+
+Regression (m33b, on this build): phone and desktop 15 of 15 states each; zero overflow, under 44 px, tiny text and page errors; check_floor PASS.
+
+Stop test after M33: S1 NOT MET (F56 open; deferred polish). S2 NOT MET (Debord and Mace object on the export criterion). S3 NOT MET (R12 was not quiet). S4 MEASURED (M6). S5 NOT MET (F56 open, not declined).

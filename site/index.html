@@ -64,6 +64,10 @@
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .track-note{display:block;font-weight:400;}
+  .bc-clips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .bc-clip{display:inline-flex;align-items:center;gap:4px;}
+  .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
+  .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
   .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
   .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
@@ -1919,14 +1923,32 @@ function TimelineTrack(trackId) {
     }
     return spans;
   };
-  const placed = enabledList.map((s, i) => ({ s, i, spans: overlapsOnA(s) }));
+  const unclaimed = (p, taken) => {
+    let pieces = [{ start: p.start, end: p.start + p.len }];
+    for (const t of taken) {
+      pieces = pieces.flatMap((q) => {
+        if (q.end <= t.start || q.start >= t.end) return [q];
+        const out = [];
+        if (q.start < t.start) out.push({ start: q.start, end: t.start });
+        if (q.end > t.end) out.push({ start: t.end, end: q.end });
+        return out;
+      });
+    }
+    return pieces;
+  };
+  const taken = [];
+  const placed = enabledList.map((s, i) => {
+    const pieces = overlapsOnA(s).flatMap((p) => unclaimed(p, taken));
+    taken.push(...pieces);
+    return { s, i, spans: pieces.map((q) => ({ start: q.start, len: q.end - q.start })) };
+  });
   const unplacedClips = placed.filter((x) => x.spans.length === 0).length;
   return (
     <div class="track-row">
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
-          {placed.flatMap(({ s, i, spans }) => spans.map((p) => (
+          {placed.flatMap(({ s, spans }) => spans.map((p) => (
             <div
               class="seg seg-bc"
               draggable="true"
@@ -1936,9 +1958,20 @@ function TimelineTrack(trackId) {
               ondrop={(e) => { e.preventDefault(); if (state.dragId != null) moveSceneBC(trackId, state.dragId, s.id); }}
               style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}
               title={`Track ${trackId} clip`}
-            ><span style={`color:${inkFor(s)}`}>{i + 1}</span></div>
+            ><span style={`color:${inkFor(s)}`}>{list.indexOf(s) + 1}</span></div>
           )))}
         </div>
+        {list.length ? (
+          <div class="bc-clips">
+            {list.map((s) => (
+              <span class="bc-clip">
+                <span class="bc-num">{list.indexOf(s) + 1}</span>
+                <button title={`${s.enabled ? "Leave out" : "Put back"} this overlay clip`} aria-label={`${s.enabled ? "Leave out" : "Put back"} overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "Leave out" : "Put back"}</button>
+                <button title="Remove this overlay clip" aria-label={`Remove overlay clip ${list.indexOf(s) + 1} from ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => removeSceneBC(trackId, s.id)}>Remove</button>
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   );
