@@ -814,3 +814,31 @@ The first move (e33b30c) made every sweep seek. Testing the move found that a se
 
 Amended move M15b: the sweep checks the first seek. It seeks to min(1, duration / 2) and requires currentTime to land within 0.05 s. If it lands, every grid time is sampled by seeking (deterministic). If it does not land, or requestVideoFrameCallback is missing, the sweep uses the playback path (RVFC at playbackRate 8, with the play retry), which is the code the previous version had. The playback path keeps its timing jitter; the F16 determinism claim applies to seekable sources (uploads, and URL sources served with byte ranges). A URL source that cannot be sought keeps the jitter, and F16 stays open for that case.
 Alternatives rejected for M15b: (a) keep seeks only and break URL imports from range-less servers: rejected, it is a regression in a capability the owner listed. (b) decode the clip in a second element with a different preload: rejected, it does not change the seek behaviour of a range-less response.
+
+## Measurement after M16 (commit recorded below): the sweep takes exact seeks when they land
+
+Build: the sweep checks its first seek (to min(1, duration / 2), landing within 0.05 s). Seekable sources are sampled by seeking to each 0.25 s grid time; a source whose seek does not land is sampled by playback, as before.
+
+F16 evidence (kitchen.webm, 16.0 s):
+| Run | Before (b53155f / 51fcc0a sweep: playback at 8x) | After M16 |
+|---|---|---|
+| UI detection, phone (three uploads, Split) | 4, 5, 4 earlier (F16); 4, 4, 4 in the probe of the playback sweep | 4, 4, 4; starts 0:04.0 for every scene in every run |
+| UI detection, desktop (three uploads, Split) | 5, 5, 4 earlier (F16) | 4, 4, 4; starts 0:04.0 in every run |
+| Cut boundaries (instrumented detectScenes, blob source) | 4.08 to 4.20 s, from the sample times | 4, 8, 12 s in every run |
+| Sweep sample times (blob source) | 0.25 to 0.40 s spacing | exact 0.25 s grid, 64 samples |
+| Sweep time, 16 s clip | about 2 s | 3.1 to 3.5 s (about 1.6 times slower, measured) |
+| Range-less HTTP source (fallback check) | not measured | seek does not land, playback path used, 4 scenes in both runs |
+
+Residual, recorded as F54: a URL source that cannot be sought (no byte ranges) is sampled by playback and keeps the timing jitter; its cut boundaries can move by one sample. Uploads and seekable URL sources are deterministic.
+
+Measurements at the same build (measure-states, check_floor.py, scan-contrast-loaded):
+| Figure | Result |
+|---|---|
+| Sideways overflow, 390 and 1280, 15 states | 0 and 0 |
+| Targets under 44 px | 0 at 390; 0 at 1280 (the baseline's 16 x 44 overlay clip is not in this run: the scenes are now four 4 s clips, so the copied clip is wider; F52's cause, a clip narrower than 44 px, is still possible for a short clip, and is open) |
+| Text under 12 px, inputs under 16 px | 0 and 0 |
+| Page errors | none |
+| Mobile Floor, 360 / 390 / 430 | 12 of 12 each |
+| Loaded-state contrast under 4.5:1 | 0 |
+
+Frontier after M16: F16 CLOSED for uploads and seekable URL sources (the UI determinism probe, three runs each viewport). F54 opened: a range-less URL source keeps playback sampling (residual). F52 open (short overlay clip below 44 px; content-dependent).

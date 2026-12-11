@@ -314,6 +314,10 @@ const thumbCtx = thumbCanvas.getContext("2d");
 
 function seekOff(t) {
   return new Promise((resolve) => {
+    if (Math.abs(offVideo.currentTime - t) < 0.001 && offVideo.readyState >= 2 && !offVideo.seeking) {
+      resolve();
+      return;
+    }
     const onSeeked = () => {
       offVideo.removeEventListener("seeked", onSeeked);
       resolve();
@@ -378,26 +382,37 @@ const THUMB_W = 160;
 const THUMB_SAMPLE_GAP = 0.25;
 
 async function sweepVideoFrames(duration, w, h, onSample) {
-  const hasRVFC = typeof offVideo.requestVideoFrameCallback === "function";
-  if (!hasRVFC) {
-    const sampleInterval = 1 / SAMPLE_FPS;
-    const totalSamples = Math.max(2, Math.floor(duration / sampleInterval));
-    for (let i = 0; i < totalSamples; i++) {
-      const t = Math.min(duration - 0.02, i * sampleInterval);
-      await seekOff(t);
-      let data, thumb;
-      try {
-        data = grabFrameData(w, h);
-        thumb = grabThumbFrame();
-      } catch (e) {
-        if (e instanceof TaintedCanvasError) return { corsBlocked: true };
-        throw e;
-      }
-      onSample(t, data, thumb, (i + 1) / totalSamples);
-    }
-    return { corsBlocked: false };
-  }
+  const canSamplePlayback = typeof offVideo.requestVideoFrameCallback === "function";
+  if (!canSamplePlayback || (await canSeekExactly(duration))) return sweepBySeeking(duration, w, h, onSample);
+  return sweepByPlayback(duration, w, h, onSample);
+}
 
+async function canSeekExactly(duration) {
+  const t = Math.min(1, duration / 2);
+  await seekOff(t);
+  return Math.abs(offVideo.currentTime - t) < 0.05;
+}
+
+async function sweepBySeeking(duration, w, h, onSample) {
+  const sampleInterval = 1 / SAMPLE_FPS;
+  const totalSamples = Math.max(2, Math.floor(duration / sampleInterval));
+  for (let i = 0; i < totalSamples; i++) {
+    const t = Math.min(duration - 0.02, i * sampleInterval);
+    await seekOff(t);
+    let data, thumb;
+    try {
+      data = grabFrameData(w, h);
+      thumb = grabThumbFrame();
+    } catch (e) {
+      if (e instanceof TaintedCanvasError) return { corsBlocked: true };
+      throw e;
+    }
+    onSample(t, data, thumb, (i + 1) / totalSamples);
+  }
+  return { corsBlocked: false };
+}
+
+async function sweepByPlayback(duration, w, h, onSample) {
   offVideo.currentTime = 0;
   offVideo.playbackRate = 8;
   const minSampleGap = 1 / SAMPLE_FPS;
