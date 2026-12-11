@@ -1268,3 +1268,61 @@ Stop test after M26:
 - S5 (every dotted edge applied or declined): NOT MET. Debord R7 F2 is open (DEFERRED with a reason; not declined).
 
 Frontier after M26: F56 open (DEFERRED; cause unmeasured; six runs recorded). F54 open (DEFERRED; needs a server with byte ranges). The layout and polish items above are DEFERRED. Round R8 runs next, in design-panel/R8, on the commit that holds this entry.
+
+## Decision Record and measurement, M27 (round R8 resolved; the overlay placement fix; the export decision)
+
+R8 seats (design-panel/R8; Krug on sonnet, the rest on haiku; Cairo relaunched alone after its file was missing; a shell rule was added to the seat brief):
+
+| Seat | Verdict | Finding | Resolution |
+|---|---|---|---|
+| Krug | ACCEPT | F2 R7 F4 withdrawn in the log, not fixed; the status still names the last result | DEFERRED: the claim was corrected; a persistent waiting status is a layout and state change |
+| Krug | ACCEPT | F3 tab label wraps at 390 | DEFERRED: non-blocking (repeated in R5 to R8) |
+| Krug | ACCEPT | F4 first card's action row at the foot | DEFERRED: non-blocking; the stack scrolls |
+| Krug | ACCEPT | F6 phone-08 shows the Scenes pane, not Tracks | ADAPT: the phone Tracks capture is re-taken on this build (m29-tracks-390-<stamp>.png; three overlay clips at 390 by 844) |
+| Shklovsky | ACCEPT | F5 the export status shows the gap | ACCEPT: the gap is the open F56 item (below) |
+| Shklovsky | ACCEPT | F6 the waiting file's name is absent after a run | DEFERRED: as Krug F2 |
+| Holmes | ACCEPT | F3 no silence word in any lane at the measured widths | ACCEPT as recorded in M26 |
+| Holmes | ACCEPT | F4 first card's actions at the foot; desktop card title scrolled | DEFERRED: non-blocking |
+| Holmes | ACCEPT | F7 AGENTS bound scoped to the M26 builds | ADAPT: the sentence now also records the M25 run that was 0.3 s long |
+| Mace | ACCEPT | F2 step 05a repeats step 05 | DEFERRED: same queue state by design |
+| Mace | ACCEPT | F5 no silence segment at 56 px or wider | DEFERRED: no fixture has one |
+| Mace | ACCEPT | F8 the edit totals differ by viewport | DEFERRED: the exact-length measurement below covers the 1280 and 390 runs |
+| Aristotle | ACCEPT | F4 05a shows the closed fold; its name and missing nature row disagree | DEFERRED: non-blocking |
+| Aristotle | ACCEPT | F5 F56 ledger row and frontier lack the range | ADAPT: the range is in this record and the export bullet |
+| Aristotle | ACCEPT | F7 AGENTS line is accurate for ten-scene runs only | ADAPT: as Holmes F7 |
+| Bringhurst | ACCEPT | F2 40vh cap with no fade | DEFERRED: layout pass |
+| Bringhurst | ACCEPT | F3 orphans "cuts.", "scenes.", "reorder.", "speech." | DEFERRED: non-breaking-space pass |
+| Bringhurst | ACCEPT | F4 tab label wraps | DEFERRED: as Krug F3 |
+| Bringhurst | ACCEPT | F5 two export lengths with no cause | DEFERRED: F56 (below) |
+| Cairo | OBJECT | F7 (blocking) overlay clips drawn at source time, played at sequence time; 0.8 s late in the reproduction | ADAPT, fixed: see the placement measurement below |
+| Cairo | OBJECT | F3 no phone Tracks render | ADAPT: m29-tracks-390 capture |
+| Cairo | OBJECT | F4 to F6 tab wrap, Split + speech alone, status height | DEFERRED: non-blocking |
+| Debord | OBJECT | F2 (blocking) the export gap | DEFERRED, with the measurements below. The criterion is not met; the cause is not measured |
+| Debord | OBJECT | F4 first desktop card's title scrolled out | DEFERRED: non-blocking |
+
+Overlay placement (Cairo R8 F7), measured on the build before and after the change. Procedure: probe-overlay-place.js on kitchen.webm (Split into four 4 s scenes), scene 1 in point moved to 0.8 s with eight +0.1 s clicks, scene 2 (source 4.0 to 8.0) copied to Overlay 1. Main shows source 4.0 at sequence 3.2 s.
+- Before: Main scene 2 starts at x=498; the Overlay 1 clip is drawn at x=528 (150 px into a 570 px track, which is source 4.0 over the 15.2 s total). Offset 30 px, 0.8 s late. Playback (syncTracksBC) starts that clip at sequence 3.2 s, so the lane showed the wrong place.
+- After (TimelineTrack uses sequenceStartOfSource(trimIn)): the clip is drawn at x=498, the start of Main scene 2.
+- Playback was not changed: syncTracksBC already matches by source time. AGENTS.md's TimelineTrack bullet stated the opposite and is corrected.
+- Regression after the change: phone and desktop, 15 of 15 states each, zero overflow, zero targets under 44 px, zero tiny text, zero page errors. check_floor PASS (12 of 12 at 360, 390, 430). Phone Tracks capture shows three overlay clips.
+
+Export decision (the six ten-scene runs in M26, against the exact length 46.048 s: long.webm 34.040 s plus street.webm 12.008 s; UI total 0:46.0):
+| Run | File (s) | File minus exact (s) | Decision |
+|---|---|---|---|
+| 1280 run 1 | 45.922 | -0.126 | DEFERRED |
+| 1280 run 2 | 45.873 | -0.175 | DEFERRED |
+| 1280 run 3 | 45.893 | -0.155 | DEFERRED |
+| 390 run 1 | 45.879 | -0.169 | DEFERRED |
+| 390 run 2 | 45.905 | -0.143 | DEFERRED |
+| 390 run 3 | 45.865 | -0.183 | DEFERRED |
+
+Reason for each: the file is outside the 0.1 s criterion, and the cause is not measured. A per-scene check on a further 1280 run (m29-cuts) compared the content boundaries in the output with cumulative trimmed lengths: 4.0, 8.0, 12.0, 16.0, 20.0 and 24.0 matched within 0.035 s with no growth from one boundary to the next. A loss of 0.02 s per scene would grow to about 0.18 s by the ninth boundary, so per-scene loss of that size is not what the output shows. Boundaries after 24 s are not usable: the 0.25 s detector grid and the noisy synthetic frames blur them (28.3 is 0.26 s from its content cut, and the street part is noisy). The total shortfall is therefore not located. The status text rounds the two figures to one decimal (0:45.9 and 0:46.0), which hides the gap; that is ADAPT-pending in the status-text work and stays with F56.
+
+Stop test after M27:
+- S1: NOT MET. F56 (export length) is DEFERRED and blocks the criterion.
+- S2: NOT MET. R8: Debord OBJECT (blocking, F56).
+- S3: NOT MET. No quiet round since R2.
+- S4: MEASURED (M6).
+- S5: NOT MET. Debord R8 F2 is DEFERRED, not applied or declined.
+
+Frontier after M27: F56 open (DEFERRED; cause unmeasured; six runs and the per-scene boundary check are recorded). F54 open (DEFERRED). Non-blocking polish DEFERRED as listed in the R8 table.

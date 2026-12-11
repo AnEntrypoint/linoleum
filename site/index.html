@@ -1891,6 +1891,14 @@ function TimelineTrack(trackId) {
   const list = orderedScenesBC(trackId);
   const enabledList = list.filter(s => s.enabled);
   const totalA = enabledOrderedScenes().reduce((a, s) => a + (s.trimOut - s.trimIn), 0) || 1;
+  const sequenceStartOfSource = (t) => {
+    let acc = 0;
+    for (const s of enabledOrderedScenes()) {
+      if (t >= s.trimIn && t < s.trimOut) return acc + (t - s.trimIn);
+      acc += s.trimOut - s.trimIn;
+    }
+    return null;
+  };
 
   return (
     <div class="track-row">
@@ -1898,7 +1906,8 @@ function TimelineTrack(trackId) {
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
           {enabledList.map((s, i) => {
-            const left = (s.trimIn / totalA) * 100;
+            const seqStart = sequenceStartOfSource(s.trimIn);
+            const left = ((seqStart == null ? s.trimIn : seqStart) / totalA) * 100;
             const w = ((s.trimOut - s.trimIn) / totalA) * 100;
             return (
               <div
