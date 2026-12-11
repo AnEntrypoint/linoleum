@@ -1513,3 +1513,31 @@ Put back and duplicate states (screenshots in design-panel/evidence/M37):
 - Put back: a left-out clip's segment leaves the lane and its control reads "Put back" (lanes-put-back-390.png).
 - Duplicate: a second copy of one clip on the same track draws one segment and the note "1 not played" at 390 and 1280 (lanes-duplicate-390.png, lanes-duplicate-1280.png).
 - Placed state: lanes-placed-390.png. Preview with the overlay playing: preview-overlay-playing-390.png. Silence labels at 1280: lanes-silence-1280.png.
+
+## Decision Record, M38 (round R14 resolved; status clipping and the duplicate lane fixed)
+
+R14 (whole round, commit 1d9ba5b, all eight seats filed in design-panel/R14). Seats: Krug (sonnet), Debord, Holmes, Cairo, Bringhurst, Shklovsky, Mace, Aristotle (haiku). Verdicts: seven ACCEPT, one OBJECT (Shklovsky, blocking F3). A launch error ran five seats at once instead of three; all five filed, so no verdict was lost.
+
+OBJECT resolved. Shklovsky F3 (blocking): at 390 the duplicate-clip state drew Overlay 1's segments over the Main bar. Measured: the Overlay 1 bar was 15 px from the pane top while its row started at 51 px. Cause: the track rows were flex items in a fixed-height lanes pane, so they shrank when the chip rows added height, and align-items:center pushed the bar out of its row. Fix: track rows do not shrink (flex-shrink 0) and the lanes pane scrolls. After the fix, Overlay 1's bar sits 5 px below its row top (71 and 76 px) and Overlay 2's at 282 px. Captures: design-panel/evidence/M38/lanes-duplicate-390.png and lanes-duplicate-1280.png. The M37 duplicate claim was wrong: M37 logged "one segment" from the probe text without viewing the capture. M37 is corrected here.
+
+Status clipping (Holmes F6, Bringhurst F3, Cairo F4, Mace F7, Aristotle F6). Measured before: the Find speech status needed 3 lines and showed 2 (clientHeight 34 px, scrollHeight 50 px) at 390 x 844 and at 360 x 800. Fix: the explanation "Silence sections are where the voice detector scored no speech" moved out of the status into a title on the silence card and the silence segment, and the status now reads "Find speech: 1 scene split into 3 speech sections and 4 silence sections." After: 2 lines, no clipping (scrollHeight 34 px) at both sizes. Captures: evidence/M38/status-speech-390.png and status-speech-360.png. Stack height is unchanged (265 px at 390, 229 px at 360).
+
+Resolution of every R14 item:
+- Shklovsky F3 (OBJECT, blocking): ADAPT. Measured above.
+- Status clipping (five seats): ADAPT. Measured above.
+- Krug F6 (overlay row runs into the next lane): ADAPT by the same track-row fix; Overlay 1's row is 206 px with three chip rows and no overlap.
+- Mace F8 and Aristotle F7 (duplicate capture cut at the top): ADAPT. Recaptured with the full Overlay 1 row (evidence/M38).
+- Shklovsky F6, Krug F2 silence legend: ADAPT in part. The explanation is a title on the silence card and segment (hover only; touch has no title).
+- Aristotle F4 and F5 (AGENTS residual; F56 row OPEN): ADAPT. AGENTS states the ten-scene residual; the F56 row is updated below.
+- Holmes F3, Debord F3, Krug F8 (desktop stack scrolled after speech or export): DEFERRED. The scroll to the first silence card is intended (line 1415). Owner may choose to keep the first card in view.
+- Cairo F3, Krug F7 ("N not played" is text, not linked to its chips): DEFERRED. Needs a link design.
+- Cairo F7 (queue folded, status still says choose how to add): DEFERRED. The mode row is one tap away in the folded queue.
+- Bringhurst F2 (queue fade falls below the stack edge at 390): DEFERRED. Visible but not blocking; measured by eye only.
+- Debord F5, Shklovsky F2 (no tolerance shown with the export lengths): DEFERRED. The 0.1 s criterion is the dispatcher's, and its display is a design decision.
+- Debord F7 (playhead and burned-in timecode not reconciled): DEFERRED. Needs its own measurement.
+- Debord F8, Cairo F5 (control rows under each clip; partly covered clip at 0 s and 2 s not captured): DEFERRED.
+- Holmes F5, Mace F9, Shklovsky F5, Aristotle F8 (a different-source overlay plays only over Main of its own source): DEFERRED to the owner. Measured limit in M37. The stored placement model is not built.
+
+Export records. The ledger row F56 is closed against the 0.1 s criterion from M35 on. Runs since then: phone harness +0.09 s (M36, M37, M38), desktop harness +0.01 s (M37) and +0.07 s (M38). The M35 line "largest +0.067" is for the six ten-scene runs only; the phone harness runs are separate. Measured spread on the ten-scene runs remains +0.006 to +0.067 s.
+
+Regression after the fixes: measure-states phone 15 of 15, zero overflow, under-44, tiny text and page errors; desktop 15 of 15, same zeros. check_floor PASS.

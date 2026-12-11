@@ -59,8 +59,8 @@
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
-  .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);}
-  .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;}
+  .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);overflow-y:auto;}
+  .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .track-note{display:block;font-weight:400;}
@@ -1409,7 +1409,7 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are where the voice detector scored no\u00a0speech." : ""}`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}.`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
   document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
@@ -1837,6 +1837,7 @@ function SceneCard(scene, index) {
   return (
     <div
       class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""}`}
+      title={scene.isSilence ? "Silence: the voice detector scored no speech here" : ""}
       draggable="true"
       style={`border-left:4px solid ${colorFor(scene)}`}
       onclick={() => selectScene(scene.id)}
@@ -1898,7 +1899,7 @@ function Timeline() {
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
-          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence" : ""} style={`width:${w}%; background:${bg}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
+          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={s.isSilence ? "Silence: the voice detector scored no speech here" : ""} style={`width:${w}%; background:${bg}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
       <div class="timeline-labels">
