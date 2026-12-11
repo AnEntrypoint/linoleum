@@ -1020,3 +1020,31 @@ F38 (the monitor below the stack on the phone), measured with probe-f38 on the e
 The stack is sized to the viewport (209 to 625 px) and scrolls inside itself, so the monitor stays on screen in the loaded states too (the stack is 332 to 360 px tall in the speech state, and the monitor is at 541 to 727 px at 390 by 844).
 
 F38 CLOSED without a layout change: the monitor is on screen on every phone size measured, so the concern (that it sits below the stack and out of sight) does not hold for this build.
+
+## Decision Record, M22 (resolution of panel round R4). Written before the move.
+
+Round R4 (eight seats, each verdict on disk under design-panel/R4/): seven OBJECT, one ACCEPT (Shklovsky). Not quiet. Each finding resolved below as ADAPT, SCRAP or OVERRULE, with the premise measured where refused.
+
+Premises measured (1280 by 800 and 390 by 844, one file waiting, one scene, probe-r4):
+- Queue (1280): the queue box is 119 to 391 px; its file row is at 411 to 540 px, below the box's bottom edge, so the box's own scroll clips it (elementFromPoint at the row buttons returns the card below, outside the box). The card (399 to 555) is not painted over the row.
+- Queue (390): the queue spans 253 to 513 px inside a stack pane of 209 to 569 px. The first card starts at 521 px, so about 48 px of it is in the pane, and the screenshot shows about 10 px after the status row. The file row (423 to 504) is clear.
+
+Resolutions:
+R4-1 Queue crowding and clipping (Krug F3 and F4, Holmes F3, Mace F4 and F5, Cairo F3, Debord F4, Bringhurst F1, Shklovsky F3 and F5): ADAPT. The mode descriptions go in a details element that is open only while no scene exists, so a waiting file's row stays inside the queue's own scroll area and the stack keeps a card on screen. Shklovsky F3 (the stack paints over the buttons): OVERRULE in its wording, the premise is refused at 1280 by the geometry above (the row is clipped by the queue's box), and the fix is the same.
+R4-2 Toggle reads as a state (Krug F5): ADAPT. The button says Leave out or Put back, and aria-pressed is removed (a verb label must not also carry a pressed state).
+R4-3 Silence cards share the scene card's four-button grid (Shklovsky F4, carried from R3 F3): ADAPT. A silence card shows two actions in one row (Leave out or Put back, Remove); the overlay copy buttons are not offered for silence. Premise: the card markup is one function (SceneCard), so every card had the same four buttons.
+R4-4 Touch users cannot reorder (Holmes F2): ADAPT. Each card gets Move up and Move down buttons (44 px) that call moveScene with the neighbour's id; the footer names them. Premise: reorder is HTML5 drag only (index.html:1786 to 1792) and the Alt+Up and Down hint is hidden under 719 px (.keys).
+R4-5 Overlay is not defined on the Scenes tab (Holmes F4): ADAPT. The footer's first sentence reads "Overlay 1 and 2 play over Main."
+R4-6 The phone tab's "+1" has no word (Bringhurst F4): ADAPT. The tab reads "Scenes N · 1 waiting" if it fits the tab at 390 px; re-measured after the change.
+R4-7 The playhead covers the first glyph of the origin label (Bringhurst F2): ADAPT. The origin label has 4 px of left padding. Premise: the playhead is at 379 px and the label starts at the same x.
+R4-8 "found no speech in" reads as quiet (Aristotle F5): ADAPT. The sentence reads "Silence sections are where the voice detector scored no speech." Premise: the wording is at index.html:1395.
+R4-9 A 0.3 s silence segment shows no word (Debord F5): OVERRULE. Premise measured in the render: the segment is about 4 px wide, so no word fits; the stack card for the same section carries the word "silence".
+R4-10 Running text at 12 px (Bringhurst F5): OVERRULE. 12 px is the floor the check_floor script enforces, and the floor holds at 12 of 12 at 360, 390 and 430 px; 13 px would reflow the phone layout for no measured gain in the floor.
+R4-11 Export length at ten scenes (Debord F1, Cairo F2): MEASURE, then decide. The premise is one measured run: 33.06 s on desktop and 33.19 s on phone against a 33.2 s total. The decision is taken after three runs at ten scenes (see the next measurement section).
+R4-12 "Real speech" for the F26 sample (Aristotle F4): ADAPT. The F26 record says synthetic speech (piper TTS), since the sample is synthetic speech.
+R4-13 F52 closed without a measured short clip (Aristotle F3, Holmes F5, Mace F6): ADAPT. The render is measured with a 0.3 s overlay clip: its drawn box, its effective hit box, and the hit test at the extension's edge. F52 stays open until that measurement shows the 44 px hit area.
+R4-14 The 22 px extension overlaps a neighbouring clip (Aristotle F6): ADAPT. The overlap is written into AGENTS.md with the rule that the later clip in document order takes the overlap.
+
+Frontier effect: opens F58 (round R4 blocking items, resolved by R4-1 to R4-8 and R4-12 to R4-14, measured in the next section) and keeps F56 and F52 open until their measurements.
+Anchors: Rule Ten Principles (less but better: the description folds rather than being removed); Critic Krug (a waiting file must be seen); Critic Shklovsky (the silence card is a different thing, so it looks different).
+Mode field: Advanced pole for the queue and the card actions (every action reachable and seen on a phone). Acceptable pole: each action reachable by its own control, the visible state is the label.
