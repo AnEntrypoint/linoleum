@@ -1687,3 +1687,36 @@ Overlay placement, chosen by measurement. Candidates, against the Main scenes' c
 Choice: A, with the chip label of the candidate's unplaced state (this record). Its span and controls are measured in the overlay probe above.
 
 Export and AGENTS: the export set (M42, M43) and the two-mechanism AGENTS bullet (M44) are on main; AGENTS is 29905 bytes after the trims in this record (the trimmed bullets are the header, the keydown and B/C composition bullets, and the Trim-handle bullet, with the same rationale).
+
+## Decision Record, M46 (round R18 quiet; the shipped build's twenty exports; the post-R18 fixes)
+
+R18 (whole round, commit 54970f9, design-panel/R18): eight verdicts, all ACCEPT, none blocking. R18 is quiet, the first quiet round. The R17 blocker (the export residual) measured inside 0.1 s on the R18 renders (phone -0.04 s, desktop -0.05 s; sequential runs, one per viewport). The stop test needs a second consecutive quiet round, so R19 runs next.
+
+Changes after R18, in this commit:
+- Find speech makes the first new silence card the active scene and scrolls it into view (speechSplitEdit). Measured with probe-items.js on a stack with the speech scene first: before the change, the Trim card (Scene 1 of 12) sat above the stack (top -126 px at 390, -137 px at 1280) and the silence card was in view; after the first version (Trim active only) the silence card was off-screen; after this change the active silence card is in view at both sizes (Scene 3 of 12, top 334 px at 390, 448 px at 1280) and its note is visible. Correction: M45 traded away the first silence card's view (Holmes R18 F6, Shklovsky R18 F3), and this change restores it.
+- The unplaced chip's "not played" label is one line (white-space nowrap) (Holmes R18 F7).
+- The scene-pane note reads "Overlay clips play over Main scenes of their own source" (Aristotle R18 F4). The earlier wording said Overlay 1 and 2 play over Main, which is the cross-source claim the placement rule does not make.
+- The export status states whether the file is within 0.1 s of the edit, or how far off it is (Debord R18 F3). The status now reads, for example, "File is 0:33.31 long; the edit is 0:33.35, within 0.1 s."
+
+Final acceptance on the shipped build (the 30 Hz gate of M42 and the M44 absorb on main; measure-states-precise.js; file minus edit from ffprobe; edit lengths 33.1920 s desktop, 33.3524 s phone; zero page errors in all twenty):
+- Desktop, ten sequential runs: -0.061, -0.032, -0.024, -0.035, -0.059, -0.042, -0.024, -0.036, -0.039, -0.058 s.
+- Phone, ten sequential runs: -0.041, -0.023, -0.026, -0.025, -0.024, -0.045, -0.048, -0.035, -0.022, -0.044 s.
+- Worst |deviation| 0.061 s. Every run is inside 0.1 s. The absorb shortens each scene's tail by any overrun, so the shipped build sits slightly short; the earlier set (M43, before the absorb) was -0.073 to +0.021 s. AGENTS now carries this range.
+
+Commit naming: the 30 Hz stall fix is pushed as 9a1fca7 with the title "(M42, F56)". This record calls it M43, because the M42 number was taken by another lane's audit record on main (0b47acf, 2ddd37d). Record M43 is the measured fix; this is its only label change.
+
+Overlay placement (M45, kept): source-time matching. Not changed in this round.
+
+Deferred, non-blocking, with reasons (R18 verdicts in design-panel/R18):
+- The queue runs under the monitor at 390 and its nature.webm row is cut (Bringhurst R18 F3). A layout change; not made here.
+- "sections." stands alone on line 2 of the Find speech status at 390 (Bringhurst R18 F4). Wording; not made here.
+- The Trim pane at 390 shows only the In row above the status line; Out, Reset trim and Preview clip sit below the fold with no scroll cue (Bringhurst R18 F5).
+- Overlay actions (copy, Leave out, Remove, move) write no status line (Cairo R18 F9); the Overlay 2 chip row sits below the fold at 390 until the pane is scrolled, with the fade as the only cue (Holmes R18 F7, Mace R18 F3).
+- Partly covered clips at 0 s and 2 s are not captured (Cairo R18 F6).
+- The absorb shortens a scene by its overrun without a status note (Shklovsky R18 F5). The owner decides whether to say so.
+
+Open ruling for the dispatcher: the dispatcher's order was option (b) first and option (a) only as a fallback. Another lane landed option (a) on main as 5744f89 (M44, "absorb the export scene-end overrun into the following scene") after the (b) fix. (b) alone passed the twenty-run test (-0.073 to +0.021 s, M43), so (a) is not needed for the criterion. It is still on main. Reverting it is a one-commit change; it has not been reverted here, because it is another lane's commit and the dispatcher has not ruled on it. The shipped numbers above include it.
+
+Overlay placement, option B (sequence-anchored, not run): reasoned, not measured. It would play the clip over whatever Main scene sits at its anchor, which breaks the own-source rule.
+
+Stop test after R18: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET for R14, R15, R17 (objections), MET for R18 (no blocking item). S3 NOT MET (one quiet round; R19 needed). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
