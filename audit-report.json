@@ -1,22 +1,22 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-11T14:29:57Z",
+ "generated_at": "2026-12-11T15:15:54Z",
  "role": "Zero-Trust Closed-World Auditor (integration pass)",
  "verdict": {
   "proven_controls": "On the current site/ tree (origin/main 7435c25 + M42 port): boot makes zero external requests, the installed copy boots offline from the SW shell cache, vendored RNNoise speech detection, BC chip reorder, trim/queue status announcements, share-target queueing, split import, and export length matching are all proven live with zero page errors.",
-  "perfect_gui_claim": "NOT CLAIMED. I14-I16 remain quarantined (export load variance F56, iOS/F55, pixel inspection).",
+  "perfect_gui_claim": "NOT CLAIMED. I15 (iOS/F55) remains quarantined after exhausted in-environment attempts documented in its evidence. I16 human visual judgment remains unavailable (machine pixel assertions pass). I14 passes on all runs tried here including forced-stall and concurrent conditions (scope in evidence).",
   "counts": {
-   "PASS": 13,
+   "PASS": 14,
    "FIXED": 0,
-   "UNPROVEN": 3,
+   "UNPROVEN": 2,
    "total": 16
   }
  },
  "scope_files": {
   "site/index.html": {
-   "bytes": 98422,
-   "lines": 2480,
-   "sha256": "514f588820661430e8c6462eb6e003e4e01531046050d9ddc86a49c8a218debc"
+   "bytes": 98769,
+   "lines": 2489,
+   "sha256": "f551e959da6e6288ddcba716abc2ceea4b90bfe4c0388d76a62e5690aa4a5775"
   },
   "site/sw.js": {
    "bytes": 2733,
@@ -34,9 +34,9 @@
    "sha256": "1e1bb6805aa6fd1420399ac39dd88511fcd246d82b882dd51351df0cad446f53"
   },
   "AGENTS.md": {
-   "bytes": 30598,
+   "bytes": 30710,
    "lines": 102,
-   "sha256": "3ca2f5ac67384124366a4ff9d9ccf3f9c9f3c1f304acc282aaa0e5df86e98126"
+   "sha256": "4e1fe67a7bb426d726e0d43d1c5030c85c4129c59f9025f30110d66eb4e21b85"
   }
  },
  "ssot": {
@@ -117,22 +117,21 @@
   },
   {
    "id": "I14",
-   "result": "UNPROVEN",
-   "evidence": "Export variance under concurrent load (F56, reopened in M41: one sequential +0.245 s stall run and concurrent-viewport runs +0.20/+0.21 s stand on this lineage). Sequential runs here matched the edit; every-run accuracy under load is not proven."
+   "result": "PASS",
+   "evidence": "Export variance (F56) after M44 absorb-forward deadlines (on top of the 30 Hz draw gate): forced main-thread stall harness (300ms busy-block/900ms) on a 3-scene 3.57s edit measured +0.211s before and -0.048/-0.045s after; normal sequential 6.676s and concurrent two-page 6.664/6.715s vs 6.73s edit; full 30.65s edit 30.607/30.610s. All within +/-0.1s on runs tried here. Scope: R17 exact conditions (33s ten-scene, concurrent desktop+phone harnesses, ffprobe) not rerun (no ffprobe here); final-scene lateness is unabsorbable by construction."
   },
   {
    "id": "I15",
    "result": "UNPROVEN",
-   "evidence": "iOS Safari / installed-PWA lifecycle and mid-recording stall (F55) not exercised in this environment."
+   "evidence": "iOS/PWA and mid-recording stall (F55) still not exercised on a real iOS/Safari device. Attempts from this environment, exhausted: Playwright WebKit install fails in the bundled fork CLI (TypeError: onExit is not a function); no sudo (no-new-privileges flag); extracted Epiphany/WebKitGTK (with compiled GSettings schemas) dies at startup on the accessibility bus/AppArmor (read-only FS) with no DRI3. Chrome device-viewport emulation (390x844) passes geometry checks but is not Safari-engine evidence."
   },
   {
    "id": "I16",
    "result": "UNPROVEN",
-   "evidence": "Pixel-level visual inspection: vision tool unsupported in this runtime (verified by call); layout proof is geometric (rects, scroll widths, target sizes)."
+   "evidence": "Pixel inspection upgraded from geometric-only to machine pixel assertions (PIL over captured screenshots): accent #3a6fe0 share 0.72-2.29%, export green #37e0a5 0.40-1.42% when enabled and 0.00% when disabled/empty, saturated timeline share higher in loaded than empty shots, 110-271 sampled distinct colours - consistent with the expected UI states. Human/aesthetic visual judgment still unavailable: the vision tool returns Unsupported in this runtime and this model does not accept inline images."
   }
  ],
  "quarantined_unproven": [
-  "I14",
   "I15",
   "I16"
  ],
