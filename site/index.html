@@ -1566,6 +1566,9 @@ async function exportVideo() {
   const finished = new Promise((resolve) => { recorder.onstop = resolve; });
 
   let recording = false;
+  let carryOverrun = 0;
+  let lastSceneStart = 0;
+  let lastSceneTarget = 0;
 
   try {
     let totalDur = 0;
@@ -1576,7 +1579,10 @@ async function exportVideo() {
     for (const scene of list) {
       const src = sourceFor(scene);
       if (!src) continue;
-      if (recording) recorder.pause();
+      if (recording) {
+        recorder.pause();
+        if (lastSceneStart) carryOverrun = Math.max(0, (performance.now() - lastSceneStart) / 1000 - lastSceneTarget);
+      }
 
       if (exportVideoEl.src !== src.url) {
         exportVideoEl.src = src.url;
@@ -1606,8 +1612,11 @@ async function exportVideo() {
 
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
+      const targetDur = Math.max(0, sceneDur - carryOverrun);
+      lastSceneStart = sceneStart;
+      lastSceneTarget = targetDur;
 
-      const sceneDeadline = sceneStart + sceneDur * 1000;
+      const sceneDeadline = sceneStart + targetDur * 1000;
       await new Promise((resolve) => {
         let ended = false;
         let cancelWatch = () => {};
