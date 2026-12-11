@@ -1455,3 +1455,22 @@ Resolved in this entry: R12 F3 (controls, probed); R12 F7 (duplicate-safe lane, 
 Open and deferred, with reasons: F56 (the export criterion; the user decides); the tab label wrap (Bringhurst, Krug, Mace); the first card's action row and title at the stack foot (Krug, Shklovsky, Holmes, Mace); the queue cap with no fade (Bringhurst); the status does not name the waiting file (Shklovsky, Aristotle); the stack moves when a status wraps (Shklovsky); the silence label at 56 px is not exercised by any render (Mace).
 
 Stop test after R13: S1 NOT MET (F56, open pending the user's decision). S2 NOT MET (Debord and Mace object on the export criterion). S3 NOT MET (R12 and R13 were not quiet; R12 had Cairo, Debord and Mace objections, R13 had Debord and Mace). S4 MEASURED (M6). S5 NOT MET (F56 open, not declined).
+
+## Decision Record, M35 (export frame timing diagnosed and fixed; F56 measured against the 0.1 s criterion)
+
+Diagnosis. (1) Pause and resume are not the cause. A four-variant test (canvas plus oscillator, 6 s of wall time, zero or nine MediaRecorder pauses of 150 ms, with and without audio) gave files 0.06 s short of the wall time in every variant; the paused time was excluded to within 10 ms. (2) Instrumenting the real export (request interception in memory, no repo copy; the instrumentation is in the scratchpad harness) showed each scene's hold ended 4 to 35 ms after its wall-clock deadline. The hold was gated by requestAnimationFrame, so it ended on the first frame after the deadline, and the recorded span of each scene exceeded its duration by the same amount: 149 ms summed over ten scenes. (3) Some scenes also reached their out point after the wall-clock deadline, because the media clock ran slightly slower than the wall clock (scene 9 of the 46 s edit took 12.025 s of wall time for 12.008 s of media). The hold could not shorten that.
+
+Fix. Each scene now ends at min(its wall-clock deadline, its out point). Both paths call one guarded endScene, which pauses, holds the last frame, and resolves on a timer set to the deadline. The boundary watcher is cancelled when the scene ends. The clock wait before each scene is unchanged, so the M18 lead fix holds.
+
+Measured (probe-multi, file length by ffprobe, exact length from the trimmed lengths, 46.048 s for the ten-scene edit):
+| Export | Before this change (M31 hold) | After this change |
+|---|---|---|
+| ten scenes, 1280 | +0.031, +0.071, +0.058 (M31 frame hold); -0.026, +0.061, +0.115 (timer hold, before the deadline end) | +0.006, +0.067, +0.007 |
+| ten scenes, 390 | +0.011, -0.003, +0.044 (M31) | +0.007, +0.059, +0.060 |
+| street as-is, 1280 (exact 12.008 s) | -0.035, -0.034 (M31) | -0.035, -0.029 |
+
+Result for the six ten-scene runs: all within 0.1 s (largest +0.067 s, smallest +0.006 s). F56 is closed against the 0.1 s criterion on these runs. The residual of about +0.06 in three runs has no isolated cause; the instrumented run after the change was within 0.003 s.
+
+Not changed, and recorded. Single-scene exports still lack about 0.03 s: each scene skips its first frame, since the clock wait is one frame, and the file starts at recorder start. The content loss (one frame per scene start) is accepted to keep the M18 lead fix.
+
+Instrumented run after the change: scene lateness 0 to 36 ms, file 46.051 s (edit 46.048 s).

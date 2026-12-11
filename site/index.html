@@ -1586,8 +1586,26 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
 
+      const sceneDeadline = sceneStart + sceneDur * 1000;
       await new Promise((resolve) => {
-        watchSceneBoundary(exportVideoEl, scene, {
+        let ended = false;
+        let cancelWatch = () => {};
+        const endScene = () => {
+          if (ended) return;
+          ended = true;
+          cancelWatch();
+          exportVideoEl.pause();
+          let holding = true;
+          const holdLastFrame = () => {
+            if (!holding) return;
+            drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
+            requestAnimationFrame(holdLastFrame);
+          };
+          holdLastFrame();
+          setTimeout(() => { holding = false; resolve(); }, Math.max(0, sceneDeadline - performance.now()));
+        };
+        setTimeout(endScene, Math.max(0, sceneDeadline - performance.now()));
+        cancelWatch = watchSceneBoundary(exportVideoEl, scene, {
           onFrame: async () => {
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
             const sceneElapsed = (performance.now() - sceneStart) / 1000;
@@ -1597,15 +1615,7 @@ async function exportVideo() {
       state.status = `Rendering video: ${state.exportProgress}%`;
             render();
           },
-          onBoundary: () => {
-            exportVideoEl.pause();
-            const holdLastFrame = () => {
-              drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
-              if ((performance.now() - sceneStart) / 1000 >= sceneDur) resolve();
-              else requestAnimationFrame(holdLastFrame);
-            };
-            holdLastFrame();
-          },
+          onBoundary: endScene,
         });
       });
 
