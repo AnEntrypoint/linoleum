@@ -286,12 +286,16 @@ function undo() {
   if (!canUndo()) return;
   historyIndex--;
   applyHistorySnapshot(history[historyIndex]);
+  state.status = "Undid the last change.";
+  render();
 }
 
 function redo() {
   if (!canRedo()) return;
   historyIndex++;
   applyHistorySnapshot(history[historyIndex]);
+  state.status = "Redid the last change.";
+  render();
 }
 
 function canvasRatioValue() {
@@ -874,6 +878,7 @@ function removeScene(id) {
   if (state.activeSceneId === id) {
     state.activeSceneId = state.order[0] || null;
   }
+  state.status = "Scene removed from the stack.";
   render();
 }
 

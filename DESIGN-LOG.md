@@ -1746,3 +1746,25 @@ Open for the dispatcher: option (a) is on main as 5744f89 (M44, another lane). T
 Stop test after R19: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET (R14, R15, R17 and R19 each had objections; R18 had none). S3 NOT MET (R18 quiet, R19 not; the next two quiet rounds count from R20). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
 
 Next: R20 renders and round on the commit that holds this record.
+
+## Decision Record, M48 (round R20 quiet on its first count; the undo status; the deferred items)
+
+R19 (commit 9102f17 build, renders m48) verdict in M47: not quiet. R20 (commit 324ff27 build, renders m49, design-panel/R20): all eight seats ACCEPT, no blocking item. R20 is the first of the two quiet rounds the stop test needs. The R20 verdicts resolve the R19 blocking defect on every seat's probe: each overlay button sits inside the lanes pane at 390, 360 and 1280 (rightmost 365, 310 and 708 px against panes of 390, 360 and 960 px; pane scrollWidth equals clientWidth).
+
+R20 export figures on the 324ff27 build (ffprobe against the edit): phone 33.308 s against 33.352 s (-0.044 s); desktop 33.163 s against 33.192 s (-0.030 s). Both inside 0.1 s; with the earlier M46 and R19 figures the twenty-run band stays -0.061 to -0.022 s.
+
+Changed after R20 (in this commit):
+- Undo and redo write a status line, "Undid the last change." and "Redid the last change." Measured (probe-undo.js, 1280): a copy reads "Copied to Overlay 1 as clip 1" with one overlay chip; undo reads "Undid the last change." with zero chips; redo reads "Redid the last change." with one chip. Before: undo and redo set no status, so the copy line stayed on screen after the clip was gone (Shklovsky R20 F5, Cairo R20 F12).
+- Removing a scene writes "Scene removed from the stack." Before: no status. A removal can leave an overlay clip not played (Cairo R20 F12); the track label still states the count, so this line states only the removal itself.
+- Captured for the record: design-panel/evidence/M47/lanes-overlay-390-scrolled.png (Aristotle R20 F4; the lanes pane scrolled to the Overlay 1 row at 390).
+
+Deferred, non-blocking, with reasons:
+- The lanes fade (28 px, line 65) covers the bottom of the lanes pane, so the Overlay 2 label and a wrapped Remove at 360 sit under it until the pane is scrolled (Aristotle R20 F5, Shklovsky R20 F6, Debord R20 F5, Holmes R20 F9, Krug R20 finding 3). The pane's chip rows exceed its height at 390 and 360 (336 px in 237 px; 384 px in 207 px). Shortening the fade or the rows is a layout change; it is recorded, not made.
+- Overlay controls are numbered rows under the track, not under each clip's bar (Debord R20 F4, R19 F6 remainder). A layout change.
+- Partly covered clips at 0 s and 2 s are not captured (Cairo R20 F6, R18 F6).
+- The concurrent desktop-plus-phone export pair (Mace R20 F5, R19 F6): the dispatcher's criterion names ten sequential exports per viewport; a concurrent pair is not part of that criterion and is not run.
+- The queue runs under the monitor at 390 and the Trim pane shows only the In row above the fold (Bringhurst R20 F3, F5; R18 F3, F5). Layout changes.
+- carryOverrun shortens a scene's tail with no status note (Shklovsky R20 F4, Cairo R19 F4). Owner ruling below.
+- Option (a) stays on main as 5744f89 (M44). The dispatcher ordered (b) first with (a) as fallback. The twenty-run criterion holds without the absorb (M43: -0.073 to +0.021 s) and with it (M46: -0.061 to -0.022 s). The ruling is still needed; the code has not been reverted here.
+
+Stop test after R20: S1 NOT MET (the deferred items above are open, not declined). S2 NOT MET (R14, R15, R17, R19 each had blocking objections; R18 and R20 had none). S3 NOT MET (one quiet round so far, R20; R21 must also be quiet). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
