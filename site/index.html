@@ -153,9 +153,9 @@
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  .import-queue > .scroll-cue{display:none;position:sticky;bottom:0;background:var(--panel2);}
+  .import-queue{border-bottom:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel2);min-height:0;max-height:45%;overflow:hidden;}
+  .queue-scroll{display:flex;flex-direction:column;gap:6px;padding:8px;min-height:0;overflow-y:auto;}
   .import-queue[data-more="1"] > .scroll-cue{display:block;}
-  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);min-height:0;max-height:45%;overflow-y:auto;}
   .queue-list{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;padding:6px 0 20px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);}
   .mode-keys{margin:0;padding:0;list-style:none;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:2px;}
   .tab-main{white-space:nowrap;}
@@ -266,7 +266,8 @@ function captureHistoryIfChanged() {
   const snap = snapshotUndoSlice();
   const json = JSON.stringify(snap);
   if (json === lastSnapshotJSON) return;
-  state.exportCuts = {};
+  const prevEdit = history[historyIndex];
+  if (!prevEdit || JSON.stringify([prevEdit.scenes, prevEdit.order, prevEdit.tracksBC]) !== JSON.stringify([snap.scenes, snap.order, snap.tracksBC])) state.exportCuts = {};
   const cloned = JSON.parse(json);
   history.splice(historyIndex + 1);
   history.push(cloned);
@@ -287,13 +288,14 @@ function applyHistorySnapshot(snap) {
     ? JSON.parse(JSON.stringify(snap.tracksBC))
     : { B: { scenes: [], order: [] }, C: { scenes: [], order: [] } };
   lastSnapshotJSON = JSON.stringify(snap);
+  state.exportCuts = {};
   render();
   restoringHistory = false;
 }
 
 function cutNote(scene) {
   const c = (state.exportCuts || {})[scene.id];
-  return c === undefined ? null : <div class="cut-note">{`Shortened ${c.toFixed(2)} s at export`}</div>;
+  return c === undefined ? null : <div class="cut-note">{`Shortened ${c.toFixed(3)} s at export`}</div>;
 }
 function sceneFileName(scene) {
   const src = scene && sourceFor(scene);
@@ -1675,7 +1677,7 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
       const targetDur = Math.max(0, sceneDur - carryOverrun);
-      if (sceneDur - targetDur >= 0.005) cuts[scene.id] = sceneDur - targetDur;
+      if (sceneDur - targetDur >= 1 / 30) cuts[scene.id] = sceneDur - targetDur;
       lastSceneStart = sceneStart;
       lastSceneTarget = targetDur;
 
@@ -1758,7 +1760,7 @@ async function exportVideo() {
   const edited = fileSeconds != null
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
-  state.status = worst ? `${edited} ${cutList.length} shortened; largest cut ${cuts[worst.id].toFixed(2)} s on scene ${list.indexOf(worst) + 1}.` : edited;
+  state.status = worst ? `${edited} ${cutList.length} shortened; largest cut ${cuts[worst.id].toFixed(3)} s on scene ${orderedScenes().indexOf(worst) + 1}.` : edited;
   state.exportCuts = cuts;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
@@ -2282,33 +2284,35 @@ function ImportQueue() {
   if (!state.importQueue.length) return null;
   return (
     <section class="import-queue" aria-label="Files waiting to be added">
-      <details class="queue-files" open={!orderedScenes().length}>
-        <summary>{`Waiting files (${state.importQueue.length}): choose how to add`}</summary>
-        <ul class="mode-keys">
-          {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
-        </ul>
-        {state.importQueue.length > 1 && (<div class="queue-head">
-          <div class="queue-all">
-            <span class="queue-all-label">Add all as</span>
-            {IMPORT_MODES.map(m => (
-              <button class="mode-btn" title={m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+      <div class="queue-scroll">
+        <details class="queue-files" open={!orderedScenes().length}>
+          <summary>{`Waiting files (${state.importQueue.length}): choose how to add`}</summary>
+          {state.importQueue.length > 1 && (<div class="queue-head">
+            <div class="queue-all">
+              <span class="queue-all-label">Add all as</span>
+              {IMPORT_MODES.map(m => (
+                <button class="mode-btn" title={m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+              ))}
+            </div>
+          </div>)}
+          <div class="queue-list">
+            {state.importQueue.map(item => (
+              <div class="queue-row">
+                <div class="queue-name" title={item.name}>{item.name}</div>
+                <div class="queue-modes">
+                  {IMPORT_MODES.map(m => (
+                    <button class="mode-btn" title={m.desc} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
+                  ))}
+                  <button class="mode-btn remove" title="Remove this file from the queue" onclick={() => dropImport(item.id)}>Remove</button>
+                </div>
+              </div>
             ))}
           </div>
-        </div>)}
-        <div class="queue-list">
-          {state.importQueue.map(item => (
-            <div class="queue-row">
-              <div class="queue-name" title={item.name}>{item.name}</div>
-              <div class="queue-modes">
-                {IMPORT_MODES.map(m => (
-                  <button class="mode-btn" title={m.desc} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
-                ))}
-                <button class="mode-btn remove" title="Remove this file from the queue" onclick={() => dropImport(item.id)}>Remove</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </details>
+          <ul class="mode-keys">
+            {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
+          </ul>
+        </details>
+      </div>
       <div class="scroll-cue" aria-hidden="true">More below ↓</div>
     </section>
   );
@@ -2411,13 +2415,13 @@ function render() {
 }
 
 function syncScrollCues() {
-  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".import-queue"]]) {
+  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".queue-scroll"]]) {
     const pane = document.querySelector(paneSel);
     const sc = document.querySelector(scrollSel);
     if (pane && sc) pane.dataset.more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 2 ? "1" : "0";
   }
 }
-document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("import-queue")) syncScrollCues(); }, true);
+document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("queue-scroll")) syncScrollCues(); }, true);
 
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");

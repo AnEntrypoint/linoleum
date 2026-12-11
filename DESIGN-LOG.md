@@ -1869,3 +1869,37 @@ Stop test (before R24):
 - S3 Two consecutive quiet rounds: not met (R22 not quiet; R23 not quiet). R24 and R25 must both be quiet.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: the same items as S1. Met for R23's list; R24 pending.
+
+## Decision Record, M53 (round R24 not quiet: five OBJECTs; the ADAPTs, their measurements, and the DEFERRED items; the stop test before R25)
+
+Round R24 (commit 379af2b, design-panel/R24): OBJECT, Bringhurst, Cairo, Debord, Holmes, Krug. ACCEPT, Aristotle, Mace, Shklovsky. The seats were launched twice by a script fault (a fire-and-forget launch, then a relaunch), so five wrote two verdicts; the files on disk hold the later verdict, and they match the counts above.
+
+Corrections to M52: the phone export deviation there was -0.025 s (33.325 against 33.35 s), not -0.072 s. The cut floor in M52 dropped any cut under 0.005 s; it did not drop only exact zeros. M53 replaces the floor with one frame (1/30 s).
+
+ADAPTs (applied in one push; renders m58 on this commit, 390, 1280 and 360):
+- Status and card numbering (Holmes F4, Cairo F2, Debord F4, Shklovsky F4): the status now numbers the largest cut in card order (orderedScenes), with three decimals, and each card shows the same figure. Measured after export: 390 status "largest cut 0.048 s on scene 5", card "Scene 5 · street.webm | Shortened 0.048 s at export"; 1280 "largest cut 0.044 s on scene 6", card "Scene 6 | Shortened 0.044 s"; 360 "largest cut 0.071 s on scene 5", card "Scene 5 | Shortened 0.071 s". The 390 status reads in full on two lines (statusScrollW 366 equals statusClientW 366; 360 336 and 336; 1280 1256 and 1256).
+- Cut tags cleared only by edits (Cairo F3, Debord F3, Krug F3): captureHistoryIfChanged clears them only when scenes, order or overlay tracks change, so a card click or Play keeps them; applyHistorySnapshot clears them on undo and redo. Measured at 390: cut-note count equals the status count after export (4 and 4); after a card click it stays 4; after Undo 0; after Redo 0. The restored stack does not get the old tags back, by design.
+- Sub-frame cuts (Krug F4, Cairo F6): cuts under one frame (1/30 s) are neither applied to the card nor counted. Measured in m58 at 390: the smallest reported cut is 0.034 s, which is above 1/30 s. Timing is unchanged: the threshold only controls what is reported, and the export still uses carryOverrun for every scene.
+- Import queue (Bringhurst F3, Krug F5, Cairo F4, Holmes F8, Mace F4, Debord F8): the file rows and "Add all as" now sit above the mode legend, inside a .queue-scroll that scrolls, and the "More below" cue is outside the scroller, so it covers no text. Measured at 390 with two files waiting: first file row at y 328, cue at y 388 to 412, box bottom 413, data-more 1. The second row is clipped by the scroller, not hidden under the cue. Measured at 360: the same layout; phone360-queue-02.png shows "Add all as", the first row with its mode buttons, and the cue in its own band.
+- Playhead over the chip number (R23 carry-over): unchanged from M52; the chip number starts 6 px clear of the 0 s playhead at 390 and at 1280.
+
+DEFERRED (with the measured reason):
+- Overlay audio doubles the copy's sound (Holmes F2, Krug F2, Debord F5): measured. The same 16 s kitchen clip exported with a full-length overlay copy averages -11.9 dB mean, and without it -14.8 dB: +2.9 dB, not the +6 dB of a perfect sum, and both peaks reach 0.0 dB, so the mix clips. Overlay tracks B and C keep their own audio path by design (AGENTS: each gets its own gain node). Whether an overlay copy should be silent by default or carry its own level is a product decision for the owner. Not changed here.
+- carryOverrun (F56): the owner ruling is still open; carryOverrun is unchanged.
+- Concurrent band in AGENTS (Mace F8, Debord F6, Cairo F8): AGENTS.md is 29993 bytes against the 30000-byte limit, so the band is not added; it is recorded in M49 (-0.086 to -0.015 s).
+
+MEASURED, not changed (the item-7 proof):
+- Overlay visibility (Cairo F5, Holmes F3, Krug F7, Aristotle F3, Mace F5): the 16:9 kitchen monitor could not show the overlay, because a 16:9 source fits the 16:9 canvas the same under cover and contain. A 4:3 test clip (testsrc2, 16 s, silent Opus) with Main set to contain and an overlay copy left at cover shows the difference: at 2 s the overlay frame spans x 106 to 574 and without the overlay x 66 to 614 (design-panel/evidence/M53/fit43-overlay-copy-2s-monitor.png and fit43-no-overlay-2s-monitor.png). The overlay canvas pixel is alpha 255 at 2 s with the copy and 0 without. The overlay draws with its own fit over the Main frame.
+
+DECLINED (with the reason):
+- Uncovered-time capture at 5 s (Mace F5, Shklovsky F4): overlapsOnA plays an overlay only where an enabled Main scene of its source covers it, so at an uncovered time no overlay is drawn and the monitor shows Main alone by rule. Not rendered.
+- Remove button on a second line at 360 (Holmes F8): the chip controls wrap inside the pane by design (M47: every control inside the lanes pane at 390, 360 and 1280).
+
+Twenty sequential exports: not re-run. This round changes no export timing: the floor and the status and tag code only report. The three renders of this commit are inside 0.1 s: phone 33.30 s against 33.35 s (-0.05 s), 1280 33.15 s against 33.19 s (-0.04 s), 360 33.24 s against 33.29 s (-0.05 s). Zero page errors in all three.
+
+Stop test (before R25):
+- S1 Frontier closed or declined: every R24 objection is ADAPTed with a measurement, DECLINED or DEFERRED with its reason, except the overlay-audio decision, which waits for the owner. Not met until that decision.
+- S2 Whole round, every verdict on disk, no blocking item: R24 had blocking items; this round's fixes are measured above. R25 pending.
+- S3 Two consecutive quiet rounds: not met (R23 and R24 were not quiet). R25 and R26 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same items as S1. Not met until the overlay-audio decision.
