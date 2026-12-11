@@ -1092,7 +1092,7 @@ Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale
 | F52 short overlay clip hit area | CLOSED | M21 and the M22 render probe: a 0.3 s clip (10.95 px drawn) has a 54.95 px effective box, and the left, centre and right probes all hit it; the lane's overflow was hiding the extension and was made visible |
 | F54 range-less URL sources keep playback sampling | DEFERRED | the sweep's fallback works (measured), but the timing jitter needs a server with byte ranges; the test server has none. Revisit when a ranged host is used. |
 | F55 split export seek gap | CLOSED | M18, measured |
-| F56 export file length spread (about 0.2 s) | DEFERRED | measured in this move (table above); the status now reports the measured length; a fix needs a per-run cause |
+| F56 export file length (ten scenes: -0.13 to -0.18 s before the M31 hold; -0.00 to +0.13 s after it) | OPEN | measured in M26, M31 and M32; the status reports both lengths; the cause of the residual is not measured |
 | F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
 | F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
 | R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |
@@ -1325,7 +1325,7 @@ Stop test after M27:
 - S4: MEASURED (M6).
 - S5: NOT MET. Debord R8 F2 is DEFERRED, not applied or declined.
 
-Frontier after M27: F56 open (DEFERRED; cause unmeasured; six runs and the per-scene boundary check are recorded). F54 open (DEFERRED). Non-blocking polish DEFERRED as listed in the R8 table.
+Frontier after M27: F56 open (DEFERRED; ten-scene range -0.13 to -0.18 s before M31 and -0.00 to +0.13 s after; cause of the residual unmeasured; six runs and the per-scene boundary check are recorded). F54 open (DEFERRED). Non-blocking polish DEFERRED as listed in the R8 table.
 
 ## Decision Record and measurement, M28 (overlay clips match by source; export lengths to 0.01 s; the shortfall estimated)
 
@@ -1364,7 +1364,7 @@ R9 verdicts (design-panel/R9). Krug ACCEPT (F4 and F5 deferred). Shklovsky ACCEP
 
 Record fixes from R9:
 - Mace F8 misread the AGENTS export line. The M25 phone run was 0.3 s long (file 33.70 s, edit 33.40 s); the sentence "once 0.3 s long" is correct. Not changed.
-- Mace F7 and Aristotle F9: the two viewports' ten-scene totals differ (0:33.35 on the phone, 0:33.19 on the desktop) because the harness's step sequence builds a different stack on each viewport; the two files are not the same edit. The exact length of each stack was not measured. The difference is recorded here, not counted as an export shortfall.
+- Mace F7 and Aristotle F9: the two viewports' ten-scene totals differ (0:33.35 on the phone, 0:33.19 on the desktop) the cause is not measured. The earlier statement that the harness builds a different stack on each viewport is withdrawn in M32: the step-12 scene labels match. The difference is recorded here, not counted as an export shortfall.
 - Aristotle F5: the Frontier after M27 and the F56 row now carry the range: six ten-scene runs at -0.13 to -0.18 s; single-scene runs at -0.05 to -0.09 s.
 - Aristotle F6: the first complete regression pass with the export-status change is m30 (phone and desktop, 15 of 15 each). m28 was the pass before the source match.
 - Aristotle F4, Mace F5: the phone-05a and desktop-05a captures repeat step 05 with the fold closed. They are deferred, not renamed; no new evidence comes from them.
@@ -1393,3 +1393,31 @@ Two-source fixture (kitchen split, street as-is, Overlay 1 = street clip, Overla
 Regression on this build: phone and desktop 15 of 15 states, zero overflow, zero under 44 px, zero tiny text, zero page errors; check_floor PASS (12 of 12 at 360, 390 and 430).
 
 Round R10 (design-panel/R10) was partial: only Debord, Holmes and Cairo judged it (all three before this change). Debord OBJECT (F2, blocking: export shortfall, resolved above by measurement). Cairo OBJECT (F7, blocking: unplaced clip, resolved above). Holmes ACCEPT (F6 non-blocking: resolved above; F4 deferred). Debord F4 and Cairo F4 to F6 (the first card's action row, title wrap, tab label wrap, Split + speech alone on row two) are deferred polish. The other five seats were not launched for R10 and are not counted. Round R11 is the next whole round, on the commit that contains this record, with all eight seats.
+
+## Decision Record, M32 (lane segments by overlap; visible unplaced count; M31 corrections; round R11)
+
+Round R11 (design-panel/R11, on 9b18eea): Krug, Debord, Holmes, Shklovsky, Bringhurst, Mace and Aristotle ACCEPT. Cairo OBJECT, blocking F3: the lane placed an overlay clip by its first frame and hid it when that frame was not covered, but syncTracksBC plays any overlap with an enabled Main scene of its source. A Main in-point moved past a copied clip's start split the two.
+
+| Seat | Finding | Resolution | Measurement |
+|---|---|---|---|
+| Cairo | F3 blocking: lane and playback disagree on a partly covered clip | ADAPT: TimelineTrack draws one segment per overlap (overlapsOnA) at the sequence time where that Main scene shows it, the range syncTracksBC plays | 1280, Main in-point moved to 2 s over a copied clip from 0 s: lane segment at 0%, width 14.3%; playback: Overlay 1 playing at 2.65 s while Main is at 2.9 s. 390 two-source (kitchen Main, street and kitchen overlays): Overlay 1 (street) at 57.1% width 42.9% under Main 5, Overlay 2 (kitchen) at 0% width 14.3%; during kitchen playback Overlay 2 plays and Overlay 1 stays paused |
+| Holmes, Shklovsky, Aristotle | F7/F8: an unplaced clip has no visible cue on touch | ADAPT: the track label shows "N not played" as visible text | 390, the only Main scene of a copied clip left out: "Overlay 1" with "1 not played" beneath it, no lane segment (m32-unplaced-390) |
+| Holmes | F5 a preview frame with a Main clip of one source and an overlay of the other | ADAPT: the playback probe above is the check. It reads element state; a pixel check of the overlay canvas is not made | 390 two-source, as above |
+| Holmes | F6 withdraw the viewport cause; F8 "wall clock" | ADAPT: the cause is withdrawn (below); AGENTS.md now says "wall clock" | step-12 scene labels match at both viewports (phone-results and desktop-results) |
+| Mace F6, Aristotle F5 and F6 | the M31 and R9 claims of a different stack per viewport, and "about 0.2 s" in the ledger | ADAPT: the claim is withdrawn; the F56 row and the Frontier after M27 now carry the measured range | DESIGN-LOG line of the F56 row (M26 and M31) |
+| Mace F8, Aristotle F7 | the phone-12 and desktop-12 harness runs are not in the export table | ADAPT: added below | harness step 12 |
+| Debord F6, Bringhurst F5 | a stated tolerance; the phone surplus reads as an error | DEFERRED: the criterion is still the 0.1 s of M28; the status shows both lengths and no tolerance wording | none |
+| Bringhurst F3 | "speech." and "reorder." sit alone on a line | ADAPT: "no speech." and "to reorder." are bound with non-breaking spaces | phone-05 status and footer, after the change (regression) |
+| Bringhurst F4, Mace F3, Krug F4 | the tab label "Scenes N · k waiting" wraps at 390 while a file waits | DEFERRED: a label decision is needed (shorter text or a second row) | phone-03 and phone-05 |
+| Bringhurst F2, Krug F4 | queue capped at 40vh with no fade | DEFERRED | phone-02 |
+| Shklovsky F6 | the status does not name the waiting file after a run | DEFERRED | desktop-05, phone-03 |
+| Shklovsky F8 | the stack drops 28 px when the status wraps to three lines | DEFERRED | phone-03 and phone-05 |
+| Debord F4, Cairo F4, Krug F5, Mace F2 | the first card's title and action row sit at the stack foot | DEFERRED | desktop-05, desktop-08, desktop-12, phone-03 |
+| Aristotle F4, Mace F4 | phone-05a is the same state as phone-05 (the queue fold closed) | DEFERRED: no real queue change was captured | phone-05a |
+| Mace F5 | the silence label under 56 px is not exercised by any render | DEFERRED: no fixture | none |
+
+Export (F56). The regression harness (phone, 15 steps) after this change gave "File is 0:33.48 long; the edit is 0:33.35" (+0.13 s); the desktop run gave "0:33.19 … 0:33.19" (0.00 s). The harness phone run in M31 gave +0.09 s and the desktop run +0.06 s. The probe runs in M31 were within ±0.1 s (-0.003 to +0.071). The hold holds a finished frame until the scene's trimmed length has passed on the wall clock, so it can only add time. A long residual is therefore the expected sign whenever a scene's video takes longer than real time to play, and the size of that residual is not measured. The 0.1 s criterion is not reliably met, so F56 is OPEN, not closed.
+
+Regression on this build (m32): phone and desktop 15 of 15 states each; zero overflow, zero under 44 px, zero tiny text, zero page errors. check_floor PASS.
+
+Stop test after M32: S1 NOT MET (F56 open; deferred polish listed above). S2 NOT MET until R12 re-judges the blocking F3 resolution. S3 NOT MET (R11 was not quiet). S4 MEASURED (M6). S5 NOT MET (F56 open, not declined). Round R12 is the whole round on the commit that holds this entry, with all eight seats, in design-panel/R12.

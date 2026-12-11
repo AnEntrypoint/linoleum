@@ -63,6 +63,7 @@
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;}
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
+  .track-note{display:block;font-weight:400;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
   .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
   .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
@@ -1402,7 +1403,7 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are where the voice detector scored no speech." : ""}`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are where the voice detector scored no\u00a0speech." : ""}`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
   document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
@@ -1905,39 +1906,38 @@ function TimelineTrack(trackId) {
   const list = orderedScenesBC(trackId);
   const enabledList = list.filter(s => s.enabled);
   const totalA = enabledOrderedScenes().reduce((a, s) => a + (s.trimOut - s.trimIn), 0) || 1;
-  const sequenceStartOfSource = (t, sourceId) => {
+  const overlapsOnA = (s) => {
+    const spans = [];
     let acc = 0;
-    for (const s of enabledOrderedScenes()) {
-      if (s.sourceId === sourceId && t >= s.trimIn && t < s.trimOut) return acc + (t - s.trimIn);
-      acc += s.trimOut - s.trimIn;
+    for (const m of enabledOrderedScenes()) {
+      if (m.sourceId === s.sourceId) {
+        const lo = Math.max(s.trimIn, m.trimIn);
+        const hi = Math.min(s.trimOut, m.trimOut);
+        if (hi > lo) spans.push({ start: acc + (lo - m.trimIn), len: hi - lo });
+      }
+      acc += m.trimOut - m.trimIn;
     }
-    return null;
+    return spans;
   };
-
-  const unplacedClips = enabledList.filter((s) => sequenceStartOfSource(s.trimIn, s.sourceId) == null).length;
+  const placed = enabledList.map((s, i) => ({ s, i, spans: overlapsOnA(s) }));
+  const unplacedClips = placed.filter((x) => x.spans.length === 0).length;
   return (
     <div class="track-row">
-      <div class="track-label" title={unplacedClips ? `${unplacedClips} clip(s) not played: no enabled Main scene of their source shows that time` : undefined}>{trackId === "B" ? "Overlay 1" : "Overlay 2"}</div>
+      <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
-          {enabledList.map((s, i) => {
-            const seqStart = sequenceStartOfSource(s.trimIn, s.sourceId);
-            if (seqStart == null) return null;
-            const left = (seqStart / totalA) * 100;
-            const w = ((s.trimOut - s.trimIn) / totalA) * 100;
-            return (
-              <div
-                class="seg seg-bc"
-                draggable="true"
-                ondragstart={(e) => { state.dragId = s.id; e.dataTransfer.effectAllowed = "move"; render(); }}
-                ondragend={() => { state.dragId = null; render(); }}
-                ondragover={(e) => e.preventDefault()}
-                ondrop={(e) => { e.preventDefault(); if (state.dragId != null) moveSceneBC(trackId, state.dragId, s.id); }}
-                style={`left:${left}%; width:${w}%; background:${colorFor(s)}`}
-                title={`Track ${trackId} clip`}
-              ><span style={`color:${inkFor(s)}`}>{i + 1}</span></div>
-            );
-          })}
+          {placed.flatMap(({ s, i, spans }) => spans.map((p) => (
+            <div
+              class="seg seg-bc"
+              draggable="true"
+              ondragstart={(e) => { state.dragId = s.id; e.dataTransfer.effectAllowed = "move"; render(); }}
+              ondragend={() => { state.dragId = null; render(); }}
+              ondragover={(e) => e.preventDefault()}
+              ondrop={(e) => { e.preventDefault(); if (state.dragId != null) moveSceneBC(trackId, state.dragId, s.id); }}
+              style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}
+              title={`Track ${trackId} clip`}
+            ><span style={`color:${inkFor(s)}`}>{i + 1}</span></div>
+          )))}
         </div>
       </div>
     </div>
@@ -2199,7 +2199,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">{list.length ? "Overlay 1 and 2 play over Main. Drag cards or use ↑ ↓ to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Overlay 1 and 2 play over Main. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
         <section class="monitor">
