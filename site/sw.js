@@ -1,6 +1,6 @@
-const SHELL_CACHE = "linoleum-shell-v2";
+const SHELL_CACHE = "linoleum-shell-v3";
 const SHARE_CACHE = "linoleum-share";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "icons/apple-touch-icon.png"];
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "icons/apple-touch-icon.png", "vendor/babel.min.js", "vendor/webjsx/webjsx.mjs", "vendor/webjsx/dist/constants.mjs", "vendor/webjsx/dist/createElement.mjs", "vendor/webjsx/dist/types.mjs", "vendor/webjsx/dist/utils.mjs", "vendor/rnnoise/rnnoise-sync.js", "vendor/rnnoise/RnnoiseProcessor.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

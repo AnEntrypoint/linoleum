@@ -25,6 +25,8 @@
   body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;}
   #app{display:flex;flex-direction:column;flex:1;min-height:0;}
   .root{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .boot-fallback{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--sub);}
+  .boot-fallback h1{color:var(--text);margin:0;}
   .progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent2);z-index:999;transition:width .15s linear;}
   .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
   .brand h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.3px;white-space:nowrap;}
@@ -186,17 +188,17 @@
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot-fallback" role="status"><h1>Linoleum</h1><p>Loading the editor…</p><p>If this message stays, the editor files could not be loaded. Check your connection to where Linoleum is served and reload.</p></div></div>
 
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="vendor/babel.min.js"></script>
 
 <script type="text/jsx-module" id="app-source">
-import { applyDiff, createElement, Fragment } from "https://esm.sh/webjsx@0.0.73";
-import createRNNWasmModuleSync from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/generated/rnnoise-sync.js";
-import RnnoiseProcessor, { RNNOISE_SAMPLE_LENGTH } from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/RnnoiseProcessor.js";
+import { applyDiff, createElement, Fragment } from "./vendor/webjsx/webjsx.mjs";
+import createRNNWasmModuleSync from "./vendor/rnnoise/rnnoise-sync.js";
+import RnnoiseProcessor, { RNNOISE_SAMPLE_LENGTH } from "./vendor/rnnoise/RnnoiseProcessor.js";
 
 
 const CANVAS_RATIOS = [
@@ -209,7 +211,7 @@ const CANVAS_RATIOS = [
 const IMPORT_MODES = [
   { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
   { id: "split", short: "Split", title: "Split into scenes", desc: "Find scene cuts and break the clip into scenes." },
-  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card. The voice detector (RNNoise) loads over the network the first time it runs." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card. The voice detector (RNNoise) is bundled with the editor." },
 ];
 
 const state = {
@@ -713,6 +715,7 @@ function dropImport(itemId) {
   if (!state.scenes.some(s => s.sourceId === item.sourceId)) {
     state.sources = state.sources.filter(s => s.id !== item.sourceId);
   }
+  state.status = `Removed ${item.name} from the waiting list`;
   render();
 }
 
@@ -800,6 +803,19 @@ function moveSceneBC(trackId, dragId, dropId) {
   order.splice(from, 1);
   order.splice(to, 0, dragId);
   t.order = order;
+  render();
+}
+
+function moveSceneBCByOffset(trackId, id, delta) {
+  const t = trackBCState(trackId);
+  if (!t) return;
+  const from = t.order.indexOf(id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= t.order.length) return;
+  t.order.splice(from, 1);
+  t.order.splice(to, 0, id);
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
+  state.status = `${label} clip ${to + 1} — moved ${delta < 0 ? "up" : "down"} in the overlay order`;
   render();
 }
 
@@ -1775,6 +1791,7 @@ function setTrimPoint(sceneId, edge) {
   if (!s || !mainVideo || !parkedOnScene(s) || state.isPlaying) return;
   if (edge === "in") s.trimIn = Math.max(s.start, Math.min(mainVideo.currentTime, s.trimOut - MIN_TRIM_STEP));
   else s.trimOut = Math.min(s.end, Math.max(mainVideo.currentTime, s.trimIn + MIN_TRIM_STEP));
+  state.status = `${edge === "in" ? "In" : "Out"} point set to ${fmt(edge === "in" ? s.trimIn : s.trimOut)}`;
   render();
 }
 
@@ -1982,6 +1999,8 @@ function TimelineTrack(trackId) {
               <span class="bc-clip">
                 <span class="bc-num">{list.indexOf(s) + 1}</span>
                 <button title={`${s.enabled ? "Leave out" : "Put back"} this overlay clip`} aria-label={`${s.enabled ? "Leave out" : "Put back"} overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "Leave out" : "Put back"}</button>
+                <button title="Move this overlay clip up" aria-label={`Move overlay clip ${list.indexOf(s) + 1} up on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === 0} onclick={() => moveSceneBCByOffset(trackId, s.id, -1)}>↑</button>
+                <button title="Move this overlay clip down" aria-label={`Move overlay clip ${list.indexOf(s) + 1} down on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === list.length - 1} onclick={() => moveSceneBCByOffset(trackId, s.id, 1)}>↓</button>
                 <button title="Remove this overlay clip" aria-label={`Remove overlay clip ${list.indexOf(s) + 1} from ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => removeSceneBC(trackId, s.id)}>Remove</button>
               </span>
             ))}
@@ -2223,7 +2242,7 @@ function App() {
         <div class="toolbar">
           <button class="btn" title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>Undo</button>
           <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
-          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a voice detector (RNNoise) that loads over the network" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
+          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a bundled voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
             {state.speechScanning ? `Finding speech… ${state.speechScanProgress}%` : "Find speech"}
           </button>
           <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
@@ -2443,15 +2462,17 @@ render();
 
 <script>
 (function () {
+  if (typeof Babel === "undefined") return;
   const src = document.getElementById("app-source").textContent;
   const out = Babel.transform(src, {
     presets: [],
     plugins: [[Babel.availablePlugins["transform-react-jsx"], { runtime: "classic", pragma: "createElement", pragmaFrag: "Fragment" }]],
     sourceType: "module",
   }).code;
-  const blob = new Blob([out], { type: "text/javascript" });
-  const url = URL.createObjectURL(blob);
-  import(url);
+  const script = document.createElement("script");
+  script.type = "module";
+  script.textContent = out;
+  document.body.appendChild(script);
 })();
 </script>
 </body>
