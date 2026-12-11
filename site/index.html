@@ -69,7 +69,7 @@
   .track-note{display:block;font-weight:400;}
   .bc-clips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:8px;}
   .bc-note{font-size:12px;color:var(--sub);white-space:nowrap;}
-  .bc-clip{display:inline-flex;align-items:center;gap:4px;}
+  .bc-clip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;}
   .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
@@ -825,6 +825,8 @@ function moveSceneBCByOffset(trackId, id, delta) {
 function toggleSceneBC(trackId, id) {
   const s = getSceneBC(trackId, id);
   if (s) s.enabled = !s.enabled;
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
+  state.status = `${label} clip ${trackBCState(trackId).order.indexOf(id) + 1} ${s && s.enabled ? "put back" : "left out"}`;
   render();
 }
 
@@ -832,7 +834,9 @@ function removeSceneBC(trackId, id) {
   const t = trackBCState(trackId);
   if (!t) return;
   t.scenes = t.scenes.filter(s => s.id !== id);
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   t.order = t.order.filter(x => x !== id);
+  state.status = `${label} clip removed; ${plural(t.order.length, "clip")} left on it`;
   render();
 }
 
@@ -852,7 +856,9 @@ function copySceneToTrack(sceneId, trackId) {
     fit: source.fit,
   };
   t.scenes = t.scenes.concat([copy]);
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   t.order = t.order.concat([copy.id]);
+  state.status = `Copied to ${label} as clip ${t.order.length}`;
   render();
 }
 
@@ -1429,7 +1435,7 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}.`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${speechCount} speech and ${silenceCount} silence sections.`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
@@ -1696,6 +1702,7 @@ async function exportVideo() {
     ? `Export complete — download started. File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete — download started";
   render();
+  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
 }
 
 

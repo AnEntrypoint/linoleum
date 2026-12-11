@@ -1720,3 +1720,29 @@ Open ruling for the dispatcher: the dispatcher's order was option (b) first and 
 Overlay placement, option B (sequence-anchored, not run): reasoned, not measured. It would play the clip over whatever Main scene sits at its anchor, which breaks the own-source rule.
 
 Stop test after R18: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET for R14, R15, R17 (objections), MET for R18 (no blocking item). S3 NOT MET (one quiet round; R19 needed). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+## Decision Record, M47 (round R19 not quiet: the unplaced chip cut at phone widths; fixed and measured)
+
+R19 (whole round, commit 9102f17, design-panel/R19): four blocking OBJECTs (Krug F3, Debord F9, Mace F4, Aristotle F5) on one defect: in the "not played" state the chip's Remove control ended at x 405 px in a 390 px pane (and 405 px at 360), so it read "Remo" and could not be reached (the pane clips with overflow-x hidden). Holmes, Cairo, Bringhurst and Shklovsky ACCEPT. R19 is not quiet. Correction: M46's check measured page overflow (scrollWidth) only, and so did not see the controls inside the chip; the M46 claim that the "not played" chip was fixed is withdrawn. Bringhurst's note that R18 and R19 were both quiet is wrong; R19 is not quiet.
+
+Fix, measured with probe-items.js (overlay set; each button's rectangle against the lanes pane):
+- Before (from the seats' probes): Remove right edge 405 px in a 390 px pane; 405 px in a 360 px pane; pane scrollWidth 406.
+- After: .bc-clip wraps its own controls (flex-wrap, max-width 100%). Buttons outside the pane: 0 of 8 at 390 (rightmost 365 px in a 390 px pane), 0 of 8 at 360 (rightmost 310 px in a 360 px pane), 0 of 8 at 1280 (rightmost 708 px in a 960 px pane).
+- The chip list is taller now: at 390 the lanes pane holds 336 px of content in 237 px, so the last chip sits below the fold until the pane is scrolled; at 360 it is 384 px in 207 px. The fade (data-more 1) is the cue; this is the deferred item from M46, now more visible, not a new fault.
+
+Other items raised by R19, changed in this commit (each probed or measured where stated):
+- Overlay actions write a status line: copy, Leave out or Put back, and Remove. Measured: "Copied to Overlay 2 as clip 1" after a copy. Before: none (Cairo R19 F8, Shklovsky R19 F5, Holmes R19 F7).
+- Export end scrolls the active card into view (Holmes R19 F5, Debord R18 F2). Not separately measured; it changes no timing.
+- Find speech wording is now "N speech and N silence sections." so no single word stands alone on line 2 at 390 (Bringhurst R19 F4, Holmes R19 F8). Measured at 390: the status reads "Find speech: 4 scenes split into 6 speech and 6 silence sections.", the silence card is active and in view (top 334 px, Scene 3 of 12).
+
+Renders and export on the R19 build (fresh, run one after another): phone 33.298 s against the edit 33.352 s (-0.054 s); desktop 33.136 s against 33.192 s (-0.056 s). The M46 phone set was -0.022 to -0.048 s, so the phone band was not a bound (Debord R19 F4). AGENTS now carries the range over both viewports: -0.061 to -0.022 s over the twenty M46 runs, with the two R19 renders inside it.
+
+Server note: the static server on port 8765 stopped during R19 (exit 144), after a seat's probe stopped the server it had started. It was restarted for the next measurements; the failure is not a build fault.
+
+Deferred, non-blocking (with reasons): the queue sits under the monitor at 390 (Bringhurst R18 F3, R19 F3; a layout change); the Trim pane at 390 shows only the In row above the fold with no cue (Bringhurst R18 F5, R19 F5; a layout change); the lanes pane has no scroll cue beyond the fade (Holmes R19 F7); partly covered clips at 0 s and 2 s are not captured (Cairo R18 F6); the absorb shortens a scene's tail without a status note (Shklovsky R19 F4, Cairo R19 F4; owner decision with the option (a) ruling below); placement option B reasoned, not run (M45).
+
+Open for the dispatcher: option (a) is on main as 5744f89 (M44, another lane). The dispatcher ordered (b) first and (a) only as a fallback. The twenty-run criterion holds without the absorb (M43: -0.073 to +0.021 s) and with it (M46: -0.061 to -0.022 s). The ruling is needed to keep or revert it; it has not been reverted here.
+
+Stop test after R19: S1 NOT MET (deferred items above are open, not declined). S2 NOT MET (R14, R15, R17 and R19 each had objections; R18 had none). S3 NOT MET (R18 quiet, R19 not; the next two quiet rounds count from R20). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+Next: R20 renders and round on the commit that holds this record.
