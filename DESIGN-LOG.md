@@ -1903,3 +1903,32 @@ Stop test (before R25):
 - S3 Two consecutive quiet rounds: not met (R23 and R24 were not quiet). R25 and R26 must both be quiet.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: same items as S1. Not met until the overlay-audio decision.
+
+## Decision Record, M54 (round R24 dispositions judged on disk; ADAPTs applied; overlay audio corrected; R25 begins)
+
+R24 (commit 379af2b; eight seats; design-panel/R24): five OBJECT, three ACCEPT. M53 recorded the dispositions. Judged here on disk:
+
+Corrections to M53:
+- Overlay audio: M53 said the +2.9 dB rise was a summed-level clip. That was wrong. The original kitchen clip peaks at 0.0 dB, so a rise in mean level is not evidence of clipping in one sum. Krug (R25 seat, scratch measurement) mixed the clip with itself: a coherent copy gives -9.0 dB mean (+5.8 dB over the -14.8 dB original); a copy offset by 20 ms or more gives about -11.8 dB (+3.0 dB). The offset figure is the echo signature. The default path plays the overlay copy's sound unmuted in preview (line 2375 to 2376) and in export (line 1590), so the copy repeats the Main sound. Owner ruling on the product behaviour is still open (see DEFERRED).
+- Cut figure: M53 and the status wrote a cut to three decimals as if measured. It is the scheduled cut (scene length minus the export target), so it is now labelled "planned cut" and written to two decimals.
+
+ADAPT (applied in this commit):
+- Cut tags are cleared only when the Main scenes or their order change (captureHistoryIfChanged compares scenes and order, not overlay tracks). Measured on the renders m60 (phone, desktop, 360): tags before an overlay Remove 2, 1, 2; after the Remove 2, 1, 2. Before this change the Remove cleared them (Krug R24 F3; M53 reported zero after Remove, which was the defect). Undo and redo still clear them, because they restore a different stack.
+- Wording: "largest planned cut X s on scene N" (status) and "Planned cut X s" (card), two decimals, numbered in card order. Measured: phone 0.07 s on scene 5 with card "Scene 5 | Planned cut 0.07 s"; desktop 0.11 s on scene 4 with card "Scene 4 | Planned cut 0.11 s"; 360 0.06 s on scene 4 with its card. Status clamp: 366 of 366 at 390, 336 of 336 at 360, 1256 of 1256 at 1280 (no overflow).
+- Evidence added: the queue scrolled to its last row (02b), the first tagged card in view (12h), and the 360 status (design-panel/evidence/M54).
+
+DEFERRED (owner ruling needed, with the measured reason):
+- Overlay copy sound (Krug F2, Holmes F2, Debord F5): a copy repeats Main, so its sound doubles in the mix. Options: mute the copy's audio by default (preview and export) or keep it and document the echo. Changing it is a product decision and it touches export audio, so it waits for the owner. Measured: +2.9 dB mean rise on one 16 s clip (-14.8 to -11.9 dB) with both peaks at 0.0 dB; a self-mix at 20 ms offset shows +3.0 dB.
+- carryOverrun (F56): owner ruling still open.
+- Concurrent band (Mace, Cairo): AGENTS.md 29993 bytes of 30000; the band is in M49.
+
+DECLINED (with the reason):
+- Uncovered-time capture at 5 s (Mace, Shklovsky): an overlay draws only where an enabled Main scene of its source covers it (overlapsOnA), so at an uncovered time the monitor shows Main alone by rule.
+- Remove wrapping at 360 (Holmes F8): chip controls wrap inside the lanes pane by design (M47).
+
+Stop test (before R25):
+- S1 Frontier closed or declined: the R24 objections are ADAPTed (tags, wording, queue) or DECLINED/DEFERRED with reasons; the overlay-audio ruling is open with the owner. Not met until that ruling.
+- S2 Whole round, every verdict on disk, no blocking item: R24 had blocking items; this commit fixes them as measured. R25 pending.
+- S3 Two consecutive quiet rounds: not met. R23 and R24 were not quiet. R25 and R26 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met until the overlay-audio ruling.

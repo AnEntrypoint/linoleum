@@ -267,7 +267,7 @@ function captureHistoryIfChanged() {
   const json = JSON.stringify(snap);
   if (json === lastSnapshotJSON) return;
   const prevEdit = history[historyIndex];
-  if (!prevEdit || JSON.stringify([prevEdit.scenes, prevEdit.order, prevEdit.tracksBC]) !== JSON.stringify([snap.scenes, snap.order, snap.tracksBC])) state.exportCuts = {};
+  if (!prevEdit || JSON.stringify([prevEdit.scenes, prevEdit.order]) !== JSON.stringify([snap.scenes, snap.order])) state.exportCuts = {};
   const cloned = JSON.parse(json);
   history.splice(historyIndex + 1);
   history.push(cloned);
@@ -295,7 +295,7 @@ function applyHistorySnapshot(snap) {
 
 function cutNote(scene) {
   const c = (state.exportCuts || {})[scene.id];
-  return c === undefined ? null : <div class="cut-note">{`Shortened ${c.toFixed(3)} s at export`}</div>;
+  return c === undefined ? null : <div class="cut-note">{`Planned cut ${c.toFixed(2)} s`}</div>;
 }
 function sceneFileName(scene) {
   const src = scene && sourceFor(scene);
@@ -1760,7 +1760,7 @@ async function exportVideo() {
   const edited = fileSeconds != null
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
-  state.status = worst ? `${edited} ${cutList.length} shortened; largest cut ${cuts[worst.id].toFixed(3)} s on scene ${orderedScenes().indexOf(worst) + 1}.` : edited;
+  state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on scene ${orderedScenes().indexOf(worst) + 1}.` : edited;
   state.exportCuts = cuts;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
