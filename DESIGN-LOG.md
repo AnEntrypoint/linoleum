@@ -774,3 +774,20 @@ Disclosures:
 Decision: do not push. The stop conditions are not met (S1, S2, S3, S5), so the push that the brief allows only at the stop is not made. All commits are local on main.
 
 Figures re-measured at the final state (step 2g, b53155f): measure-states at 390 x 844 and 1280 x 800 (15 states: zero sideways overflow, zero targets under 44 px, zero text under 12 px, zero inputs under 16 px, zero page errors); check_floor.py at 360, 390 and 430 (12 of 12 each); scan-contrast-loaded (zero text under 4.5:1); probe-clip at 1280, 390 and 360 (zero clipped card buttons); probe-bc (overlay clip 44 px tall); probe-status (phone status line ends above the tab bar); export probe (as-is 16.72 s, split 16.83 s, against the UI total 16.0 s; the export figure is the one open item).
+
+## Baseline after 51fcc0a (the upstream QoL port, measured on the current tree)
+
+The tree at 51fcc0a is the upstream port of the QoL fixes: measureVideoDuration (a finite duration before a scene is built), drawOverlayCanvas through drawSceneFrame so preview honours fit, playsInline on the videos, a dropped http(s) link as a URL import, focusable trim sliders with arrow and Shift nudges, alt="" on decorative thumbnails, and the shell cache at v2. These were checked in the file: {"measureVideoDuration":true,"playsInline":true,"nudgeTrimPoint":true,"ariaValuenow":true,"httpDrop":false,"altEmpty":true}.
+
+Measured with measure-states.js (15 states), check_floor.py and no other probe:
+
+| Figure | Phone 390 x 844 | Desktop 1280 x 800 |
+|---|---|---|
+| Sideways overflow | 0 in all states | 0 in all states |
+| Targets under 44 px | 0 in all states | 1 in states 08 to 12: a 16 x 44 px overlay clip labelled 1 (a short copied clip on Overlay 1; .seg-bc is a draggable target and is counted) |
+| Text under 12 px | 0 | 0 |
+| Inputs under 16 px | 0 | 0 |
+| Page errors | none | none |
+| Mobile Floor | 360 12/12, 390 12/12, 430 12/12 | not applicable |
+
+The desktop under-44 finding is new and is recorded as F52: a copied overlay clip narrower than 44 px is a pointer target at its time-proportional width. It is worked in the next moves, not hidden by changing the measurement.
