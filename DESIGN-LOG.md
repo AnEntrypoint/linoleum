@@ -1494,7 +1494,7 @@ Not changed. On desktop, the stack still scrolls the first silence scene to its 
 
 Regression after the change: measure-states phone 15 of 15 states, zero overflow, zero text under 12 px, export file 0:33.44 against an edit of 0:33.35 (+0.09 s, inside the 0.1 s criterion); desktop 15 of 15, export 0:33.20 against 0:33.19. check_floor PASS.
 
-## Decision Record, M37 (different-source overlay, overlay canvas pixels, silence labels, Put back and duplicate states)
+## Decision Record, M37 (overlay over the Main scenes of its own source, overlay canvas pixels, silence labels, Put back and duplicate states)
 
 Different-source overlay. The overlay model pairs a clip with the Main scenes of its own source and plays it by source time (overlapsOnA, syncTracksBC, syncExportTracksBC). Measured on the two-source stack (kitchen split into scenes, street added as one scene; street card to Overlay 1, kitchen card 1 to Overlay 2):
 - Preview (probe-two-play2.js, 390 x 844): with the street Main scene selected and played, Overlay 1 (street) is playing (paused false, Main at 1.21 s), and the lane draws it over Main scene 5 (57.1% to 100%). Overlay 2 (kitchen) stays paused, since its span is kitchen scene 1 and Main is not there.
@@ -1669,3 +1669,21 @@ Move M44: exportVideo measures each scene recorded span at the next recorder.pau
 Measured (this machine, headless Chrome, site/ tree): forced main-thread stalls (300 ms busy-block every 900 ms via init script, simulating the M41 stall) on a 3-scene 3.57 s edit: before M44 the file measured 3.781 s (+0.211); after M44, 3.522 s and 3.525 s (-0.048/-0.045). Normal path after M43: sequential 6.676 s and concurrent two-page 6.664/6.715 s against a 6.73 s edit; full 30.65 s edit exports 30.607/30.610 s. All within the 0.1 s criterion on runs tried here. A late-setTimeout-only harness did not reproduce the overrun (the rAF boundary governs), which is why the busy-block harness is the honest simulation.
 Frontier: the exact R17 conditions (33 s ten-scene edit, concurrent desktop+phone harnesses, ffprobe packet analysis) were not rerun here (no ffprobe in this environment; durations probed via the browser). Final-scene lateness remains unabsorbable in principle. F56 is closed on the runs tried here; the R18 round on this lineage remains the arbiter for its own harness conditions.
 WebKit/iOS note: obtaining a Safari-engine browser in this environment was attempted and exhausted (Playwright fork CLI fails with TypeError onExit; sudo blocked by no-new-privileges; extracted Epiphany/WebKitGTK dies at startup on the accessibility bus/AppArmor read-only filesystem with no DRI3). I15 in audit-report.json records this chain; no iOS claim is made.
+
+## Decision Record, M45 (non-blocking items fixed; overlay placement chosen by measurement)
+
+Dispatcher items. Each item was probed before and after with probe-items.js (scratchpad harness, puppeteer on the site tree; the overlay set is kitchen Split, street As is, street copied to Overlay 1 and its Main scenes removed, kitchen copied to Overlay 2).
+
+- Overlay lanes at 390 x 844: before, the chip row was cut at the pane foot (scrollH 288, clientH 245, last chip bottom 758 against a pane bottom of 725) and nothing signalled that the pane scrolled. After, the pane's bottom edge fades while content lies below it (data-more 1); the fade is removed at the end of the scroll (data-more 0 at 1280, where the pane does not overflow). The cue is the fix; the pane still scrolls, so the chip is still below the fold until scrolled.
+- "N not played" link: before, the track label said "1 not played" and no chip said which clip. After, the chip of the unplaced clip reads "not played" beside its number at 390 and at 1280. The track-label count is unchanged.
+- 360 px waiting names: before, four names were 428 px in a 336 px line (clipped, bar 62 px). After, the line wraps to two lines in a 70 px bar: 336 of 336 px, no clipping, at 360; 366 of 366 at 390. Four names: kitchen.webm, street.webm, nature.webm, long.webm.
+- Trim header after Find speech: before, the silence card was scrolled into view and the active scene (Trim: Scene 1 of 12) sat above the stack (top -126 px; not visible) at 390 and at 1280 (top -137 px). After, the active card is scrolled into view at both sizes (visible true); the silence card is no longer scrolled to, so it may be off-screen, and the status line states the counts.
+- M37 heading: renamed from "different-source overlay" to "overlay over the Main scenes of its own source"; the text was already same-source.
+
+Overlay placement, chosen by measurement. Candidates, against the Main scenes' controls (Leave out, move, Remove) and the overlay's own span:
+- A. Source-time matching (kept): a clip plays and is laned only where its own source is on the Main track. Measured: removing the Main scenes of the street clip made its clip "not played" (lane and chip), with no manual step; a clip whose source is on the Main track is laned across its full overlap (M37).
+- B. Sequence-anchored placement: a clip keeps a fixed position on track A's timeline and plays whatever Main scene is there. Measured by reasoning from the model, not run: this breaks the rule that the overlay plays over the Main scenes of its own source, and it would not follow Remove or move on the Main track.
+- C. Hide unplaced clips from the chip row: rejected; it removes the only per-clip sign that a clip plays nowhere.
+Choice: A, with the chip label of the candidate's unplaced state (this record). Its span and controls are measured in the overlay probe above.
+
+Export and AGENTS: the export set (M42, M43) and the two-mechanism AGENTS bullet (M44) are on main; AGENTS is 29905 bytes after the trims in this record (the trimmed bullets are the header, the keydown and B/C composition bullets, and the Trim-handle bullet, with the same rationale).

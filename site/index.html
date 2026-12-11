@@ -62,11 +62,13 @@
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
   .pane-lanes{position:relative;padding:6px 12px;border-top:1px solid var(--border);overflow-y:auto;}
+  .pane-lanes[data-more="1"]{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent);}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .track-note{display:block;font-weight:400;}
   .bc-clips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding-left:8px;}
+  .bc-note{font-size:12px;color:var(--sub);}
   .bc-clip{display:inline-flex;align-items:center;gap:4px;}
   .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
@@ -137,9 +139,9 @@
   .fit-btn{flex:1;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--sub);padding:7px 4px;border-radius:6px;font-size:14px;cursor:pointer;text-transform:capitalize;}
   .fit-btn:hover{border-color:var(--accent);color:var(--text);}
   .fit-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
-  .statusbar{display:flex;flex-direction:column;justify-content:center;gap:2px;height:62px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;overflow:hidden;}
+  .statusbar{display:flex;flex-direction:column;justify-content:center;gap:2px;height:70px;padding:4px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;overflow:hidden;}
   .status{font-size:12px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .status-waiting{font-size:12px;line-height:1.4;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:17px;}
+  .status-waiting{font-size:12px;line-height:1.4;color:var(--accent-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px;}
   .status.busy{color:var(--accent2);}
   .tabbar{display:none;}
   ::-webkit-scrollbar{width:8px;height:8px;}
@@ -1430,7 +1432,7 @@ async function speechSplitEdit(sceneIds = null) {
     ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}.`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
-  document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
+  document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
 }
 
 
@@ -1991,6 +1993,7 @@ function TimelineTrack(trackId) {
     return { s, i, spans: pieces.map((q) => ({ start: q.start, len: q.end - q.start })) };
   });
   const unplacedClips = placed.filter((x) => x.spans.length === 0).length;
+  const unplayedIds = new Set(placed.filter((x) => x.spans.length === 0).map((x) => x.s.id));
   return (
     <div class="track-row">
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
@@ -2013,7 +2016,7 @@ function TimelineTrack(trackId) {
           <div class="bc-clips">
             {list.map((s) => (
               <span class="bc-clip">
-                <span class="bc-num">{list.indexOf(s) + 1}</span>
+                <span class="bc-num">{list.indexOf(s) + 1}</span>{unplayedIds.has(s.id) ? <span class="bc-note">not played</span> : null}
                 <button title={`${s.enabled ? "Leave out" : "Put back"} this overlay clip`} aria-label={`${s.enabled ? "Leave out" : "Put back"} overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "Leave out" : "Put back"}</button>
                 <button title="Move this overlay clip up" aria-label={`Move overlay clip ${list.indexOf(s) + 1} up on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === 0} onclick={() => moveSceneBCByOffset(trackId, s.id, -1)}>↑</button>
                 <button title="Move this overlay clip down" aria-label={`Move overlay clip ${list.indexOf(s) + 1} down on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`} disabled={list.indexOf(s) === list.length - 1} onclick={() => moveSceneBCByOffset(trackId, s.id, 1)}>↓</button>
@@ -2323,7 +2326,14 @@ function render() {
   applyDiff(root, tree);
   syncActiveVideo();
   drawOverlayCanvas();
+  syncLaneCue();
 }
+
+function syncLaneCue() {
+  const lanes = document.querySelector(".pane-lanes");
+  if (lanes) lanes.dataset.more = lanes.scrollHeight - lanes.scrollTop - lanes.clientHeight > 2 ? "1" : "0";
+}
+document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("pane-lanes")) syncLaneCue(); }, true);
 
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");
