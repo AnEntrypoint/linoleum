@@ -940,3 +940,43 @@ Alternatives rejected: (a) keep the app at the root and rely on .vercelignore al
 Anchor: Rule WCAG 2.2 (deployment), the ledger's anchor for F-deploy. The address comes from the repo name, linoleum.shadw.app.
 Verification planned: a file check (each path the manifest, the worker's shell list and og:image names exists under site/; outputDirectory and static_dir name existing folders; .vercelignore entries are root-anchored); the app at site/index.html loads with no page errors and its worker registers at site/; the root index.html redirects to site/; check_floor on site/.
 Frontier effect: closes F-deploy if the file check and the load check pass. No deploy target is needed to close it: the files are the deliverable.
+
+## Record, F26 (a real speech sample): the offline speech path and the measured detector
+
+Candidates, tried in order on this host (uid 1000, no root; each result recorded):
+| Candidate | Install | Result |
+|---|---|---|
+| espeak-ng (system) | not installed | absent on PATH; not installed, since it needs a system package and no root. Not tried further. |
+| piper (piper-tts 1.x via pip --user) | installed to the user site | imports; voice en_US-lessac-medium (63 MB ONNX, from the rhasspy voices repository on Hugging Face) synthesized the test sentences to WAV (6.0 s for one sentence). |
+| vosk (pip --user, model vosk-model-small-en-us-0.15, 68 MB) | installed to the user site | imports; transcribed the piper output as "the kitchen is quiet this morning we are going to make bread and then we will clean the counter please bring the flower": 24 of 25 words (flour heard as flower). |
+
+Path used: piper makes four sentences, joined with silences (1.0 s at the start and end, 2.0 s between sentences), as a clean track and a noisy track (room tone at about -44 dBFS). Ground truth is the construction times. The clips are video (a test pattern) plus that audio, in WebM.
+
+Measured in the editor (As is, then Find speech, probe-f26; the speech and silence cards read from the page):
+| Track | Speech sections (truth 4) | Silence sections | Start and end errors per speech section (seconds, found minus truth) |
+|---|---|---|---|
+| clean | 4 | 5 | start -0.70, -0.72, -0.78, -0.82; end +0.48, +0.42, +0.38, +0.39 |
+| noisy | 4 | 4 | start -1.00, -0.62, -0.68, -0.62; end +0.58, +0.52, +0.48, +0.59 |
+
+Reading: all four sentences are found in both tracks, and each speech section extends past the words on both sides: the padding (SPEECH_PAD, capped at 90 percent of the gap) is what the AGENTS notes describe. In the noisy track the 1.0 s of room tone before the first sentence is counted as speech (the first section starts at 0.0 s). That follows the design rule the AGENTS notes record: the gate errs toward keeping ambient audio near dialog.
+
+F26 CLOSED as a measurement: the speech path runs offline, a real speech sample exists (made locally, with its ground truth), and the detector was measured on it. Recorded, not changed: F57, the lead-in room tone counted as speech on a noisy track (the design's stated direction, declined with that reason).
+
+## Measurement after M20 (F-deploy): the site folder, the Vercel files and the og tags agree
+
+Built by the M20 decision: site/ holds index.html, sw.js, manifest.webmanifest, icons/ and public/ (moved with git mv); the root index.html redirects to site/; the root vercel.json (outputDirectory "site"), fluid.json (static_dir "site") and .vercelignore (root-anchored) sit beside it, and site/vercel.json sets outputDirectory ".".
+
+| Check | Result |
+|---|---|
+| Files named by the worker's shell list and by the manifest icons exist under site/ | 9 of 9 (the shell list is read from site/sw.js) |
+| og:image path exists under site/ | yes (/icons/icon-512.png on https://linoleum.shadw.app) |
+| Root and site Vercel outputDirectory names exist; framework null; build and install empty; cleanUrls and fluid true | yes |
+| fluid.json static_dir exists; route "/" static | yes |
+| .vercelignore entries are root-anchored | yes (7 of 7) |
+| Root index.html redirects to site/ | yes (location.replace and meta refresh) |
+| site/index.html has no absolute local href or src | yes |
+| Browser: site/index.html loads, no page errors, no responses 400 or over; worker scope /site/; manifest 200 | yes |
+| Browser: index.html (root) lands on /site/ | yes (the app itself clears ?share from the address bar after load, so a query cannot be seen at the end) |
+| check_floor on site/: 360, 390, 430 px | 12 of 12 each |
+
+F-deploy CLOSED. No deploy target was given and none is needed to close it; the files agree with each other. Frontier effect of the layout: the harness base URLs move to /site/index.html (the root path now redirects).
