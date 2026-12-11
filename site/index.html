@@ -869,11 +869,13 @@ function ensureVideoSourceBC(videoEl, scene) {
 function syncTracksBC(sequenceTimeOnA) {
   const listA = enabledOrderedScenes();
   let absoluteTime = null;
+  let mainSourceId = null;
   let acc = 0;
   for (const s of listA) {
     const dur = s.trimOut - s.trimIn;
     if (sequenceTimeOnA <= acc + dur || s === listA[listA.length - 1]) {
       absoluteTime = s.trimIn + (sequenceTimeOnA - acc);
+      mainSourceId = s.sourceId;
       break;
     }
     acc += dur;
@@ -884,7 +886,7 @@ function syncTracksBC(sequenceTimeOnA) {
     const videoEl = trackVideoEl(trackId);
     if (!videoEl) continue;
     const scene = orderedScenesBC(trackId).find(
-      s => s.enabled && absoluteTime >= s.trimIn && absoluteTime < s.trimOut
+      s => s.enabled && s.sourceId === mainSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut
     );
     if (!scene) {
       if (!videoEl.paused) videoEl.pause();
@@ -1430,10 +1432,10 @@ function drawSceneFrame(ctx, video, scene, canvasW, canvasH, opaqueBackground = 
   ctx.drawImage(video, 0, 0, vw, vh, dx, dy, drawW, drawH);
 }
 
-async function syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH) {
+async function syncExportTracksBC(absoluteTime, mainSourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH) {
   for (const trackId of Object.keys(exportVideoElBC)) {
     const el = exportVideoElBC[trackId];
-    const scene = orderedScenesBC(trackId).find(s => s.enabled && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
+    const scene = orderedScenesBC(trackId).find(s => s.enabled && s.sourceId === mainSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
     if (!scene) {
       if (!el.paused) el.pause();
       continue;
@@ -1585,7 +1587,7 @@ async function exportVideo() {
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
             const sceneElapsed = (performance.now() - sceneStart) / 1000;
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
-            await syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
+            await syncExportTracksBC(absoluteTime, scene.sourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
             state.exportProgress = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
       state.status = `Rendering video: ${state.exportProgress}%`;
             render();
@@ -1634,7 +1636,7 @@ async function exportVideo() {
   state.exporting = false;
   state.exportProgress = 100;
   state.status = fileSeconds != null
-    ? `Export complete — download started. File is ${fmt(fileSeconds)} long; the edit is ${fmt(editSeconds)}.`
+    ? `Export complete — download started. File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}.`
     : "Export complete — download started";
   render();
 }
@@ -1798,6 +1800,13 @@ function fmt(t) {
   return `${m}:${s.padStart(4, "0")}`;
 }
 
+function fmtLong(t) {
+  if (!isFinite(t)) return "0:00.00";
+  const m = Math.floor(t / 60);
+  const s = (t % 60).toFixed(2);
+  return `${m}:${s.padStart(5, "0")}`;
+}
+
 
 function SceneCard(scene, index) {
   const isActive = scene.id === state.activeSceneId;
@@ -1891,10 +1900,10 @@ function TimelineTrack(trackId) {
   const list = orderedScenesBC(trackId);
   const enabledList = list.filter(s => s.enabled);
   const totalA = enabledOrderedScenes().reduce((a, s) => a + (s.trimOut - s.trimIn), 0) || 1;
-  const sequenceStartOfSource = (t) => {
+  const sequenceStartOfSource = (t, sourceId) => {
     let acc = 0;
     for (const s of enabledOrderedScenes()) {
-      if (t >= s.trimIn && t < s.trimOut) return acc + (t - s.trimIn);
+      if (s.sourceId === sourceId && t >= s.trimIn && t < s.trimOut) return acc + (t - s.trimIn);
       acc += s.trimOut - s.trimIn;
     }
     return null;
@@ -1906,7 +1915,7 @@ function TimelineTrack(trackId) {
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
           {enabledList.map((s, i) => {
-            const seqStart = sequenceStartOfSource(s.trimIn);
+            const seqStart = sequenceStartOfSource(s.trimIn, s.sourceId);
             const left = ((seqStart == null ? s.trimIn : seqStart) / totalA) * 100;
             const w = ((s.trimOut - s.trimIn) / totalA) * 100;
             return (

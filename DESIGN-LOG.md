@@ -1326,3 +1326,34 @@ Stop test after M27:
 - S5: NOT MET. Debord R8 F2 is DEFERRED, not applied or declined.
 
 Frontier after M27: F56 open (DEFERRED; cause unmeasured; six runs and the per-scene boundary check are recorded). F54 open (DEFERRED). Non-blocking polish DEFERRED as listed in the R8 table.
+
+## Decision Record and measurement, M28 (overlay clips match by source; export lengths to 0.01 s; the shortfall located)
+
+Overlay source matching (Holmes R9 F8, blocking; confirmed by reading the code). syncTracksBC and syncExportTracksBC chose the B or C clip by source time alone, so a clip from one source played over any Main scene that showed the same source time from another source. This was already true before M27. M27 placed the lane clip by the same rule. Fix: the clip must share the Main scene's sourceId in sequenceStartOfSource (lane), syncTracksBC (preview) and syncExportTracksBC (export, which now takes the Main scene's sourceId).
+- Fixture: kitchen Split into four 4 s scenes, then street as-is (12 s). The street clip is copied to Overlay 1 and kitchen scene 1 to Overlay 2 (probe-two-source.js).
+- After: Overlay 1 at x=704, the start of Main's street scene; Overlay 2 at x=378, under kitchen scene 1. Under the earlier rule the street clip (trimIn 0) would have sat at x=378, under kitchen scene 1.
+- Preview and export were changed by the same predicate; playback was not rendered with two sources (the lane and the predicate were measured, not the audio or the frames).
+
+Completion status to 0.01 s (Debord R8 F2 and R9 F2: the status rounded 33.04 and 33.2 to "0:33.0" and "0:33.2"). The status now reads File is M:SS.hh long; the edit is M:SS.hh. Measured: single-scene street "0:11.93 … 0:12.01"; ten-scene phone "0:33.24 … 0:33.35", desktop "0:33.01 … 0:33.19".
+
+Where the export shortfall comes from (the six ten-scene runs in M26 were -0.13 to -0.18 s against the exact 46.048 s):
+| Export | Runs (file minus exact, s) | Reading |
+|---|---|---|
+| single scene, street as-is (12.008 s) | -0.084, -0.087 | a loss with no scene boundaries |
+| single scene, long as-is (34.040 s) | -0.054, -0.049 | a loss with no scene boundaries |
+| ten scenes, 1280 and 390 (M26) | -0.126 to -0.183 | about 0.07 s more than the single-scene runs over nine boundaries, about 0.01 s per boundary |
+
+Measured parts: the audio starts 0.02 s into each file (the recorder starts after the clock moves, M18). The remainder is about 0.05 s per single scene, at the end of a scene or in the frame timing, and about 0.01 s per boundary. The content cut times agreed within 0.035 s through the sixth boundary (M27), which is consistent with 0.01 s steps but cannot resolve them.
+
+Decision on F56 (Debord R8 F2, R9 F2; the 0.1 s criterion):
+- The single-scene exports meet 0.1 s (street -0.084 and -0.087; long -0.054 and -0.049).
+- The ten-scene exports do not (six of six, -0.126 to -0.183). Their cause is measured in part (start 0.02 s; boundaries about 0.01 s each), but removing the clock wait would bring back the lead M18 fixed, so the timing is not changed here.
+- Decision: DEFERRED. The status now states both lengths to 0.01 s, which is the second option Debord named. The criterion stays open for the ten-scene case. S1 is not met.
+
+Other changes: the AGENTS.md export bullet records the range (short by up to about 0.2 s, once 0.3 s long); the TimelineTrack bullet now states the source match.
+
+Regression on this build (m30): phone and desktop, 15 of 15 states each, zero overflow, zero targets under 44 px, zero tiny text, zero page errors. check_floor PASS. Phone Tracks capture (m30-tracks-390): three overlay clips.
+
+Round R9 (design-panel/R9). Seats that judged commit 2be38cb: Krug ACCEPT (F4 and F5 deferred), Shklovsky ACCEPT (F6 deferred), Cairo ACCEPT (F7 non-blocking: a clip with no covering Main scene is drawn at raw trimIn; DEFERRED, the edge is reachable only by leaving out the Main scene that shows the clip's source; recorded), Holmes OBJECT (F8 blocking: ADAPT, fixed above), Debord OBJECT (F2 blocking: ADAPT in part, the status is now to 0.01 s, criterion DEFERRED as above; F4 deferred). Seats that judge commit after this one: Bringhurst, Mace, Aristotle, then a fresh R10 on the final commit.
+
+Stop test after M28: S1 NOT MET (F56 criterion; deferred polish). S2 NOT MET (Holmes and Debord objected in R9). S3 NOT MET (no quiet round since R2). S4 MEASURED (M6). S5 NOT MET (F56 deferred, not declined).
