@@ -960,7 +960,7 @@ Measured in the editor (As is, then Find speech, probe-f26; the speech and silen
 
 Reading: all four sentences are found in both tracks, and each speech section extends past the words on both sides: the padding (SPEECH_PAD, capped at 90 percent of the gap) is what the AGENTS notes describe. In the noisy track the 1.0 s of room tone before the first sentence is counted as speech (the first section starts at 0.0 s). That follows the design rule the AGENTS notes record: the gate errs toward keeping ambient audio near dialog.
 
-F26 CLOSED as a measurement: the speech path runs offline, a real speech sample exists (made locally, with its ground truth), and the detector was measured on it. Recorded, not changed: F57, the lead-in room tone counted as speech on a noisy track (the design's stated direction, declined with that reason).
+F26 CLOSED as a measurement: the speech path runs offline, synthetic speech (piper TTS) exists (made locally, with its ground truth), and the detector was measured on it. Recorded, not changed: F57, the lead-in room tone counted as speech on a noisy track (the design's stated direction, declined with that reason).
 
 ## Measurement after M20 (F-deploy): the site folder, the Vercel files and the og tags agree
 
@@ -1096,3 +1096,50 @@ Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale
 | F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
 | F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
 | R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |
+
+## Decision Record and measurement, M24 (round R5 resolved, and the R5 blockers)
+
+Round R5 (design-panel/R5, eight seats, Krug on sonnet, the rest on haiku, at most three at a time) is not quiet: Holmes, Mace and Aristotle object, each with a blocking item. A round is quiet only when no seat objects with a blocking defect.
+
+| Seat | Verdict | Finding | Resolution |
+|---|---|---|---|
+| Krug | ACCEPT | F3 "Add all as" repeats one file's buttons | ADAPT: shown only with two or more waiting |
+| Krug | ACCEPT | F4 the queue takes half the stack at 390 | ADAPT: the rows fold; the queue is 80 px at 390 with one file (was 170) |
+| Shklovsky | ACCEPT | F3 clipped "Silence" fragments on the 6 to 17 px slivers | ADAPT: a container query hides the label under 24 px (measured at 1280) |
+| Shklovsky | ACCEPT | F4 the waiting file sits below the fold at 1280 on the first run | DEFERRED: non-blocking; the queue is capped at 40vh and scrolls |
+| Holmes | OBJECT | F1 (blocking) the queue leaves the stack about 63 px at 390 | ADAPT: measured after Find speech with one file waiting: the stack is 153 px, the silence card 153 of 154 px visible, both action buttons inside the stack |
+| Holmes | OBJECT | F4 R4-14 said the overlap rule is in AGENTS.md; it was not | ADAPT: the rule is now in AGENTS.md |
+| Holmes | OBJECT | F6 the status shows two lengths with no cause | ADAPT: both figures stay; the cause is in the export bullet of AGENTS.md |
+| Mace | OBJECT | F4 (blocking) the queue covers the stack | ADAPT: as Holmes F1 |
+| Mace | OBJECT | F5 (blocking) no full silence card visible after Find speech with a waiting file | ADAPT: as Holmes F1; both action rows measured in |
+| Mace | OBJECT | F6 no elementFromPoint probe in the saved results | ADAPT: saved as design-panel/R5/f52-probe.json (left, centre and right hit the segment) |
+| Cairo | ACCEPT | F2 two waiting files: the second row is cut by the queue's scroll | DEFERRED: non-blocking; the queue scrolls and the row is reachable |
+| Cairo | ACCEPT | F3 export length gap (0.15 to 0.2 s) with no cause on screen | ADAPT: the status states the file length beside the total (M23); the spread stays under F56 |
+| Cairo | ACCEPT | F4 the overlap rule is not on disk | ADAPT: as Holmes F4 |
+| Cairo | ACCEPT | F5 no phone Tracks render with B and C clips | DEFERRED: the harness has no phone Tracks capture; the phone lanes sit on a pane hidden on the Scenes tab |
+| Cairo | ACCEPT | F6 "Scenes 9 · 1 waiting" wraps to two lines at 390 | DEFERRED: non-blocking; the count and the word stay together |
+| Bringhurst | ACCEPT | F2 the open gloss on the first desktop run is cut at the queue's cap | DEFERRED: non-blocking (see Shklovsky F4) |
+| Bringhurst | ACCEPT | F3 orphans ("cuts.", "scenes.") and a lone "Split + speech" button | DEFERRED: non-blocking; a non-breaking-space pass needs a layout check after the fold |
+| Bringhurst | ACCEPT | F4 several count forms | DEFERRED: non-blocking |
+| Bringhurst | ACCEPT | F5 running text at 12 px | OVERRULE: the Frontier floor (F6) is 12 px and running text meets it; R4-10 stands |
+| Bringhurst | ACCEPT | F7 silence slivers draw half-glyph labels | ADAPT: as Shklovsky F3 |
+| Bringhurst | ACCEPT | F8 no phone overlay render | DEFERRED: as Cairo F5 |
+| Aristotle | OBJECT | F3 (blocking) F52 closed on a probe that was not saved | ADAPT: the probe is re-run and saved as design-panel/R5/f52-probe.json; the numbers match M22 |
+| Aristotle | OBJECT | F4 the F26 closure said "a real speech sample exists" | ADAPT: now reads "synthetic speech (piper TTS) exists" |
+| Aristotle | OBJECT | F6 the overlap rule is not in AGENTS.md | ADAPT: as Holmes F4 |
+| Debord | ACCEPT | F2 the ten-scene length gap (0.15 to 0.2 s) | DEFERRED: F56 stays open. The ten-scene runs (three per viewport) were not made; the M23 runs were nine scenes at 1280 only |
+| Debord | ACCEPT | F4 the F40 closure was stated more widely than its run | ADAPT: the closure is limited to the lead and the four-scene run (below) |
+| Debord | ACCEPT | F5 the first phone card's title is scrolled out while its buttons show | DEFERRED: non-blocking |
+
+Measurements (build with the M24 changes):
+- One file waiting at 390, nine scenes, after Find speech (probe-speech-stack.js): queue 80 px; stack box 333 to 486 (153 px); first and silence card 154 px tall, 153 px visible; both action buttons inside the stack. Before the fold (M22) the queue was 170 px and the stack about 63 px.
+- Silence segments at 1280 (width in px, label display): 16 none, 6 none, 6 none, 43 block, 16 none, 29 block, 17 none, 15 none, 6 none. Labels under 24 px are hidden; the two wider ones keep theirs. At 390 the lanes sit on the Tracks pane, which is hidden on the Scenes tab, so no width is read there.
+- The 0.3 s overlay clip (probe-f52b.js, saved as design-panel/R5/f52-probe.json): drawn 10.95 px, effective 54.95 px; left edge, centre and right edge all hit the segment. Measured, not inferred.
+- Regression: measure-states at 390 and 1280, 15 states each: zero overflow, zero targets under 44 px, zero tiny text, no page errors. check_floor on site: 12/12 at 360, 390 and 430.
+
+Corrections to earlier records:
+- F40 (M18, M23 ledger): closed for the lead (audio starts 0.02 s after the video) and for the four-scene kitchen run only. The length spread on the nine-scene overlay edit is 34.03 to 34.57 s with the immediate-resume build and 33.85 to 33.98 s with the clock-wait build (M23 table). That spread belongs to F56.
+- R4-14: true from this round; the overlap rule is in AGENTS.md.
+- F26 closure reworded to synthetic speech (piper TTS), as Aristotle F4 asked.
+
+Frontier after M24: F56 (export length spread, about 0.2 s between runs) stays DEFERRED. The phone overlay render (Cairo F5, Bringhurst F8) stays DEFERRED for the harness. F54 stays DEFERRED. The non-blocking polish in R5 (Shklovsky F4, Bringhurst F2 to F4, Cairo F2 and F6, Debord F5) stays DEFERRED. Round R5 is not quiet, so round R6 runs next in design-panel/R6.

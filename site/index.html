@@ -85,7 +85,8 @@
   .scene-card.silence.disabled{opacity:.35;}
   .scene-card.silence .meta .idx{color:var(--text);}
   .seg.silence span{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%;}
-  .seg.silence{min-width:6px;}
+  .seg.silence{min-width:6px;container-type:inline-size;}
+  @container (max-width: 24px){.seg.silence > span{display:none;}}
   .scene-card .thumb{width:56px;height:32px;border-radius:4px;background:#000 center/cover no-repeat;flex-shrink:0;border:1px solid var(--border);}
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
@@ -146,6 +147,8 @@
   .queue-row{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--panel);}
   .queue-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
   .queue-modes{display:flex;flex-wrap:wrap;gap:4px;}
+  .queue-files{font-size:12px;}
+  .queue-files summary{font-size:12px;color:var(--sub);cursor:pointer;}
   .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
   .mode-btn:hover{border-color:var(--accent);}
   .mode-btn.remove{color:var(--sub);}
@@ -2094,12 +2097,12 @@ function ImportQueue() {
     <section class="import-queue" aria-label="Files waiting to be added">
       <div class="queue-head">
         <span class="queue-count">{`${state.importQueue.length} waiting`}</span>
-        <div class="queue-all">
+        {state.importQueue.length > 1 && (<div class="queue-all">
           <span class="queue-all-label">Add all as</span>
           {IMPORT_MODES.map(m => (
             <button class="mode-btn" title={m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
           ))}
-        </div>
+        </div>)}
       </div>
       <details class="mode-keys-wrap" open={!orderedScenes().length}>
         <summary>How each mode works</summary>
@@ -2107,6 +2110,8 @@ function ImportQueue() {
           {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
         </ul>
       </details>
+      <details class="queue-files" open={!orderedScenes().length}>
+        <summary>{`Waiting files (${state.importQueue.length}): choose how to add`}</summary>
       {state.importQueue.map(item => (
         <div class="queue-row">
           <div class="queue-name" title={item.name}>{item.name}</div>
@@ -2118,6 +2123,7 @@ function ImportQueue() {
           </div>
         </div>
       ))}
+      </details>
     </section>
   );
 }
