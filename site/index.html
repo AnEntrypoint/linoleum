@@ -207,13 +207,13 @@
   .bulk-bar button{min-height:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .bulk-bar button:disabled{color:var(--sub);cursor:not-allowed;}
   .filter-label{display:inline-flex;align-items:center;gap:6px;}
-  .filter-input{min-height:44px;width:118px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
+  .filter-input{min-height:44px;width:118px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 8px;font-size:16px;}
   .filter-clear{min-height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
   .transport-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
   .transport-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);}
   .transport-btn:disabled{color:var(--sub);cursor:not-allowed;}
   .transport-time{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .trim-input{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .trim-input{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;}
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
@@ -1888,7 +1888,7 @@ async function exportVideo() {
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
   const tie = worst && cutList.find(s => s !== worst && cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2));
-  state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on scene ${orderedScenes().indexOf(worst) + 1}${tie ? ` (tied with scene ${orderedScenes().indexOf(tie) + 1})` : ""}.` : edited;
+  state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on scene ${orderedScenes().indexOf(worst) + 1}${tie ? ` (tie: scene ${orderedScenes().indexOf(tie) + 1})` : ""}.` : edited;
   state.exportCuts = cuts;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
