@@ -2177,3 +2177,42 @@ Stop test (after R30; R31 next):
 - S3 Two consecutive quiet rounds: 0 of 2. R31 and R32 must both be quiet.
 - S4 Ambition measured: MET (M6).
 - S5 Dotted edges applied or declined with reason: NOT MET until R31's dispositions are on disk.
+
+
+M62 (R31 record, with the phone scroll ADAPT)
+
+R31 verdicts (HEAD 5c75f41 plus the uncommitted 760-px rule), eight seats, all on disk in design-panel/R31:
+- Blocking on the phone Scenes preview and tab bar (F4/F5): Debord, Krug, Cairo, Holmes, Mace. The preview is squeezed to about 35 px at 390 x 844 (18vh monitor at index.html:193 holds the 117 px transport), and at 390 x 640 the tab bar is below the fold and the preview has no height.
+- Accepted without blocking: Bringhurst, Shklovsky.
+- Aristotle: blocking owner item only (the 30000-byte limit has no source in the CLAUDE.md in this session); non-blocking AGENTS.md:95 largest cut stale at 0.13 s (m80).
+- Holmes stalled after 20 minutes without a verdict file. Stopped with TaskStop and relaunched alone; the relaunched verdict is on disk.
+
+Dispositions:
+- Phone preview squeezed, tab bar unreachable at 640 px (Debord F4, Krug F5, Cairo F5, Holmes F4, Mace F3): ADAPT. On max-width 719 px the body scrolls, workspace is flex none, monitor is flex auto with preview-stage min-height 180 px, the tab bar is sticky at the bottom, and pane-scenes is clamp(220px, 100vh - 430px, 320px). pane-lanes stays 260 px. Measured (390 px, probe-phone31.js, no injected CSS): 844 px preview 633 to 852 (154 px visible above the sticky bar), transport 852 to 969 in the scroll flow; 640 px preview 533 to 752 (about 50 px visible), transport 752 to 869, tab bar 583 to 640. Before the change the 640 px preview had 0 px and the 844 px preview was 35 px. Floor PASS.
+- AGENTS.md:95 largest cut 0.03 to 0.08 s, contradicted by m80 at 0.13 s (Aristotle, Mace F5): ADAPT. AGENTS now says 0.03 to 0.13 s (M50 to M61).
+- AGENTS.md 30000-byte limit has no source in the current CLAUDE.md (Aristotle F11, R30 F7): DEFERRED to the owner. The file is kept at 29993 bytes so both readings hold.
+- Scene-list "More below" cue (Aristotle, Holmes F7): DEFERRED. No room at 640 px after the 220 px minimum; owner decision.
+- Overlay 1 clipped at the lanes window edge at 844 px (Mace F6, Holmes F6, Shklovsky): DEFERRED. Bringhurst measured about 2 px, M61 recorded about 10 px. The two readings disagree and this round did not re-measure.
+- Overlay row height 161 px at 360 px against 113 px at 390 px (Bringhurst, Shklovsky): DEFERRED. No 360 render of the bc-row exists on disk.
+- "Remove left-out" clipped to "Remove le" at the bulk-bar edge with no cue (Bringhurst): DEFERRED. The bulk bar scrolls horizontally on phones; no cue added.
+- 640 px queue screenshot byte-identical to 844 px (Bringhurst evidence hygiene): DEFERRED. The 640 px queue claim rests on probe numbers until a re-shoot.
+- Short-height floor measured only at 640 and 844 px (Mace F7): DEFERRED.
+- Loaded 0.13 s largest cut is a single run (Mace F8, Holmes F5): DEFERRED. A repeat loaded run is needed before any band is restated.
+- Cut-note count after removing Main scenes (Shklovsky, R30 F9): DEFERRED, not measured.
+- Loaded edits not like-for-like, 33.35 s and 33.75 s (Shklovsky): DECLINED. No claim in AGENTS or the log rests on a viewport comparison between those two runs.
+- Overlay 2 at rest at 844 px and the idle level meter (Mace, R30): unchanged, DEFERRED to the owner, as in M61.
+
+Harness fault (unloaded phone runs failed at the street import): the harness waited for a "street.webm:" status line. A Split plus speech import replaces that line with "Find speech: ...", so the wait only matched by timing. Patched both phone harnesses to wait until the waiting row is gone. The queue box at rest is 419 to 453 px on both the base and the candidate, so the layout did not cause the failure. A probe (dbg-street-open.js) confirmed that the Split plus speech button is hit-testable with the disclosure open and that the click starts the speech split.
+
+Measured on the final build (no injected CSS), unloaded:
+- 390 px: 24 steps, zero page errors, export 33.33 s against an edit of 33.35 s (within 0.1 s). Cut-note count 0, so no scene was shortened and the cut-note wait's missing element is expected for an unloaded export.
+- 360 px: 24 steps, zero page errors, export 33.27 s. Cut-note count 0.
+- Floor PASS. AGENTS.md 29993 bytes.
+- The loaded export is NOT re-measured in this round; the largest cut remains the single loaded run of 0.13 s (OPEN).
+
+Stop test (after R31; R32 next):
+- S1 Frontier closed or declined: NOT MET. Open items: the owner items (the 30000-byte limit, the scene-list cue, the idle meter, the lane window height); the 360 px overlay row; the loaded 0.13 s cut; the M71 -0.077 s band outlier.
+- S2 Whole round, every verdict on disk, no blocking item: NOT MET for R31 (the blocking phone items are adapted here but not yet re-verified by a round). R32 must check them.
+- S3 Two consecutive quiet rounds: 0 of 2.
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined with reason: MET for R31 (every item above has a disposition with its reason).

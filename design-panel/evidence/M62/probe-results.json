@@ -1,0 +1,35 @@
+{
+  "phone31": {
+    "844_scroll_css": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+    "844_base": "PROBE30 {\"preview\":[565,600],\"transport\":[600,717],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,565],\"queueBox\":[419,453],\"stackList\":[453,565],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}"
+  },
+  "phone31b": {
+    "stack640css": "PROBE30 ERROR ProtocolError: Protocol error (Emulation.setDeviceMetricsOverride): Invalid parameters Failed to deserialize params.width - BINDINGS: int32 value expected at position 22",
+    "stack640base": "PROBE30 ERROR ProtocolError: Protocol error (Emulation.setDeviceMetricsOverride): Invalid parameters Failed to deserialize params.width - BINDINGS: int32 value expected at position 22",
+    "rest640css": "PROBE29 {\"width\":390,\"tie\":{\"two\":{\"scrollH\":34,\"clientH\":34,\"lines\":2},\"three\":{\"scrollH\":34,\"clientH\":34,\"lines\":2}},\"label\":{\"window\":{\"t\":650,\"b\":909},\"labels\":[{\"text\":\"Main\",\"rect\":{\"t\":660,\"b\":677}},{\"text\":\"Overlay 1silent\",\"rect\":{\"t\":725,\"b\":759}},{\"text\":\"Overlay 2silent\",\"rect\":{\"t\":838,\"b\":872}}]},\"queueTop\":{\"firstRow\":\"433-514\",\"box\":\"358-544\",\"cueDisplay\":\"block\",\"scroller\":\"358-519\",\"above\":\"0\"},\"scroller\":{\"scroller\":[382,543],\"row1\":[322,403],\"transport\":[813,930],\"scrollerScroll\":[296,161],\"docOvf\":0},\"queueEnd\":{\"above\":\"1\",\"beforeContent\":\"\\\"More above ↑\\\"\"}}",
+    "rest844css": "PROBE29 {\"width\":390,\"tie\":{\"two\":{\"scrollH\":34,\"clientH\":34,\"lines\":2},\"three\":{\"scrollH\":34,\"clientH\":34,\"lines\":2}},\"label\":{\"window\":{\"t\":650,\"b\":909},\"labels\":[{\"text\":\"Main\",\"rect\":{\"t\":660,\"b\":677}},{\"text\":\"Overlay 1silent\",\"rect\":{\"t\":725,\"b\":759}},{\"text\":\"Overlay 2silent\",\"rect\":{\"t\":838,\"b\":872}}]},\"queueTop\":{\"firstRow\":\"433-514\",\"box\":\"358-544\",\"cueDisplay\":\"block\",\"scroller\":\"358-519\",\"above\":\"0\"},\"scroller\":{\"scroller\":[382,543],\"row1\":[322,403],\"transport\":[813,930],\"scrollerScroll\":[296,161],\"docOvf\":0},\"queueEnd\":{\"above\":\"1\",\"beforeContent\":\"\\\"More above ↑\\\"\"}}"
+  },
+  "p31b": {
+    "stack640": "PROBE30 {\"preview\":[483,702],\"transport\":[702,819],\"tabbar\":[583,640],\"vh\":640,\"docOvf\":0,\"paneScenes\":[313,483],\"queueBox\":[419,453],\"stackList\":[453,483],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+    "stack844": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}"
+  },
+  "p31c": {
+    "stack640": "PROBE30 {\"preview\":[533,752],\"transport\":[752,869],\"tabbar\":[583,640],\"vh\":640,\"docOvf\":0,\"paneScenes\":[313,533],\"queueBox\":[419,453],\"stackList\":[453,533],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+    "stack844": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}"
+  },
+  "p31final": {
+    "stack844": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+    "stack640": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[583,640],\"vh\":640,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}"
+  },
+  "floorP31e": "PASS",
+  "unloaded": {
+    "v390": {
+      "errs": [],
+      "export": "{\"step\":\"12b-export-scenes\",\"note\":\"export finished, Scenes tab\",\"shot\":\"/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m94-phone-final/phone-12b-export-scenes.png\",\"m\":{\"w\":390,\"h\":844,\"ovf\":0,\"under44\":0,\"under44Sample\":[],\"tiny\":0,\"tinySample\":[],\"inputsUnder16\":0,\"offRightCount\":1,\"headerScrollW\":390,\"headerClientW\":390,\"headerH\":313,\"statusText\":\"File is 0:33.33 long; the edit is 0:33.3"
+    },
+    "v360": {
+      "errs": [],
+      "export": "{\"step\":\"12b-export-scenes\",\"note\":\"export finished, Scenes tab\",\"shot\":\"/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m95-phone360-final/phone-12b-export-scenes.png\",\"m\":{\"w\":360,\"h\":844,\"ovf\":0,\"under44\":0,\"under44Sample\":[],\"tiny\":0,\"tinySample\":[],\"inputsUnder16\":0,\"offRightCount\":1,\"headerScrollW\":360,\"headerClientW\":360,\"headerH\":313,\"statusText\":\"File is 0:33.27 long; the edit is 0:3"
+    }
+  }
+}

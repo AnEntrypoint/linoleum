@@ -189,8 +189,8 @@
     .workspace[data-pane="lanes"] > .pane-lanes{display:flex;flex:1 1 auto;}
     .pane-trim{overflow-y:auto;}
 .keys{display:none;}
-.workspace[data-pane="trim"] > .monitor{flex:0 0 22vh;}
-.workspace[data-pane="scenes"] > .monitor{flex:0 0 18vh;}
+.workspace[data-pane="trim"] > .monitor{flex:0 0 auto;}
+.workspace[data-pane="scenes"] > .monitor{flex:0 0 auto;}
     .tabbar{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);}
     .tabbar button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
     .tabbar button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent);}
@@ -220,7 +220,7 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar>*{flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px) and (max-height:760px){body{overflow:auto;}.workspace{flex:none;}.pane-scenes{height:300px;}.pane-lanes{height:260px;}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar>*{flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
