@@ -2097,3 +2097,48 @@ Stop test (after R28):
 - S3 Two consecutive quiet rounds: not met (0 of 2). R29 and R30 must both be quiet.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: same as S1. Not met.
+
+## Decision Record, M60 (round R29 not quiet: eight OBJECTs, all blocking items fixed by measurement or listed with reasons; the 360 and 390 px cut tags measured on the full edit under load; M59 corrected; R30 next)
+
+R29 (HEAD 0177315; design-panel/R29): every seat OBJECTs. Blocking items: Krug F3, F4; Debord F3, F4; Holmes F4; Cairo F2, F3, F5; Bringhurst F4; Shklovsky F2; Mace F3; Aristotle F4, F6. Not quiet: 0 of 2 quiet rounds.
+
+Process deviation (recorded): the first R29 launch started all eight seats at once. The Agent tool returns at once, so the batch loop did not wait for completion. Five seats (Cairo, Bringhurst, Shklovsky, Mace, Aristotle) were stopped at 20:50 before any verdict; the queue then ran three at a time. The R29 verdicts are from the queued relaunch, and no stopped seat wrote a verdict.
+
+ADAPTs (one push, measured before the commit):
+1. Overlay "silent" label clipped (Krug F4, Debord F3, Holmes F7, Cairo F3, Bringhurst F4, Shklovsky F2, Mace F3, Aristotle F6). The label's top padding (8 px) pushed the second line 8 px below the lanes window (window 584 to 693 px; label was 659 to 701). Padding removed (site/index.html:70). Measured by probe-r29.js: label 659 to 693 at 390 and 360 px; Overlay 2 is below the window at rest, the deferred item.
+2. Phone queue: first file row cut at rest (Krug F3, Cairo F4, Aristotle F7, Shklovsky, Bringhurst). The queue box was 171 px, squeezed by the pane, so the 186 px cap never bound; the scroller ended at 503 px and the first row at 513 px. Fixed with flex:0 0 auto on .import-queue in the 719 px query (site/index.html:223). Measured: box 357 to 543 px, scroller at rest 357 to 518 px, first row 432 to 513 px (fully visible), transport 600 to 717 px (unchanged), no horizontal overflow, at 390 and 360 px.
+3. Tie status names too many scenes (Holmes F4, Cairo F2): names up to three tied scenes ("scenes 6, 9 and 11"), then the count ("5 scenes"). Measured by probe-tie29.js (two-line fit): two through twelve tied scenes fit two lines at 360 and 390 px. A live tie was rendered in an export (m74, 390 px): "largest planned cut 0.08 s on scenes 5 and 6."
+4. Desktop filter placeholder cut to "Filter scene" at 1280 px (Holmes F6, Bringhurst, Shklovsky, Mace): filter width 118 to 140 px (site/index.html:213). Checked: m75 render shows "Filter scenes…" whole.
+Floor check: PASS (12/12 at 360, 390 and 430 px) after the edits.
+
+Cut tags under load (the R28 open item, Debord F4, Holmes F5, Cairo F5, Aristotle F4):
+- The m70 and m71 loaded runs exported a 21 s edit with no street clip. The harness clicked "Split + speech" for street.webm and then continued at once, so street was still queued when the export began. Its results reported zero cut notes at the 12c step at both widths. The harness now waits for the "street.webm:" and "nature.webm:" status lines (900 s bound) before continuing (harness: measure-states-r29.js and measure-states-360-r29.js in the scratchpad).
+- 360 px, four busy CPUs (m73): 33.72 s edit; 7 shortened; largest planned cut 0.08 s on scene 4; cut notes 7 at 12c, 12y and 13x; card 12h; 30 steps; zero page errors. The 360 px path is measured.
+- 390 px, four busy CPUs (m74): 33.72 s edit; 8 shortened; largest planned cut 0.08 s on scenes 5 and 6; cut notes 8 at 12c, 12y and 13x; card 12h; 30 steps; zero page errors. The live tie phrase is in this run.
+- Card capture (evidence/M60/w390-tagged-card-load.png): "Planned cut 0.06 s" on the card. The clipped card top is a scroll position; the "More above" fragment (Aristotle F8) does not appear in this capture.
+
+Export band (Mace F3-claim, Aristotle F9, Cairo F6, Krug F4-claim): one unloaded phone export in m71 (33.669 s against a 33.746 s edit) gave -0.077 s. The M59 phone band already held -0.0473 and -0.0478 (its runs 2 and 9). The M71 run extends the band to -0.077 s. Two confirmation runs with the precise harness (measure-states-precise-r29.js) failed at the street import ("Waiting failed"), a harness-specific fault not yet resolved, so the band is NOT restated here. AGENTS.md records the -0.077 s run (M60). OPEN.
+
+Deferred (with reasons):
+- Overlay 2 has no label in the phone's first lanes window at rest (Krug, Bringhurst, Mace): its label is at 820 to 854 px at 360 px, below the 109 px window, and it shows when the lanes scroll. A taller window is a layout decision for the owner.
+- The idle level meter reads as an empty control (Mace): a design question outside this round's findings. Owner decision.
+- The active card after export shows only its lower edge on the phone Scenes tab (Krug, m71 12b): a scroll position after export. Not changed.
+- Overlay row height is 161 px at 360 px against 113 px at 390 px (Bringhurst): not investigated; likely chip wrap. OPEN.
+- Aristotle F8 (the "More above" fragment above the tagged card): not reproduced in m74; no change.
+- The 30000 or 30720 limit for AGENTS.md (Aristotle F11, R28 F4): OWNER. The file is 29966 bytes and meets both.
+- The carryOverrun ruling (F56), the overlay sound-off default, and the phone band cause: OWNER or OPEN.
+
+Corrections to M59 and earlier records:
+- M59 said Overlay 1 sits "inside the first lanes window" at 659 to 701 px. The window ends at 693 px, so the label was clipped by 8 px. Corrected by ADAPT 1.
+- M59 said the 186 px queue cap makes "a row and its buttons fit". The cap never bound (the box was 171 px, squeezed by the pane), so the first row was cut at rest. Corrected by ADAPT 2.
+- M59 said the tie status "lists every tied scene" and "or more". The phrase clipped beyond four to five ties. Corrected by ADAPT 3.
+- The DESIGN-LOG line 1996 (M55) calls the export gain "the single switch" for overlay sound. Wrong: the overlay sound is off through two settings, both needed: the muted attribute (site/index.html:2971 to 2972) and export gain 0 (site/index.html:1671). Corrected here.
+- The M71 phone export (33.67 s, -0.077 s) is outside the -0.060 to -0.018 s band stated in M59. Recorded above; the band is not restated.
+- M59 said "cut tags measured under CPU load" for the phone path. The measured phone path was 390 px on the 21 s edit with no street clip (see above); 360 px was not measured until m73.
+
+Stop test (after R30 is decided):
+- S1 Frontier closed or declined: NOT MET. Open: the phone band cause (M71 -0.077 s), the precise harness fault, the row height at 360 px, the owner items (30000 or 30720; overlay 2 at rest; idle meter; carryOverrun F56; overlay sound-off default).
+- S2 Whole round, every verdict on disk, no blocking item: NOT MET for R29 (blocking items fixed in M60; R30 must confirm).
+- S3 Two consecutive quiet rounds: 0 of 2. R30 and R31 must both be quiet.
+- S4 Ambition measured: MET (as recorded in M6).
+- S5 Dotted edges applied or declined with reason: NOT MET until R30's dispositions are on disk.

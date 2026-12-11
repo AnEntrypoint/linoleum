@@ -67,7 +67,7 @@
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
-  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;padding-top:8px;}
+  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
   .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
@@ -210,7 +210,7 @@
   .bulk-bar button{min-height:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .bulk-bar button:disabled{color:var(--sub);cursor:not-allowed;}
   .filter-label{display:inline-flex;align-items:center;gap:6px;}
-  .filter-input{min-height:44px;width:118px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 8px;font-size:16px;}
+  .filter-input{min-height:44px;width:140px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 8px;font-size:16px;}
   .filter-clear{min-height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
   .transport-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
   .transport-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);}
@@ -220,7 +220,7 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -1891,7 +1891,7 @@ async function exportVideo() {
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
   const tieNumbers = worst ? cutList.filter(s => cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2)).map(s => orderedScenes().indexOf(s) + 1) : [];
-  const tieText = tieNumbers.length > 2 ? `scenes ${tieNumbers.join(", ")}` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
+  const tieText = tieNumbers.length > 3 ? `${tieNumbers.length} scenes` : tieNumbers.length > 2 ? `scenes ${tieNumbers.slice(0, -1).join(", ")} and ${tieNumbers[tieNumbers.length - 1]}` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
   state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on ${tieText}.` : edited;
   state.exportCuts = cuts;
   render();

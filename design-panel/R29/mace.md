@@ -1,0 +1,19 @@
+# Critic: Mace, round R29
+
+Observed:
+- Renders of 0177315: m71-desktop/desktop-results.json, m71-phone/phone-results.json, m71-phone360/phone-results.json (step 12c n:0; each run stops at ERROR on .cut-note). PNGs: m71-phone/phone-00-empty.png, phone-02-import-second-dropped-while-modal-open.png, phone-02b-queue-scrolled.png, phone-08-overlay-tracks-b-c.png; m71-phone360/phone-02b-queue-scrolled.png, phone-08-overlay-tracks-b-c.png; m71-desktop/desktop-08-overlay-tracks-b-c.png; m71-probe/w390-queue-end.png, w390-tracks-lanes.png, w360-queue-end.png, w360-tracks-lanes.png; evidence/M59 two captures.
+- Code: site/index.html:70 (.track-label), :159 (More above), :213 (filter 118 px), :223 (phone rules), :1893-1895 (tie text), :2618 (overlay label "silent"), :2881 (More below cue), :2985 (level meter). DESIGN-LOG.md:2048-2095 (M58 dispositions, M59 ADAPTs, stop test). AGENTS.md:27, :95.
+
+Findings:
+F1 [praise] The empty-stage Choose files button is hidden at 390 and 360 (phone-00-empty.png; index.html:223). R28 F3 holds.
+F2 [praise] The phone filter box is 140 px (index.html:223) and its placeholder reads "Filter scenes" in full at 390 and 360 (phone-02; m71-probe/w360-queue-end.png). "More above" shows only at queue end (phone-02b-queue-scrolled.png; index.html:159). R28 F7 and F10 hold.
+F3 [defect] Blocking. The Overlay 1 label is clipped. Its box runs 659 to 701 px against a lanes window of 584 to 693 px (DESIGN-LOG.md:2069), so the second line, "silent" (index.html:2618), sits past the window edge. The render shows it cut at 390 (m71-phone/phone-08-overlay-tracks-b-c.png; evidence/M59/w390-tracks-lanes-overlay1-silent.png) and at 360 (m71-phone360/phone-08). AGENTS.md:27 says the label "sits in the first lanes window", which its own numbers contradict. Fix: move the label or raise the window by at least 8 px, re-render, and correct AGENTS.md:27.
+F4 [claim] Overlay 2 is absent from the resting phone Tracks view, while the status in the same render reads "Copied to Overlay 2" (phone-08). DESIGN-LOG.md:2087 defers it as a layout decision. Accepted as an owner item, not blocking.
+F5 [defect] The desktop filter placeholder is clipped: the 118 px input (index.html:213) shows "Filter scene" in desktop-08-overlay-tracks-b-c.png at 1280. The M59 fix covered only the phone rule. Not blocking.
+F6 [defect] Residual R28 F4: with two files at rest, the More below cue (index.html:2881) cuts the bottom of the first row's buttons (phone-02, 390). Results step 02x: cueTop 503, firstRowTop 432, the same at 360. Owner item; not blocking.
+F7 [defect] At rest the 70 by 14 px level meter (index.html:2985, aria-label only) draws as an empty bordered box beside Fullscreen (phone-00; desktop-08). It reads as a broken control. Not blocking.
+F8 [claim] AGENTS.md:95 says twenty exports lie between -0.060 and -0.018 s. The M71 phone run is 33.669480 s against the 33.746 s edit (phone-results.json, downloaded; status "0:33.75"): -0.077 s, outside the band. The 360 run (-0.040 s) and desktop run (-0.033 s) are inside. Restate the band over 21 runs. Not blocking.
+F9 [claim] The tie phrase (index.html:1893-1895; DESIGN-LOG.md:2067) is unverified in any render. No M71 run shortens a scene (12c n:0), so no cut note appears, and the desktop run never reaches the card, overlay-remove or undo steps. The probe-tie28.js output that the ADAPT cites is in neither evidence/M59 nor the scratchpad r0 tree. Not blocking, but R28 F5 (the 360 px tag path) stays open until a shortened export at 360 px and the probe file are on disk.
+F10 [praise] DESIGN-LOG.md:2048-2095 now records the M58 dispositions, the M59 ADAPTs with measurements, and the stop test. This answers R28 F9.
+
+Verdict: OBJECT. Blocking: F3. R28 F6 is now an owner item (F4), not a blocker. S2 is not met until F3 is fixed, so R29 is not quiet.
