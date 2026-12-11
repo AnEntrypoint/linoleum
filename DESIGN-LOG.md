@@ -861,3 +861,22 @@ Residual: the first 0.02 to 0.1 s of the clock are not recorded (the clock is at
 Fence: the scene cuts, overlay tracks B and C, the gain nodes and the file name are unchanged.
 Frontier effect: closes F40 if the UI export of kitchen.webm (as-is and split) measures within 0.1 s of 16.0 s and both audio and video start within 0.1 s of zero, on three runs each. Opens F55 if the stall reappears mid-recording (not tested here).
 Mode field: Advanced pole: the export is the edit to a frame. Acceptable pole: the export length is within 0.1 s of the timeline total on every run tried.
+
+## Decision Record, M18 (the export leaves out each scene's seek gap). Written before the move.
+
+Measurement after M17 (kitchen.webm, UI export, three runs each, Load as-is and Split):
+| Run | Timeline total | File length | Audio start | First silence (source 1.12 s) | Cuts (source 4, 8, 12 s) |
+|---|---|---|---|---|---|
+| As is, runs 1 to 3 | 16.0 s | 15.93, 15.94, 15.93 s | 0.022 to 0.026 s | 1.134 to 1.138 s | one scene |
+| Split, runs 1 to 3 | 16.0 s | 16.23, 16.16, 16.16 s | 0.020 to 0.025 s | 1.133 to 1.137 s | 4.06 to 4.08; 8.12 to 8.14; 12.14 to 12.20 s |
+
+Claim: the lead-in of F40 is gone (audio and picture start within 0.03 s of zero), but each scene boundary adds about 0.05 s to the file. The excess grows with the boundaries: +0.07 s at the first cut, +0.13 s at the second, +0.15 to 0.20 s at the third.
+Grounds: the cut positions above; the export code, where each scene's seek and play run after onBoundary while the recorder is still recording, so the canvas holds the last frame for the seek time.
+Move: before each scene's source swap and seek, the recorder pauses; after play() and the clock wait, it resumes (or starts, for the first scene). The wait and the 5 s limit are those of M17.
+Warrant: MediaRecorder.pause() keeps the paused interval out of the file, so the next scene's first frame follows the last recorded frame of the previous one.
+Alternatives rejected: (a) subtract a measured per-boundary offset: it depends on the machine's seek speed. (b) pre-seek the next scene in a second element: a larger change than the seam needs, and it is not required by the criterion.
+Residual: each scene loses the frames of the clock wait (about 0.02 s), which is one frame, and the file is measured, not assumed.
+Fence: scene cuts, overlay tracks B and C, gain nodes and the file name are unchanged.
+Frontier effect: opens F55 (split export runs long by the seek gap, measured in M17) and closes it if the split export lasts 16.0 s within 0.1 s and each cut is within 0.05 s of the source cut, on three runs. F40 closes if both as-is and split meet the criterion (length within 0.1 s, audio and video starting within 0.1 s of zero).
+Anchors: Rule Ten Principles (less but better: pause only the seam); Critic Krug (the file's time is the time the user sees).
+Mode field: Advanced pole: each boundary in the export is the edit's own boundary. Acceptable pole: the export total within 0.1 s of the timeline.
