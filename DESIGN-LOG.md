@@ -1143,3 +1143,56 @@ Corrections to earlier records:
 - F26 closure reworded to synthetic speech (piper TTS), as Aristotle F4 asked.
 
 Frontier after M24: F56 (export length spread, about 0.2 s between runs) stays DEFERRED. The phone overlay render (Cairo F5, Bringhurst F8) stays DEFERRED for the harness. F54 stays DEFERRED. The non-blocking polish in R5 (Shklovsky F4, Bringhurst F2 to F4, Cairo F2 and F6, Debord F5) stays DEFERRED. Round R5 is not quiet, so round R6 runs next in design-panel/R6.
+
+## Decision Record and measurement, M25 (round R6 resolved; the R6 blockers; the stop test)
+
+Round R6 (design-panel/R6, eight seats on the build at 11c3cdf, Krug on sonnet, the rest on haiku, at most three at a time) is not quiet. Mace, Aristotle and Debord object with a blocking item each.
+
+| Seat | Verdict | Finding | Resolution |
+|---|---|---|---|
+| Krug | ACCEPT | F4 with one file waiting and scenes present, the mode buttons sit in a closed fold | OVERRULE: opening the fold puts the queue back at about 170 px, the blocking R5 F1 (the stack shows 63 px). The fold's summary names the action ("Waiting files (1): choose how to add") and the status line names the file |
+| Krug | ACCEPT | F5 "Split + speech" alone on row two; tab label wraps | DEFERRED: non-blocking polish (see Bringhurst F3, F6) |
+| Shklovsky | ACCEPT | F3 labels at 29 to 43 px still clipped ("Sile", "Silenc") | ADAPT: the container query is now 56 px (measured at 1280: every silence segment under 56 px has its label hidden; none on this run was wide enough to keep one) |
+| Shklovsky | ACCEPT | F4 phone and desktop renders | none needed |
+| Holmes | ACCEPT | F3 with one file waiting the first scene card's action row is cut at the stack's edge | DEFERRED: non-blocking; the stack scrolls and the row is reachable; a footer change needs a layout pass |
+| Holmes | ACCEPT | F4 step 05 runs no speech in the harness | ADAPT: the harness opens the fold before clicking (see below); the probe now shows the speech path (queue 2 to 1, scenes 4 to 9) |
+| Holmes | ACCEPT | F5 "Silen" and "Silenc" labels | ADAPT: as Shklovsky F3 |
+| Holmes | ACCEPT | F6 "about 0.2 s" against the 0.3 s phone render | ADAPT: AGENTS.md now says "up to about 0.3 s" |
+| Holmes | ACCEPT | F7 the status says choose how to add, the buttons are folded | OVERRULE: as Krug F4 |
+| Cairo | ACCEPT | F3 "about 0.2 s" | ADAPT: as Holmes F6 |
+| Cairo | ACCEPT | F4 no Find speech render with one file waiting | ADAPT: saved (design-panel/R6: speech-stack-390.json, speech-stack-1280.json, phone-05-speech-one-waiting.png, desktop-05-speech-one-waiting.png) |
+| Cairo | ACCEPT | F5 no phone Tracks render | ADAPT: design-panel/R6/tracks-390-overlays.png (390 by 844: three overlay clips on Overlay 1 and Overlay 2; probe-tracks-phone.js) |
+| Cairo | ACCEPT | F6 tab label wraps at 390 | DEFERRED: non-blocking (see Bringhurst F6) |
+| Bringhurst | ACCEPT | F2 queue has no bottom fade | DEFERRED: non-blocking |
+| Bringhurst | ACCEPT | F3 orphans ("cuts.", "scenes.", "reorder.") and a lone "Split + speech" | DEFERRED: non-blocking; a non-breaking-space pass needs a layout check |
+| Bringhurst | ACCEPT | F6 tab label wraps | DEFERRED: as Cairo F6 |
+| Bringhurst | ACCEPT | F8 no phone Tracks render | ADAPT: as Cairo F5 |
+| Bringhurst | ACCEPT | F9 two export lengths with no cause | DEFERRED: F56; see Debord F2 |
+| Mace | OBJECT | F2 (blocking) no saved render shows the speech state or a whole silence card; step 05 is byte-identical to 05a | ADAPT: the harness fault is fixed (the fold was closed, so the click did nothing; clickRow now opens it). The step 05 frames now differ from 05a (phone md5 752b... against f0e0...; desktop 14e7... against fbbc...). The speech-stack probe output is saved as JSON and PNG in design-panel/R6 |
+| Mace | OBJECT | F1 the first card's action row is cut at the foot edge | DEFERRED: non-blocking; the stack scrolls |
+| Mace | OBJECT | F5 the AGENTS range | ADAPT: as Holmes F6 |
+| Aristotle | OBJECT | F6 (blocking) the same evidence gap as Mace F2 | ADAPT: as Mace F2 |
+| Aristotle | OBJECT | F7 the 0.3 s range | ADAPT: as Holmes F6 |
+| Debord | OBJECT | F2 (blocking) the phone file is 0.3 s longer than its edit with no cause named; the ten-scene runs (three per viewport) were not made | DEFERRED, and blocks S1 (see the stop test): the status now names both measured figures (M23), but the cause is not measured and the spread across runs is about 0.8 s (M23 and R5 and R6 renders: 33.25 to 33.70 s for the same phone total). F56 stays open. Naming a cause without a measurement would be a guess, so it is not written |
+| Debord | OBJECT | F3 no silence card in a render | ADAPT: design-panel/R6/desktop-05-speech-one-waiting.png shows the silence card with Leave out and Remove, and its sliver in the Main lane unlabelled |
+| Debord | OBJECT | F5 desktop first card's title scrolled out while its buttons show | DEFERRED: non-blocking |
+| Debord | OBJECT | F6 desktop step 05 went from four scenes to three | ADAPT: the harness fault (see Holmes F4). The desktop frame now shows Scenes (9/9) with the speech status |
+
+Harness and figures:
+- measure-states.js clickRow opens details.queue-files before it clicks. Before the fix, the step-05 click landed on a closed fold; the regression pass reported no failure, which is why it was not caught earlier. The regression pass on the current build (m25): phone and desktop, 15 states each: zero overflow, zero targets under 44 px, zero tiny text, zero page errors. check_floor on site: 12/12 at 360, 390 and 430.
+- probe-step05.js (a real mouse click on Split + speech with the fold opened): queue 2 to 1, scenes 4 to 9, status "Find speech: 3 scenes split into 3 speech sections and 2 silence sections."
+- probe-speech-stack.js at 390 and 1280 (saved as JSON in design-panel/R6): queue 80 px; stack 333 to 486 at 390 (153 px); the first and the silence card are 154 px tall with 153 and 154 px visible; both action buttons inside the stack. At 1280 the stack is 199 to 662 and both cards are fully visible.
+- probe-f52b.js at 1280 by 800 (design-panel/R5/f52-probe.json): drawn 10.95 px, effective 54.95 px; left, centre and right hit the segment.
+- Export lengths: the phone run in R6 gave 33.70 s against a 33.40 s edit (0.30 s longer); desktop 29.2 s against 29.2 s. R5 phone was 33.25 s against the same 33.40 s total. The status now shows both figures; the spread belongs to F56.
+
+Stop test (S1 to S5, after M25):
+
+| Condition | Status | Where |
+|---|---|---|
+| S1 every Frontier item closed or declined | NOT MET | F56 (export length spread, deferred; Debord R6 F2); the non-blocking polish items (Bringhurst F2, F3, F6; Holmes F3; Mace F1; Debord F5; Krug F5; Cairo F2) are deferred with reasons, not declined. S1 needs them closed or declined |
+| S2 a WHOLE round with every required critic PASS and no Andon | NOT MET | R6: three OBJECT (Mace, Aristotle, Debord); R5: three OBJECT (Holmes, Mace, Aristotle) |
+| S3 two consecutive quiet WHOLE rounds | NOT MET | No quiet round since R2. R6 has no quiet count yet |
+| S4 ambition push measured | MEASURED (see M6) | palette and contrast figures from M6 |
+| S5 every dotted edge applied or declined | NOT MET | Debord R6 F2 is open; the seats' R6 items are all resolved above except the deferred polish |
+
+Frontier after M25: open with reasons: F56 (export length; DEFERRED: the cause needs per-run timing that is not measured); F54 (range-less URL sources; DEFERRED: a server with byte ranges is needed to test it). Deferred polish: queue fade, orphan and non-breaking binds, tab label wrap, first-card action row at the foot on 390, desktop first-card title in view. Round R7 runs next in design-panel/R7 on the current build.
