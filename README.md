@@ -4,7 +4,7 @@ A single-file, dependency-free video editor that runs entirely in the browser. D
 
 ## Run it
 
-Open `index.html` in a browser. That's it — no `npm install`, no dev server.
+Open `site/index.html` in a browser (the root `index.html` redirects to it). That's it — no `npm install`, no dev server.
 
 ## Install as an app
 
