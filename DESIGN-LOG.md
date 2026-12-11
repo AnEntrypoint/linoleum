@@ -1493,3 +1493,23 @@ Changes: the tab's count and badge are separate elements; the queue is one folde
 Not changed. On desktop, the stack still scrolls the first silence scene to its centre after Find speech (exportVideo's scrollIntoView). That is intended, so the first card can be out of view after a speech split; it is not a fault of the layout.
 
 Regression after the change: measure-states phone 15 of 15 states, zero overflow, zero text under 12 px, export file 0:33.44 against an edit of 0:33.35 (+0.09 s, inside the 0.1 s criterion); desktop 15 of 15, export 0:33.20 against 0:33.19. check_floor PASS.
+
+## Decision Record, M37 (different-source overlay, overlay canvas pixels, silence labels, Put back and duplicate states)
+
+Different-source overlay. The overlay model pairs a clip with the Main scenes of its own source and plays it by source time (overlapsOnA, syncTracksBC, syncExportTracksBC). Measured on the two-source stack (kitchen split into scenes, street added as one scene; street card to Overlay 1, kitchen card 1 to Overlay 2):
+- Preview (probe-two-play2.js, 390 x 844): with the street Main scene selected and played, Overlay 1 (street) is playing (paused false, Main at 1.21 s), and the lane draws it over Main scene 5 (57.1% to 100%). Overlay 2 (kitchen) stays paused, since its span is kitchen scene 1 and Main is not there.
+- Export (probe-two-export.js, 1280 x 800): file 28.03 s against an edit of 28.02 s. The street overlay element starts at its own cur 0 about 61 ms after the Main export element starts the street scene. No page errors.
+- Measured limit: a clip plays over the Main scenes of its own source only. A clip whose source has no Main scene shows "not played". Playing it over a Main scene of another source needs a placement stored on the clip (a Main anchor, not a source-time match). That is a model change and was not made. Decision left to the owner.
+
+Overlay canvas pixels (probe-states.js, street playing):
+- 390 x 844: backing 640 x 360, drawn at 162 x 91 CSS px; 100% of sampled pixels opaque; mean RGB 149 grey (the street frame).
+- 1280 x 800: same backing, drawn at 556 x 313 CSS px; 100% opaque; mean 148 grey.
+
+Silence labels (probe-silence.js, long.webm with Find speech):
+- 390 x 844: five silence segments at 8, 28, 8, 8 and 22 px. All labels hidden (display none); no overflow.
+- 1280 x 800: five segments at 16, 58, 17, 17 and 44 px. The 58 px label shows; the 44 px and narrower labels are hidden; no overflow.
+
+Put back and duplicate states (screenshots in design-panel/evidence/M37):
+- Put back: a left-out clip's segment leaves the lane and its control reads "Put back" (lanes-put-back-390.png).
+- Duplicate: a second copy of one clip on the same track draws one segment and the note "1 not played" at 390 and 1280 (lanes-duplicate-390.png, lanes-duplicate-1280.png).
+- Placed state: lanes-placed-390.png. Preview with the overlay playing: preview-overlay-playing-390.png. Silence labels at 1280: lanes-silence-1280.png.
