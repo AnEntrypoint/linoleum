@@ -70,7 +70,7 @@
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
-  .bc-row{display:flex;flex-direction:column;gap:3px;}
+  .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
   .bc-ticks{position:relative;height:6px;}
   .bc-tick{position:absolute;top:0;height:6px;min-width:3px;border-radius:2px;}
   .bc-note{font-size:12px;color:var(--sub);white-space:nowrap;}
@@ -106,6 +106,7 @@
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
   .scene-card .meta .silence-note{font-size:12px;color:var(--sub);background:var(--panel2);display:inline-block;padding:1px 6px;border-radius:4px;}
+  .scene-card .meta .cut-note{font-size:12px;color:var(--accent-ink);display:inline-block;padding:1px 6px;border-radius:4px;background:var(--panel);}
   .scene-card .move{display:flex;gap:4px;margin-top:4px;}
   .scene-card .move button{min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:16px;cursor:pointer;}
   .scene-card .move button:disabled{color:var(--sub);cursor:default;}
@@ -287,6 +288,10 @@ function applyHistorySnapshot(snap) {
   restoringHistory = false;
 }
 
+function cutNote(scene) {
+  const c = (state.exportCuts || {})[scene.id];
+  return c === undefined ? null : <div class="cut-note">{`Cut ${c.toFixed(2)} s at export`}</div>;
+}
 function sceneFileName(scene) {
   const src = scene && sourceFor(scene);
   return src ? src.name : "clip";
@@ -1553,6 +1558,7 @@ async function exportVideo() {
   const list = enabledOrderedScenes();
   if (!list.length || state.exporting) return;
 
+  state.exportCuts = {};
   state.exporting = true;
   state.exportProgress = 0;
   state.status = `Rendering video: 0%`;
@@ -1620,7 +1626,7 @@ async function exportVideo() {
   let carryOverrun = 0;
   let lastSceneStart = 0;
   let lastSceneTarget = 0;
-  const shortened = [];
+  const cuts = {};
   let recording = false;
 
   try {
@@ -1666,7 +1672,7 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
       const targetDur = Math.max(0, sceneDur - carryOverrun);
-      if (targetDur < sceneDur) shortened.push(`${list.indexOf(scene) + 1} (${sceneFileName(scene)}) by ${(sceneDur - targetDur).toFixed(2)} s`);
+      if (sceneDur - targetDur >= 0.005) cuts[scene.id] = sceneDur - targetDur;
       lastSceneStart = sceneStart;
       lastSceneTarget = targetDur;
 
@@ -1744,10 +1750,13 @@ async function exportVideo() {
 
   state.exporting = false;
   state.exportProgress = 100;
-  state.status = fileSeconds != null
-    ? `Export complete — download started. File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
-    : "Export complete — download started";
-  if (shortened.length) state.status += ` Shortened to hold the edit length: scene ${shortened.join("; scene ")}.`;
+  const cutList = list.filter(s => cuts[s.id] !== undefined);
+  const worst = cutList.reduce((a, s) => (!a || cuts[s.id] > cuts[a.id] ? s : a), null);
+  const edited = fileSeconds != null
+    ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
+    : "Export complete.";
+  state.status = worst ? `${edited} ${cutList.length} shortened, most scene ${list.indexOf(worst) + 1} (${sceneFileName(worst)}) by ${cuts[worst.id].toFixed(2)} s.` : edited;
+  state.exportCuts = cuts;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
 }
@@ -1940,6 +1949,7 @@ function SceneCard(scene, index) {
       <div class="meta">
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
+        {cutNote(scene)}
         {scene.isSilence && <div class="silence-note">No speech detected here</div>}
         <div class="move">
           <button title="Move this scene up" aria-label={`Move scene ${index + 1} up`} disabled={index === 0} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index - 1].id); }}>↑</button>

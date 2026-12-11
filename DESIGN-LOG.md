@@ -1808,3 +1808,35 @@ Stop test (provisional, before the R22 round on this commit):
 - S1 Frontier closed or declined: items 1 to 7 fixed or declined with a measured reason (item 6 declined with the measured failure). Pending R22.
 - S5 Dotted edges applied or declined: the same items. Pending R22.
 - S2, S3, S4: as in M49 (S2 met for R20 and R21; S3 met on R20 and R21; S4 measured in M6). R22 must be quiet for S3 to hold again on consecutive rounds (R21 and R22).
+
+## Decision Record, M51 (round R22 not quiet: the status clamp and the zero-length cut entries; fixed; the stop test before R23)
+
+Correction to M50 item 7: the capture times recorded there (0.093 s and 2.019 s) came from a run in which the playback clock was read before the screenshot and not after it. The clock now holds steady across each screenshot: 1280 at 0.024 s and 2.021 s, and 390 at 0.024 s and 2.021 s, each read before and after the capture (probe fields clockBeforeShot0, clockAfterShot0, clockBeforeShot2, clockAfterShot2). The burned-in timecode in kitchen.webm reads 2.200 at clock 2.021 s; it is the file's own burn-in, not the playback clock, and is not used as a time. The overlay canvas pixel is drawn at both times (alpha 255). The Main scene was set to contain after the copy, so the overlay keeps its cover framing; the two frames still look alike on the monitor, so the lane captures remain the evidence of the clip's 0 to 4 s span.
+
+R22 (commit 19b4a0b, design-panel/R22): ACCEPT, Krug and Shklovsky. OBJECT, Debord, Holmes, Cairo, Bringhurst, Mace and Aristotle, on one blocking item: item 6. At 390 the status clamps to two lines, so the names of the shortened scenes were not readable (the text showed only as a hover title, which a touch screen lacks), and the list named scenes shortened by 0.00 s. R22 is not quiet, so the second consecutive quiet round does not hold (R20 and R21 were quiet; R22 is not).
+
+Fixes in this commit, measured:
+- Status wording: "File is X long; the edit is Y, within 0.1 s. N shortened, most scene P (file) by S s." Measured with the browser's own text width (width.js, nowrap): the new wording is 596 px on one line against a two-line capacity of 672 px at 360 px and 732 px at 390 px; the earlier 118-character wording was 643 px. The leading "Exported." was dropped to keep a margin at 360 px.
+- Cut list: a scene is listed only when its cut is at least 0.005 s, so no "by 0.00 s" entries.
+- Per-card tag: each shortened scene's card shows "Cut S s at export" (cutNote; state.exportCuts, cleared when the next export starts), so every shortened scene is readable on its card at any width.
+- Playhead: .bc-row is positioned above the playhead (z-index 1), so the chip numbers are not covered (Krug R22 F6, Debord R22 F5, Holmes R22 F4, Cairo R22 F5, Bringhurst R22 F6, Mace R22 F1, Shklovsky R22 F4 reported this).
+- The item 7 capture: see the correction above.
+
+Twenty sequential exports on this build (the same code as this commit; each run measured with measure-states-precise.js, file length from ffprobe against the edit length in the status): desktop runs 1 to 10 from -0.079 to -0.017 s; phone runs 11 to 20 from -0.074 to -0.022 s; zero page errors; every run exits 0. Shortened scenes per run: 1 to 8; the largest single cut in these runs was 0.03 s. Earlier sets (the 20-run set before the status change) had larger single cuts, up to 0.87 s, so the amount cut varies by run; these figures are the current build's.
+
+Declined or deferred (with the reason):
+- Queue fade (line 156, Aristotle R22 F6): the mask covers the bottom 20 px, which is the queue-list's own bottom padding (padding 6px 0 20px); no row is dimmed. Declined.
+- Preview clip below the fold (Bringhurst R22 F3, R21 F5): the dispatcher said not to move the Preview clip. Declined.
+- Import queue rows with no scroll cue (Mace R22 F2): needs a cue element outside the queue's own scroller, a layout change. Deferred.
+- Overlay 2 clip count on the track label (Holmes R22 non-blocking): deferred.
+- A 360 px render and a removal render (Shklovsky R22 F7, Aristotle R22 F5): not rendered this round. The layout probe covers 360 px; the named probe covers the removal statuses at 1280 and 390 px.
+- Repository checks for the chip rectangles, undo and removal statuses (Debord R22 F6): declined. The repo holds no browser test harness; the probes are in the scratchpad, outside the repo.
+- Option (a), carryOverrun: kept as the dispatcher directed. Without it, runs 3 and 5 of five desktop runs finished +0.29 s and +0.24 s late, so the late-end stall that option (b) targeted is still present on this build; the absorb is what keeps the runs inside 0.1 s. Left open for the owner (F56).
+- Concurrent desktop and phone exports: recorded in M49, not gated.
+
+Stop test (before R23):
+- S1 Frontier closed or declined: items 1 to 7 are fixed or declined with a measured reason above (item 7 with the caveat that the monitor frames match). Pending R23.
+- S2 Whole round, all PASS, no Andon: R22 had a blocking item (not met for R22). R23 pending.
+- S3 Two consecutive quiet rounds: not met (R22 not quiet); R23 must be quiet with R22's blocking item fixed, and R24 would be needed if it is not.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: the same items as S1. Pending R23.
