@@ -2010,3 +2010,51 @@ Integration with origin/main (bf83688, the GUI quality-of-life batch, which also
 - Both records are kept. The upstream record stays as written; this R26 record is M57, renamed from M56 so the number is not used twice. The evidence folder is design-panel/evidence/M57, and the AGENTS band cites M57.
 - The merge took AGENTS.md to 34441 bytes, over the 30000-byte limit. Nine upstream bullets (4683 bytes) plus the earlier long bullets were condensed to 29899 bytes. Each condensed bullet keeps its function names, constants, measured figures and causal reason; no bullet was dropped. Upstream's text was condensed too, so its author should check the new wording. The file has 101 bytes of room left.
 - The floor check failed on the merged tree at 360, 390 and 430 px: the scene filter box and the trim In and Out fields were 14 px, below the 16 px iOS zoom threshold (M5). Both are now 16 px, and the floor check passes 12/12 at each width.
+
+## Decision Record, M58 (round R27 not quiet: four OBJECTs; the merged build's queue and stage fixed and measured; cut tags measured under load; the 30000-byte source open to the owner; R28 begins)
+
+R27 (commit bffd06f, the R26 record rebased onto the upstream quality-of-life batch; design-panel/R27): ACCEPT Holmes, Krug, Shklovsky, Mace. OBJECT Debord (F6), Cairo (F3, F4), Bringhurst (F1, F2), Aristotle (F2, F3, F4). Not quiet: the count of consecutive quiet rounds is 0 of 2, and R28 and R29 must both be quiet.
+
+The merged build's regressions, checked by render before any fix:
+- The upstream header (Add URL, Help, Save project, Open project rows) raised the scenes pane's top. At 390 px the queue cap, 45% of that pane, left about 80 px, so the first waiting file showed a sliver (phone-01 and phone-02 of m65; probe-layout at 390 and 360: first row top 433, cue top 503 with the cue covering the row's lower 11 px).
+- The empty-stage "Choose files" button sat over Next and the 0:00.0 readout at 390 and 360 px (phone-00-empty, phone-01). The header already has the same control.
+- The mode legend sat inside .queue-scroll, after the rows, so at scroll end only the legend showed (phone-02b at 390; Cairo, Mace, Aristotle, Krug, Holmes).
+- The filter box and the trim fields were 14 px, below the 16 px line the floor check uses (M5); the floor failed on the merged tree until fixed.
+
+ADAPTs (one push):
+- Phone queue cap: .import-queue max-height is max(45%, 170px) at 719 px and under. probe-layout (390 and 360 px): one file, box 358 to 524, row 389 to 470, whole row on screen; two files at rest, box 358 to 528, first row 433 to 514, cue 503 to 527, Add all as above the first row (the cue covers 11 px at the row's lower edge, the labels show); scroll end, scrollTop 127 of 296, last name 400 to 419 inside the list, cue hidden, transport 600 to 717, clear. Screenshots: evidence/M58.
+- Mode legend moved to a closed details, "What the modes do", after the list and still inside the queue. At scroll end the last file row and its buttons show; the legend opens in one tap.
+- Empty-stage Choose files hidden under 719 px (.empty-hint .btn display none). probe-layout reports emptyCtaVisible 0 at 390 and 360, and Next and the readout are clear in phone-00 and phone-01.
+- Filter and trim inputs at 16 px (M57): the floor check passes 12 of 12 at 360, 390 and 430 px.
+- The DESIGN-LOG and AGENTS corrections below.
+
+Cut tags measured on this build (the first attempt did not shorten any scene):
+- Without load, the merged build's three exports (m65) shortened no scene: their status reads "File is 0:33.67 long; the edit is 0:33.75", with no shortened clause. The planning code is unchanged from 5e5e200 (lines identical: the 1/30 s floor, carryOverrun, the tie phrase), so the planned-cut steps have no late ends to act on. This is timing, not a planning change, and it is why M57's cut figures could not be rendered on bffd06f.
+- With four busy node loops on the four CPUs while the desktop harness ran (m66-desktop-load): 30 steps, zero page errors, four cut notes after export (12c 4), kept through overlay Remove (12y 4), card click (12d 4), undo (12e 4), redo (12f 4) and edit (13x 4). The tie phrase was not rendered: no tie in this run; its width was measured in M57 (644 px against 672 px at 360 px).
+- Correction: M57's "0.06 to 0.08 s card figures" and its band of the merged build are not evidence for bffd06f; the cut-note figures above are the measured ones for this build.
+
+Corrections to M57 (retracted):
+- "The rows-first order is back" was measured on the pre-merge header. On bffd06f the first row was a sliver at 390 px (above), so that claim held only before the merge.
+- "At scroll end the buttons show" was false at phone widths; the last row's name is now visible at scroll end (above).
+- The legend "owner's call" deferral is withdrawn: the closed legend is the ADAPT.
+- The 30000-byte source (DECLINED in M55 and M57, as "another budget"): not supported. I could not find the 30000 limit in /config/.claude/CLAUDE.md or in this repository. audit-report.json line 148 names a 30720 guide for AGENTS.md. The 30000 limit was kept as the working constraint for this repository; it is not a DECLINED reason. See the owner item below.
+- The M57 overlay peak remark (Main alone above 0 dB): volumedetect on the source kitchen.webm and on merged exports (m65-phone, m66-desktop-load) reads max 0.0 dB for each. The +0.48 and +1.18 dB figures from R27 Shklovsky F6 are not reproduced; the figures in R27 Cairo F7 (0.0 dB) agree with this measurement.
+
+AGENTS.md is 29984 bytes: the queue bullet now states the phone cap and the closed legend, the Help bullet states the hidden empty-stage button, and the sweep bullet is shorter by the render() clause.
+
+DEFERRED (with the reason):
+- Overlay sound-off cue on the track labels (Debord F3, Holmes F4, Bringhurst F5): silent by default is the M55 decision; a visible cue changes the label design, so it awaits the owner.
+- "More above" cue or top fade on the queue (Krug F3): at rest the queue shows the top row, so the cue would only mark a scrolled state; a design choice, not a defect.
+- Overlay label missing at phone widths (Aristotle F6: phone-08 at 360 and 390 has no "Overlay 2" label): measured as a difference but not yet explained; next round.
+- Three-way tie naming (Bringhurst F4): the phrase names one other scene; no render ties, and a list would need a new width check.
+- Phone edit length (Debord F7, Shklovsky F10, Aristotle F8): the merged build's stack is 33.67 s on the phone flow, where 5e5e200 gave 33.29 s on the same flow. The cause is not established; the band is re-measured on the merged build in the next record.
+
+OPEN, for the owner (blocking R27 Debord F6, Aristotle F4):
+- Which AGENTS.md size limit applies: 30000 bytes (the working constraint here, unsourced in the repo) or 30720 (audit-report.json line 148). If 30720 applies, the condensed bullets (the upstream quality-of-life bullets and the older ones) can be restored; the file would take their text back. Until the owner answers, the file stays at 29984 bytes.
+
+Stop test (after R27):
+- S1 Frontier closed or declined: open items are the owner's AGENTS limit, the owner's overlay cue and the carryOverrun ruling (F56), the "More above" design choice, and the phone edit length. Not met.
+- S2 Whole round, every verdict on disk, no blocking item: R27 had four OBJECTs, their blocking items fixed by render above, except the owner's AGENTS limit. Not quiet.
+- S3 Two consecutive quiet rounds: not met (0 of 2). R28 and R29 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met.
