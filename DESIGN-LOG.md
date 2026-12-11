@@ -898,3 +898,14 @@ Isolation of F40 (the 0.74 s lead, logged in M17): the source has no lead; the l
 F40 CLOSED: audio and picture start within 0.03 s of zero, and the file lasts within 0.1 s of the timeline total, on every run.
 F55 CLOSED: each cut lies within 0.03 s of its source cut on every split run.
 F56 OPEN (below the criterion, recorded): the file lasts 0.07 to 0.09 s less than the timeline. Cause, measured as the expected size: the clock wait discards about 0.02 s of each scene's opening (one frame), so a four-scene export loses about 0.08 s. The fix is outside this change: remove the clock wait and keep only the start rule, which brought back the stall in one of four runs.
+
+## Decision Record, M19 (the share queue reads its payload: F24). Written before the move.
+
+Finding (F24, measured): the share POST is answered by the service worker (the POST server received 0 posts with the worker in control, and 1 with it bypassed; the POST response is the 303 redirect in both). The worker stores the files and the metadata in cache linoleum-share. Then the page loads ?share=1 and readSharedPayload runs, but the queue stays empty and the cache is not deleted. The page throws: TypeError: history.replaceState is not a function. Cause: the module declares const history = [] (the undo/redo array, line 221), which shadows window.history, so the call at readSharedPayload fails before the cache is read.
+Also measured: a URL share (text with a link) through the worker queues nothing, for the same reason (the same function).
+
+Move M19: readSharedPayload calls window.history.replaceState. No other change.
+Warrant: window.history is the browser's History object; the module's history is the undo array, so the qualified name is the only name for the browser object here.
+Alternatives rejected: (a) rename the undo array: a larger edit touching every undo path for one call. (b) drop the query-string reset: the reset keeps a reload from re-queuing the share, so it stays.
+Frontier effect: closes F24 if the share POST with the worker in control queues the file and the URL share queues the link, on the probe, and the cache is empty after the read. Opens nothing; the no-worker case (bypass) stays as measured: the file is not kept, because the page has no server store; this is by design of the share target (the installed app always has the worker).
+Anchors: Rule Ten Principles (the smallest edit that restores the path); Aristotle (Rhetoric) F3 as the original claim: the share queue exercised, not asserted.
