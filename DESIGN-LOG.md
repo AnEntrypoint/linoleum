@@ -980,3 +980,15 @@ Built by the M20 decision: site/ holds index.html, sw.js, manifest.webmanifest, 
 | check_floor on site/: 360, 390, 430 px | 12 of 12 each |
 
 F-deploy CLOSED. No deploy target was given and none is needed to close it; the files agree with each other. Frontier effect of the layout: the harness base URLs move to /site/index.html (the root path now redirects).
+
+## Decision Record, M21 (the short overlay clip's hit area: F52). Written before the move.
+
+Finding (baseline 51fcc0a, desktop states 08 to 12): one overlay clip (class seg-bc) is 16 px wide by 44 px high. Its height fills the 44 px lane row; its width follows its duration on the scale, so a short clip is narrow.
+Options: (a) widen the drawn clip to 44 px: the lane would show a longer clip than its duration. (b) keep the drawn box at its duration and extend the hit area by an invisible pseudo-element. (c) do nothing and log it.
+Choice: (b). The clip's drawn width is the time it covers, and a touch or mouse target can be larger than the drawing without changing the time.
+Move M21: .seg-bc gets a ::before at its full height with 14 px of hit area on each side, so the effective hit area is 44 px wide. Nothing else changes.
+Measurement change, stated so it is not hidden: the harness measured the element box only. It now reports the element box and the effective hit box (the box plus the ::before extension, read from its computed left and right). The 44 px floor is applied to the effective box. The old figure is still printed.
+Warrant: a pseudo-element child of the clip receives pointer events for the clip (the clip's own handlers run), so the extension is the hit area.
+Alternatives rejected: (a) changes the time shown; (c) leaves a known failure of the target size.
+Fence: the drawn clip, the lane scale, the drag and the overlay export are unchanged.
+Frontier effect: closes F52 if the desktop states show zero targets under 44 px by the effective box, and the element box is unchanged at 16 px (both recorded). The phone run must not regress.
