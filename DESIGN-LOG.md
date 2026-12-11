@@ -1474,3 +1474,22 @@ Result for the six ten-scene runs: all within 0.1 s (largest +0.067 s, smallest 
 Not changed, and recorded. Single-scene exports still lack about 0.03 s: each scene skips its first frame, since the clock wait is one frame, and the file starts at recorder start. The content loss (one frame per scene start) is accepted to keep the M18 lead fix.
 
 Instrumented run after the change: scene lateness 0 to 36 ms, file 46.051 s (edit 46.048 s).
+
+## Decision Record, M36 (layout items fixed and measured at 390 x 844 and 1280 x 800)
+
+Measured before (commit 65c2282) and after, with probe-layout.js (kitchen, street and nature queued after kitchen was split into scenes):
+
+| Item | Before | After |
+|---|---|---|
+| Tab label at 390 | "Scenes 4 · 2 waiting" on 2 lines, unbalanced | "Scenes 4" over a "2 waiting" badge, one line each, no overflow |
+| First card at the stack foot, 390 | action row cut (actions not visible); stack 154 px | card 204 px fully visible in a 231 px stack (top 8 px in) |
+| Queue cap, 390 | 40vh cap on the whole queue, no fade | waiting rows in a 30vh list with a 20 px bottom fade; the queue is one row while scenes exist |
+| Status naming the waiting file | the status text only | a second line, "Waiting to be added: street.webm, nature.webm", independent of the status text |
+| Stack moving when the status wraps, 390 | 154 px, then 126 px with a long status | 231 px with a short and a long status (status bar fixed at 62 px) |
+| Stack, 1280 x 800 | 365 px | 479 px; first card fully visible |
+
+Changes: the tab's count and badge are separate elements; the queue is one folded details element holding the mode key, Add all as and the rows; the status bar is a fixed 62 px with the status clamped to two lines and a one-line waiting note; the scenes-pane preview on phone is 18vh (the trim pane stays 22vh).
+
+Not changed. On desktop, the stack still scrolls the first silence scene to its centre after Find speech (exportVideo's scrollIntoView). That is intended, so the first card can be out of view after a speech split; it is not a fault of the layout.
+
+Regression after the change: measure-states phone 15 of 15 states, zero overflow, zero text under 12 px, export file 0:33.44 against an edit of 0:33.35 (+0.09 s, inside the 0.1 s criterion); desktop 15 of 15, export 0:33.20 against 0:33.19. check_floor PASS.
