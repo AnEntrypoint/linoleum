@@ -1932,3 +1932,35 @@ Stop test (before R25):
 - S3 Two consecutive quiet rounds: not met. R23 and R24 were not quiet. R25 and R26 must both be quiet.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: same as S1. Not met until the overlay-audio ruling.
+
+## Decision Record, M55 (round R25 not quiet: seven OBJECTs; the overlay-copy sound fixed and measured; the M54 deferral withdrawn; R26 begins)
+
+R25 (commit 2f99ae7; eight seats; design-panel/R25): OBJECT, Krug, Debord, Holmes, Cairo, Bringhurst, Aristotle, Mace. ACCEPT, Shklovsky. Not quiet.
+
+Withdrawn from M54: the overlay-copy sound DEFERRED. Seven seats showed it was a defect, not an owner choice: a same-source overlay copy repeats Main's sound, so the mix is an echo (self-mix at 20 ms offset: +3.0 dB mean; coherent copy +5.8 dB; M53 and M54 measured +2.9 dB on one clip). The M53 line "clipped sum" and the M54 line "not evidence of clipping" were both wrong: Mace measured the copy's summed peaks at +6.9 dB (0 ms) and +4.0 dB (20 ms) before the fix, with the zero-dB sample count rising from 44 to 4933. The M54 cut figures (phone 0.07 s on scene 5, desktop 0.11 s on scene 4, 360 0.06 s on scene 4) were not in the cited renders and are retracted; the m61 renders below are the current figures.
+
+ADAPTs (one commit):
+- Overlay copy sound muted: trackVideoB and trackVideoC are muted in preview (muted attribute), and their export gain is 0 (was 1). Measured on the same 16 s kitchen clip, export with one overlay copy against export without one: mean -14.8 dB and -14.9 dB; max -0.0 dB and -0.0 dB. The preview video elements read muted true at 390, 360 and 1280 (harness step 02y). No owner opt-in control is built; the gain value in exportVideo (syncExportTracksBC path) is the single switch if the owner wants the copy's sound.
+- Queue list: the nested scroller (max-height 30vh, its own scroll and mask) is removed from .queue-list; only the outer .queue-scroll scrolls, and the cue sits outside it. Measured: .queue-list computed overflow visible and max-height none; phone-02b (queue scrolled to its last row) shows the second file's row and its buttons, and the cue has cleared.
+- Largest cut named with a tie: the status adds "(tied with scene N)" when another shortened scene has the same two-decimal figure. Not exercised by these renders (no tie occurred in m61); checked by reading only.
+- Cut tags survive an undo or redo that changes only overlay tracks: applyHistorySnapshot clears them only when Main scenes or their order differ. Measured in m61 (overlay-only undo): tags 2 before, 2 after undo and 2 after redo at 390 and 360; 5, 5, 5 at 1280. An undo that changes Main was not measured in this round, so it stays as coded (clears).
+- AGENTS: the overlay sound rule is recorded (Tracks B and C bullet), the cut figures are the M50 and M60 measured values, and the export band is updated to the twenty runs below. AGENTS.md is 29993 bytes.
+
+Measured on this build (commit 2f99ae7 plus these ADAPTs; renders m61 and the m62 runs):
+- Export status and cards agree at 390, 360 and 1280: phone "largest planned cut 0.08 s on scene 6" (card "Scene 6 | Planned cut 0.08 s"); desktop "0.06 s on scene 6"; 360 "0.07 s on scene 5". The status clamp: 366 of 366 at 390, 336 of 336 at 360, 1256 of 1256 at 1280.
+- Waiting line with a 41-character file name and a second file: 524 px on one line; two lines hold 672 px at 360 (336 px box), so it fits in two lines (Shklovsky F4).
+- Twenty sequential exports on this build (m62; ten desktop, ten phone): desktop -0.026, -0.046, -0.036, -0.072, -0.074, -0.020, -0.040, -0.031, -0.036, -0.046; phone -0.033, -0.039, -0.052, -0.068, -0.065, -0.045, -0.033, -0.037, -0.062, -0.067. Band -0.074 to -0.020 s. Zero page errors; every exit 0. Within 0.1 s.
+
+DECLINED or DEFERRED (with the reason):
+- The 30000-byte limit's source (Mace F6, Aristotle F4): the limit is the owner's working rule for AGENTS.md; audit-report.json records 30720 for another file's budget, and I have not established where it applies. Kept at 30000 until the owner names it.
+- A 390 "not played" chip capture (Aristotle F7): deferred. The code path exists (overlay clips with no same-source Main are marked not played, line 2096), but a probe needs a clip with no same-source Main; not in this round's renders.
+- desktop-05b relabel (Shklovsky F8): declined. The step is the single-file Add-all view; the two-file "Add all as" is measured at 390 and 360 (phone-02, phone360-02).
+- carryOverrun (F56): the owner ruling is still open; unchanged.
+- Undo that changes Main (Shklovsky F3, asked to keep the tags only on overlay-only changes): kept as coded; the rule clears on Main change, and that is what the measured behaviour shows for an overlay-only undo.
+
+Stop test (before R26):
+- S1 Frontier closed or declined: open items are the carryOverrun owner ruling (F56) and the not-played capture (deferred). Not met.
+- S2 Whole round, every verdict on disk, no blocking item: R25 had seven blocking objections, all ADAPTed or withdrawn as measured above. R26 pending.
+- S3 Two consecutive quiet rounds: not met (R23, R24 and R25 not quiet). R26 and R27 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: same as S1. Not met.
