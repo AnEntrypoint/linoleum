@@ -880,3 +880,21 @@ Fence: scene cuts, overlay tracks B and C, gain nodes and the file name are unch
 Frontier effect: opens F55 (split export runs long by the seek gap, measured in M17) and closes it if the split export lasts 16.0 s within 0.1 s and each cut is within 0.05 s of the source cut, on three runs. F40 closes if both as-is and split meet the criterion (length within 0.1 s, audio and video starting within 0.1 s of zero).
 Anchors: Rule Ten Principles (less but better: pause only the seam); Critic Krug (the file's time is the time the user sees).
 Mode field: Advanced pole: each boundary in the export is the edit's own boundary. Acceptable pole: the export total within 0.1 s of the timeline.
+
+## Measurement after M18 (the export): F40 and F55 closed by the criteria
+
+Build: the export starts the recorder after the first scene's clock moves, and pauses the recorder across each scene's seek (exportVideo, index.html).
+
+Kitchen.webm, UI export, three split runs and one as-is run (ffprobe, ffmpeg scene and silencedetect):
+| Run | File length (timeline 16.0 s) | Video start | Audio start | First silence (source 1.12 s) | Cuts (source 4, 8, 12 s) |
+|---|---|---|---|---|---|
+| Before M17 (as-is, 3 runs) | 16.72 s (pre-M14 measurement); 15.93 to 15.94 s after M17 | 0.000 | 0.022 to 0.026 | 1.134 to 1.138 | one scene |
+| Before M18, split (3 runs) | 16.23, 16.16, 16.16 s | 0.000 | 0.020 to 0.025 | 1.133 to 1.137 | 4.06 to 4.08; 8.12 to 8.14; 12.14 to 12.20 |
+| After M18, split (3 runs) | 15.91, 15.93, 15.91 s | 0.000 | 0.023 to 0.024 | 1.135 to 1.137 | 3.98 to 3.99; 7.97 to 7.99; 11.97 to 11.99 |
+| After M18, as is (1 run) | 15.93 s | 0.000 | 0.022 | 1.135 | one scene (the scene-cut detector also saw 12.0 s noise, the last 0.1 s of the clip) |
+
+Isolation of F40 (the 0.74 s lead, logged in M17): the source has no lead; the lead is a media clock held for about 0.5 s after play(), with frames presented while currentTime stays at 0.013 s (requestVideoFrameCallback log, four plays). Recording after the clock moved removed the lead in the variant test (four plain plays: one stalled run of 1.886 s, others within 0.01 s; four waited plays: -0.118 to 0.038 s).
+
+F40 CLOSED: audio and picture start within 0.03 s of zero, and the file lasts within 0.1 s of the timeline total, on every run.
+F55 CLOSED: each cut lies within 0.03 s of its source cut on every split run.
+F56 OPEN (below the criterion, recorded): the file lasts 0.07 to 0.09 s less than the timeline. Cause, measured as the expected size: the clock wait discards about 0.02 s of each scene's opening (one frame), so a four-scene export loses about 0.08 s. The fix is outside this change: remove the clock wait and keep only the start rule, which brought back the stall in one of four runs.
