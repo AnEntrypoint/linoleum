@@ -1327,7 +1327,7 @@ Stop test after M27:
 
 Frontier after M27: F56 open (DEFERRED; cause unmeasured; six runs and the per-scene boundary check are recorded). F54 open (DEFERRED). Non-blocking polish DEFERRED as listed in the R8 table.
 
-## Decision Record and measurement, M28 (overlay clips match by source; export lengths to 0.01 s; the shortfall located)
+## Decision Record and measurement, M28 (overlay clips match by source; export lengths to 0.01 s; the shortfall estimated)
 
 Overlay source matching (Holmes R9 F8, blocking; confirmed by reading the code). syncTracksBC and syncExportTracksBC chose the B or C clip by source time alone, so a clip from one source played over any Main scene that showed the same source time from another source. This was already true before M27. M27 placed the lane clip by the same rule. Fix: the clip must share the Main scene's sourceId in sequenceStartOfSource (lane), syncTracksBC (preview) and syncExportTracksBC (export, which now takes the Main scene's sourceId).
 - Fixture: kitchen Split into four 4 s scenes, then street as-is (12 s). The street clip is copied to Overlay 1 and kitchen scene 1 to Overlay 2 (probe-two-source.js).
@@ -1357,3 +1357,39 @@ Regression on this build (m30): phone and desktop, 15 of 15 states each, zero ov
 Round R9 (design-panel/R9). Seats that judged commit 2be38cb: Krug ACCEPT (F4 and F5 deferred), Shklovsky ACCEPT (F6 deferred), Cairo ACCEPT (F7 non-blocking: a clip with no covering Main scene is drawn at raw trimIn; DEFERRED, the edge is reachable only by leaving out the Main scene that shows the clip's source; recorded), Holmes OBJECT (F8 blocking: ADAPT, fixed above), Debord OBJECT (F2 blocking: ADAPT in part, the status is now to 0.01 s, criterion DEFERRED as above; F4 deferred). Seats that judge commit after this one: Bringhurst, Mace, Aristotle, then a fresh R10 on the final commit.
 
 Stop test after M28: S1 NOT MET (F56 criterion; deferred polish). S2 NOT MET (Holmes and Debord objected in R9). S3 NOT MET (no quiet round since R2). S4 MEASURED (M6). S5 NOT MET (F56 deferred, not declined).
+
+## Round R9 resolved and corrections (after M28, build 170a978)
+
+R9 verdicts (design-panel/R9). Krug ACCEPT (F4 and F5 deferred). Shklovsky ACCEPT (F6 deferred). Cairo ACCEPT (F7 deferred, see M28). Holmes OBJECT (F8 blocking: fixed in 170a978, see M28). Debord OBJECT (F2 blocking: the status fix was not yet in its build; re-judged in R10). Bringhurst ACCEPT (F2, F3, F4, F5 deferred: queue cap and fade, non-breaking spaces, tab label wrap, the export gap naming). Mace ACCEPT (F3 to F8 deferred). Aristotle ACCEPT (F4, F5, F6, F9 are record fixes below).
+
+Record fixes from R9:
+- Mace F8 misread the AGENTS export line. The M25 phone run was 0.3 s long (file 33.70 s, edit 33.40 s); the sentence "once 0.3 s long" is correct. Not changed.
+- Mace F7 and Aristotle F9: the two viewports' ten-scene totals differ (0:33.35 on the phone, 0:33.19 on the desktop) because the harness's step sequence builds a different stack on each viewport; the two files are not the same edit. The exact length of each stack was not measured. The difference is recorded here, not counted as an export shortfall.
+- Aristotle F5: the Frontier after M27 and the F56 row now carry the range: six ten-scene runs at -0.13 to -0.18 s; single-scene runs at -0.05 to -0.09 s.
+- Aristotle F6: the first complete regression pass with the export-status change is m30 (phone and desktop, 15 of 15 each). m28 was the pass before the source match.
+- Aristotle F4, Mace F5: the phone-05a and desktop-05a captures repeat step 05 with the fold closed. They are deferred, not renamed; no new evidence comes from them.
+- Aristotle F9 ("shortfall located"): reworded to "estimated" in the M28 heading.
+
+## Decision Record, M31 (export hold; preview and lane follow the source; round R10 partial)
+
+Export shortfall (Debord R9 F2, R10 F2; the 0.1 s criterion from M28). The cause was the recorded length falling short: each scene's last frame was not held for its full trimmed length, so the file lost time at scene ends. Change: exportVideo keeps drawing the scene's last frame after onBoundary until (now - sceneStart) reaches the scene's trimmed length, then resolves. The clock wait before each scene is unchanged, so the M18 lead fix is intact.
+Measured (probe-multi, file length by ffprobe, exact length from the edit's trimmed lengths):
+| Export | Runs (file minus exact, s) | Before the hold (M26/M28) |
+|---|---|---|
+| ten scenes, 390 (exact 46.048) | +0.011, -0.003, +0.044 | -0.143 to -0.183 |
+| ten scenes, 1280 (exact 46.048) | +0.031, +0.071, +0.058 | -0.126 to -0.175 |
+| street as-is, 1280 (exact 12.008) | -0.035, -0.034 | -0.084, -0.087 |
+| long as-is, 1280 (exact 34.040) | -0.042 | -0.054, -0.049 |
+All nine runs lie within ±0.1 s. The status to 0.01 s ran on every one of them (ten-scene 390 "File is 0:46.06 long; the edit is 0:46.05"). The residual is now both signs and about 0.01 s to 0.07 s, so the hold fixes the loss; the exact source of the remaining spread is unmeasured. The criterion is met on measurement, not on a stated tolerance. F56 closes for the measured cases.
+
+Overlay matching in preview (Holmes R10 F6). drawOverlayCanvas now draws a B or C clip only when it is playing and an enabled scene of the source mainVideo has loaded (mainVideo.dataset.loadedSourceId) covers the time. Before, it matched by time alone, so the preview used another source's clip and fit (AGENTS.md said preview matched export). Verified by reading; a frame-level check of the preview canvas is not measured.
+
+Unplaced overlay clips on the lane (Cairo R10 F7, blocking). A clip no enabled Main scene of its source covers (Main in/out edits can leave it so) was drawn at its raw trimIn, though it never plays. It is now not drawn on the lane, and the track label's title says how many clips are not played. Verified by reading; not rendered, because the fixture for it is not in the harness yet.
+
+Harness (Cairo R10 F2). Step 08 now opens the Tracks tab before its capture; the phone-08 image had shown the Scenes pane.
+
+Two-source fixture (kitchen split, street as-is, Overlay 1 = street clip, Overlay 2 = kitchen scene 1), after this change: 1280: Overlay 1 at x=704 under Main 5 (street); Overlay 2 at x=378 under Main 1. 390: Overlay 1 at x=258 under Main 5; Overlay 2 at x=98 under Main 1. Errors: none at either size.
+
+Regression on this build: phone and desktop 15 of 15 states, zero overflow, zero under 44 px, zero tiny text, zero page errors; check_floor PASS (12 of 12 at 360, 390 and 430).
+
+Round R10 (design-panel/R10) was partial: only Debord, Holmes and Cairo judged it (all three before this change). Debord OBJECT (F2, blocking: export shortfall, resolved above by measurement). Cairo OBJECT (F7, blocking: unplaced clip, resolved above). Holmes ACCEPT (F6 non-blocking: resolved above; F4 deferred). Debord F4 and Cairo F4 to F6 (the first card's action row, title wrap, tab label wrap, Split + speech alone on row two) are deferred polish. The other five seats were not launched for R10 and are not counted. Round R11 is the next whole round, on the commit that contains this record, with all eight seats.

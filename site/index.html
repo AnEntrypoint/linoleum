@@ -1594,7 +1594,12 @@ async function exportVideo() {
           },
           onBoundary: () => {
             exportVideoEl.pause();
-            resolve();
+            const holdLastFrame = () => {
+              drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
+              if ((performance.now() - sceneStart) / 1000 >= sceneDur) resolve();
+              else requestAnimationFrame(holdLastFrame);
+            };
+            holdLastFrame();
           },
         });
       });
@@ -1909,14 +1914,16 @@ function TimelineTrack(trackId) {
     return null;
   };
 
+  const unplacedClips = enabledList.filter((s) => sequenceStartOfSource(s.trimIn, s.sourceId) == null).length;
   return (
     <div class="track-row">
-      <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}</div>
+      <div class="track-label" title={unplacedClips ? `${unplacedClips} clip(s) not played: no enabled Main scene of their source shows that time` : undefined}>{trackId === "B" ? "Overlay 1" : "Overlay 2"}</div>
       <div class="timeline-wrap">
         <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
           {enabledList.map((s, i) => {
             const seqStart = sequenceStartOfSource(s.trimIn, s.sourceId);
-            const left = ((seqStart == null ? s.trimIn : seqStart) / totalA) * 100;
+            if (seqStart == null) return null;
+            const left = (seqStart / totalA) * 100;
             const w = ((s.trimOut - s.trimIn) / totalA) * 100;
             return (
               <div
@@ -2248,11 +2255,13 @@ function drawOverlayCanvas() {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   const absoluteTime = mainVideo.currentTime;
+  const shownSourceId = mainVideo.dataset.loadedSourceId;
   for (const trackId of ["B", "C"]) {
     const v = trackVideoEl(trackId);
     if (!v || v.paused || !v.videoWidth) continue;
-    const scene = orderedScenesBC(trackId).find(s => s.enabled && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
-    drawSceneFrame(ctx, v, scene || { fit: "cover" }, canvas.width, canvas.height, false);
+    const scene = orderedScenesBC(trackId).find(s => s.enabled && String(s.sourceId) === shownSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
+    if (!scene) continue;
+    drawSceneFrame(ctx, v, scene, canvas.width, canvas.height, false);
   }
 }
 
