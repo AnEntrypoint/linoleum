@@ -1048,3 +1048,51 @@ R4-14 The 22 px extension overlaps a neighbouring clip (Aristotle F6): ADAPT. Th
 Frontier effect: opens F58 (round R4 blocking items, resolved by R4-1 to R4-8 and R4-12 to R4-14, measured in the next section) and keeps F56 and F52 open until their measurements.
 Anchors: Rule Ten Principles (less but better: the description folds rather than being removed); Critic Krug (a waiting file must be seen); Critic Shklovsky (the silence card is a different thing, so it looks different).
 Mode field: Advanced pole for the queue and the card actions (every action reachable and seen on a phone). Acceptable pole: each action reachable by its own control, the visible state is the label.
+
+## Decision Record and measurement, M23 (export length, R4-11, and the Frontier ledger). Written after the measurement.
+
+Procedure: a 34.04 s clip (kitchen, street and nature joined in order, long.webm), split in the UI into nine scenes; the export of that edit was run three times with copies on Overlay 1 and Overlay 2 (probe-export-ov.js, 1280 by 800 Chromium). The 16.008 s kitchen clip was split into four scenes (probe-export.js). Each file is measured with ffprobe against the exact source length.
+
+| Build (exportVideo) | Edit | Runs (file seconds) | Deviation from the exact length | Notes |
+|---|---|---|---|---|
+| HEAD: wait for the clock before every scene | 34 s, overlays | 33.98, 33.91, 33.85 | -0.06, -0.13, -0.19 | cuts at 3.98, 7.97, 11.98 |
+| HEAD: wait for the clock before every scene | 34 s, no overlays | 33.92, 33.91, 33.92 | -0.12, -0.13, -0.12 | |
+| HEAD: wait for the clock before every scene | kitchen, four scenes (M18) | 15.91, 15.93, 15.91 | -0.10, -0.08, -0.10 | cuts within 0.03 s |
+| Resume right after play for later scenes | 34 s, overlays | 34.09, 34.06, 34.14 | +0.05, +0.02, +0.10 | |
+| Resume right after play for later scenes | kitchen, four scenes | 15.91, 15.95, 16.16 | -0.10, -0.06, +0.16 | run 3: first cut 0.22 s late |
+| Resume on the first drawn frame of each later scene | 34 s, overlays | 34.03, 34.27, 34.57 | -0.01, +0.23, +0.53 | run 3: cut at 12.60 s, 0.6 s late |
+
+Criterion (the 0.1 s from DESIGN-LOG M18, applied to each run): no build meets it on every run. The spread between runs is about 0.2 s on each build, and the first-scene start causes late cuts in some runs (the build with the clock wait shows -0.06 to -0.19, the resume builds show late cuts). The first resume-on-first-frame build is rejected: a run with a 0.6 s late cut.
+
+Decision:
+- R4-11 (Debord F1, Cairo F2): ADAPT. The completion status now reads the measured file length beside the edit total: "Export complete — download started. File is 0:15.9 long; the edit is 0:16.0." (measured in the render, probe-exportstatus: "File is 0:15.9 long; the edit is 0:16.0."). The user sees the length the file actually has.
+- The export timing stays on the HEAD build (wait for the clock before every scene), the one whose first cut is never late in the runs above. Residual: F56 stays open, DEFERRED: the run-to-run spread is measured and no build removes it; a fix needs a per-run cause, not a tuned offset.
+- Skipped: the phone export runs (Debord asked for three phone runs). The export code path does not depend on the viewport; the runs above are at 1280 by 800 only. The phone figure of 33.19 s in the R4 record is from an earlier build (before M18) and is not repeated.
+
+Frontier ledger, as of M23. The R0 table's statuses (lines 137 to 161) are stale; each item's state below is from the record (closing line in brackets where the closure text is found) or from the measurement in this move.
+| Item | State | Disposition and reason |
+|---|---|---|
+| F1 to F13, F18, F20 to F22 | CLOSED | record of M1 to M12 (closure lines 243 to 513) |
+| F14 Mark Speech progress in the status bar | CLOSED | speech progress is in the status line while the detector runs (code: "Finding speech in ... %"); seen in the R4 renders |
+| F15 one hue per source, signal colour reserved | CLOSED | SOURCE_BARS and colorFor (AGENTS bullets, code) |
+| F16 determinism of detection | CLOSED | M16, uploads and seekable URL sources (line 844) |
+| F17 proportional clip widths | CLOSED | Timeline widths are the trimmed share of the total (code) |
+| F19 plain names | CLOSED | "Find speech", "Main", "Overlay 1", "Overlay 2" in the render |
+| F23 plural copy | CLOSED | plural() is used in the status copy (code and R4 renders) |
+| F24 share queue | CLOSED | M19 (window.history), measured |
+| F25 status names the 5 s chunk fallback | CLOSED | M7 record (closure line 389) |
+| F26 speech sample | CLOSED | synthetic speech (piper TTS), measured; see the F26 record, which says synthetic |
+| F27 tab stops per card | DECLINED | M12 decision record (line 589): reason kept there, not reopened |
+| F28 to F31 keyboard and phone stack | CLOSED | record (line 513) |
+| F32 to F37 card grid, hints, tabs, forced colours | CLOSED | record (line 552) |
+| F38 monitor position on the phone | CLOSED | measured at five phone sizes (M21 record) |
+| F39 and F41 Find speech gloss, silence card on screen | CLOSED | M12 record (line 596) |
+| F40 export lead and length | CLOSED | M18 (start and seek gap) measured; length residual is F56 |
+| F43 to F51 lanes, status, queue, glosses, toggle, silence, manifest, footer, card scroll | CLOSED | M13 record (line 641) |
+| F52 short overlay clip hit area | CLOSED | M21 and the M22 render probe: a 0.3 s clip (10.95 px drawn) has a 54.95 px effective box, and the left, centre and right probes all hit it; the lane's overflow was hiding the extension and was made visible |
+| F54 range-less URL sources keep playback sampling | DEFERRED | the sweep's fallback works (measured), but the timing jitter needs a server with byte ranges; the test server has none. Revisit when a ranged host is used. |
+| F55 split export seek gap | CLOSED | M18, measured |
+| F56 export file length spread (about 0.2 s) | DEFERRED | measured in this move (table above); the status now reports the measured length; a fix needs a per-run cause |
+| F57 room tone counted as speech | OVERRULE | the gate's stated direction (AGENTS: it errs toward keeping ambient audio); measured on the noisy track (F26 record) |
+| F58 round R4 resolutions | CLOSED | M22, each item resolved; the code and renders re-measured here |
+| R4 OBJECTs (all eight seats) | RESOLVED | M22 table plus the measurements above |

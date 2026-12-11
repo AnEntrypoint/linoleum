@@ -64,13 +64,14 @@
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;}
+  .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
   .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
   .timeline .seg:last-child{box-shadow:none;}
   .timeline .seg.disabled{opacity:.25;}
   .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:36px;}
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
 .timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
+  .timeline-labels span:first-child{padding-left:4px;}
   .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
   .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
@@ -89,6 +90,9 @@
   .scene-card .meta{flex:1;min-width:0;}
   .scene-card .meta .idx{font-size:12px;color:var(--sub);}
   .scene-card .meta .dur{font-size:14px;font-weight:600;}
+  .scene-card .move{display:flex;gap:4px;margin-top:4px;}
+  .scene-card .move button{min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:16px;cursor:pointer;}
+  .scene-card .move button:disabled{color:var(--sub);cursor:default;}
   .scene-card .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1 1 100%;order:3;}
   .scene-card .actions button{flex:1;min-width:44px;min-height:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;}
   .scene-card .actions button:hover{color:var(--text);border-color:var(--accent);}
@@ -131,8 +135,10 @@
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
-  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);max-height:34vh;overflow-y:auto;}
+  .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);max-height:40vh;overflow-y:auto;}
   .mode-keys{margin:0;padding:0;list-style:none;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:2px;}
+  .mode-keys-wrap summary{font-size:12px;color:var(--sub);cursor:pointer;}
+  .mode-keys-wrap{font-size:12px;}
   .mode-keys b{color:var(--text);font-weight:600;}
   .queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
   .queue-all{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
@@ -1392,7 +1398,7 @@ async function speechSplitEdit(sceneIds = null) {
     : "";
   const speechCount = newScenesBySlot.length - silenceCount;
   state.status = (newScenesBySlot.length
-    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are the parts the voice detector found no speech in." : ""}`
+    ? `Find speech: ${plural(scenesToProcess.length, "scene")} split into ${plural(speechCount, "speech section")} and ${plural(silenceCount, "silence section")}${silenceCount ? ". Silence sections are where the voice detector scored no speech." : ""}`
     : "Find speech: no speech or silence found in the enabled scenes") + rejectedSuffix;
   render();
   document.querySelector(".scene-card.silence")?.scrollIntoView({ block: "center" });
@@ -1608,11 +1614,26 @@ async function exportVideo() {
   document.body.appendChild(a);
   a.click();
   a.remove();
+  const probeEl = document.createElement("video");
+  probeEl.preload = "auto";
+  probeEl.src = url;
+  let fileSeconds = null;
+  try {
+    await new Promise((resolve) => { probeEl.onloadedmetadata = resolve; probeEl.onerror = resolve; });
+    fileSeconds = await measureVideoDuration(probeEl);
+  } catch (e) {
+    fileSeconds = null;
+  }
+  probeEl.removeAttribute("src");
+  probeEl.load();
+  const editSeconds = list.reduce((a, s) => a + (s.trimOut - s.trimIn), 0);
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 
   state.exporting = false;
   state.exportProgress = 100;
-  state.status = "Export complete — download started";
+  state.status = fileSeconds != null
+    ? `Export complete — download started. File is ${fmt(fileSeconds)} long; the edit is ${fmt(editSeconds)}.`
+    : "Export complete — download started";
   render();
 }
 
@@ -1795,14 +1816,18 @@ function SceneCard(scene, index) {
       <div class="meta">
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
+        <div class="move">
+          <button title="Move this scene up" aria-label={`Move scene ${index + 1} up`} disabled={index === 0} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index - 1].id); }}>↑</button>
+          <button title="Move this scene down" aria-label={`Move scene ${index + 1} down`} disabled={index === orderedScenes().length - 1} onclick={(e) => { e.stopPropagation(); const o = orderedScenes(); moveScene(scene.id, o[index + 1].id); }}>↓</button>
+        </div>
       </div>
       <div class="actions">
-        <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>
-        <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>
+        {!scene.isSilence && <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>}
+        {!scene.isSilence && <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>}
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
-          aria-pressed={scene.enabled ? "true" : "false"} aria-label={`Scene ${index + 1} in the sequence`}
+          aria-label={`${scene.enabled ? "Leave out" : "Put back"} scene ${index + 1}`}
           onclick={(e) => { e.stopPropagation(); toggleScene(scene.id); }}>
-          In sequence
+          {scene.enabled ? "Leave out" : "Put back"}
         </button>
         <button title="Remove this scene" aria-label={`Remove scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); removeScene(scene.id); }}>Remove</button>
       </div>
@@ -2056,7 +2081,7 @@ function TabBar() {
   const waiting = state.importQueue.length;
   return (
     <nav class="tabbar">
-      <button class={state.pane === "scenes" ? "on" : ""} aria-pressed={state.pane === "scenes" ? "true" : "false"} aria-label={waiting ? `Scenes ${enabledCount}, ${waiting} waiting to be added` : `Scenes ${enabledCount}`} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} +${waiting}` : `Scenes ${enabledCount}`}</button>
+      <button class={state.pane === "scenes" ? "on" : ""} aria-pressed={state.pane === "scenes" ? "true" : "false"} aria-label={waiting ? `Scenes ${enabledCount}, ${waiting} waiting to be added` : `Scenes ${enabledCount}`} onclick={() => setPane("scenes")}>{waiting ? `Scenes ${enabledCount} · ${waiting} waiting` : `Scenes ${enabledCount}`}</button>
       <button class={state.pane === "trim" ? "on" : ""} aria-pressed={state.pane === "trim" ? "true" : "false"} onclick={() => setPane("trim")}>Trim</button>
       <button class={state.pane === "lanes" ? "on" : ""} aria-pressed={state.pane === "lanes" ? "true" : "false"} onclick={() => setPane("lanes")}>Tracks</button>
     </nav>
@@ -2076,9 +2101,12 @@ function ImportQueue() {
           ))}
         </div>
       </div>
-      <ul class="mode-keys">
-        {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
-      </ul>
+      <details class="mode-keys-wrap" open={!orderedScenes().length}>
+        <summary>How each mode works</summary>
+        <ul class="mode-keys">
+          {IMPORT_MODES.map(m => (<li><b>{m.short}</b> {m.desc}</li>))}
+        </ul>
+      </details>
       {state.importQueue.map(item => (
         <div class="queue-row">
           <div class="queue-name" title={item.name}>{item.name}</div>
@@ -2141,7 +2169,7 @@ function App() {
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Overlay 1 and 2 play over Main. Drag cards or use ↑ ↓ to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
         <section class="monitor">
