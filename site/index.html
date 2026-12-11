@@ -74,7 +74,7 @@
   .bc-ticks{position:relative;height:6px;}
   .bc-tick{position:absolute;top:0;height:6px;min-width:3px;border-radius:2px;}
   .bc-note{font-size:12px;color:var(--sub);white-space:nowrap;}
-  .bc-clip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;}
+  .bc-clip{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%;margin-left:8px;}
   .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
@@ -153,6 +153,8 @@
   ::-webkit-scrollbar{width:8px;height:8px;}
   ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
   ::-webkit-scrollbar-track{background:transparent;}
+  .import-queue > .scroll-cue{display:none;position:sticky;bottom:0;background:var(--panel2);}
+  .import-queue[data-more="1"] > .scroll-cue{display:block;}
   .import-queue{border-bottom:1px solid var(--border);padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--panel2);min-height:0;max-height:45%;overflow-y:auto;}
   .queue-list{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;padding:6px 0 20px;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),transparent);}
   .mode-keys{margin:0;padding:0;list-style:none;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:2px;}
@@ -264,6 +266,7 @@ function captureHistoryIfChanged() {
   const snap = snapshotUndoSlice();
   const json = JSON.stringify(snap);
   if (json === lastSnapshotJSON) return;
+  state.exportCuts = {};
   const cloned = JSON.parse(json);
   history.splice(historyIndex + 1);
   history.push(cloned);
@@ -290,7 +293,7 @@ function applyHistorySnapshot(snap) {
 
 function cutNote(scene) {
   const c = (state.exportCuts || {})[scene.id];
-  return c === undefined ? null : <div class="cut-note">{`Cut ${c.toFixed(2)} s at export`}</div>;
+  return c === undefined ? null : <div class="cut-note">{`Shortened ${c.toFixed(2)} s at export`}</div>;
 }
 function sceneFileName(scene) {
   const src = scene && sourceFor(scene);
@@ -1755,7 +1758,7 @@ async function exportVideo() {
   const edited = fileSeconds != null
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
-  state.status = worst ? `${edited} ${cutList.length} shortened, most scene ${list.indexOf(worst) + 1} (${sceneFileName(worst)}) by ${cuts[worst.id].toFixed(2)} s.` : edited;
+  state.status = worst ? `${edited} ${cutList.length} shortened; largest cut ${cuts[worst.id].toFixed(2)} s on scene ${list.indexOf(worst) + 1}.` : edited;
   state.exportCuts = cuts;
   render();
   document.querySelector(".scene-card.active")?.scrollIntoView({ block: "nearest" });
@@ -2306,6 +2309,7 @@ function ImportQueue() {
           ))}
         </div>
       </details>
+      <div class="scroll-cue" aria-hidden="true">More below ↓</div>
     </section>
   );
 }
@@ -2407,13 +2411,13 @@ function render() {
 }
 
 function syncScrollCues() {
-  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"]]) {
+  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".import-queue"]]) {
     const pane = document.querySelector(paneSel);
     const sc = document.querySelector(scrollSel);
     if (pane && sc) pane.dataset.more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 2 ? "1" : "0";
   }
 }
-document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel")) syncScrollCues(); }, true);
+document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("import-queue")) syncScrollCues(); }, true);
 
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");

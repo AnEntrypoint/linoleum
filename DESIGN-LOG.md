@@ -1816,7 +1816,7 @@ Correction to M50 item 7: the capture times recorded there (0.093 s and 2.019 s)
 R22 (commit 19b4a0b, design-panel/R22): ACCEPT, Krug and Shklovsky. OBJECT, Debord, Holmes, Cairo, Bringhurst, Mace and Aristotle, on one blocking item: item 6. At 390 the status clamps to two lines, so the names of the shortened scenes were not readable (the text showed only as a hover title, which a touch screen lacks), and the list named scenes shortened by 0.00 s. R22 is not quiet, so the second consecutive quiet round does not hold (R20 and R21 were quiet; R22 is not).
 
 Fixes in this commit, measured:
-- Status wording: "File is X long; the edit is Y, within 0.1 s. N shortened, most scene P (file) by S s." Measured with the browser's own text width (width.js, nowrap): the new wording is 596 px on one line against a two-line capacity of 672 px at 360 px and 732 px at 390 px; the earlier 118-character wording was 643 px. The leading "Exported." was dropped to keep a margin at 360 px.
+- Status wording: "File is X long; the edit is Y, within 0.1 s. N shortened, most scene P (file) by S s." Measured in the browser with no wrapping (width.js): the new wording is 596 px on one line; the earlier 118-character wording was 643 px. Two lines hold 732 px at 390 px (the status box is 366 px wide). At 360 px the box is about 336 px, so two lines hold about 672 px, which is computed from the box width and not rendered at 360. The leading "Exported." was dropped to keep a margin at 360 px.
 - Cut list: a scene is listed only when its cut is at least 0.005 s, so no "by 0.00 s" entries.
 - Per-card tag: each shortened scene's card shows "Cut S s at export" (cutNote; state.exportCuts, cleared when the next export starts), so every shortened scene is readable on its card at any width.
 - Playhead: .bc-row is positioned above the playhead (z-index 1), so the chip numbers are not covered (Krug R22 F6, Debord R22 F5, Holmes R22 F4, Cairo R22 F5, Bringhurst R22 F6, Mace R22 F1, Shklovsky R22 F4 reported this).
@@ -1840,3 +1840,32 @@ Stop test (before R23):
 - S3 Two consecutive quiet rounds: not met (R22 not quiet); R23 must be quiet with R22's blocking item fixed, and R24 would be needed if it is not.
 - S4 Ambition measured: met (M6).
 - S5 Dotted edges applied or declined: the same items as S1. Pending R23.
+
+## Decision Record, M52 (round R23 not quiet: three blocking objections; the fixes and their measurements; the stop test before R24)
+
+R23 (commit c4d9384, design-panel/R23; eight seats, Bringhurst relaunched once after a blocked subagent): ACCEPT, Krug, Debord, Holmes, Mace, Aristotle. OBJECT, Cairo, Shklovsky, Bringhurst. R23 is not quiet, so the two-quiet-round test starts again at R24.
+
+R23 blocking objections, each resolved by a measurement:
+- Shklovsky F3 and Cairo F2 (the status clamp hid the cut amount at 390 and 360 for realistic names, and the list named one scene only): the status no longer carries a file name. It reads "File is 0:33.33 long; the edit is 0:33.35, within 0.1 s. 9 shortened; largest cut 0.08 s on scene 4." The render measures status clientWidth 366 and scrollWidth 366 at 390, 336 and 336 at 360, and 1256 and 1256 at 1280; the 360 capture shows the full two-line text (design-panel/evidence/M51/phone360-export-status.png). Each shortened scene's card carries its own tag: phone390-scenes-tab-after-export.png shows "Shortened 0.04 s at export" on scene 3 at 390 px. ADAPT.
+- Bringhurst F4 and Mace F4 (the 390 import queue hid its file rows with no cue): .import-queue now has a sticky "More below" line, set by syncScrollCues like the lanes and Trim cues. Measured at 390 with two files waiting: data-more 1, cue box y 380 to 404 inside the queue box y 253 to 413; at 360 the cue is y 380 to 404 and at 1280 (desktop, 263 px box) y 381 to 405. phone390-queue-cue-02.png. ADAPT.
+
+Other objections, each dispositioned:
+- Playhead over the chip number (Krug F5, Mace F3, Aristotle F5, Holmes F5, Shklovsky F5, Bringhurst F6): .bc-clip has margin-left 8px. Measured: the 0 s playhead is x 98 to 100 at 390 and 378 to 380 at 1280; the chip number starts at x 106 (390) and x 386 (1280), 6 px clear of the line. ADAPT.
+- Stale cut tags (Debord F5, Krug F4, Cairo F6): state.exportCuts clears when the stack changes (captureHistoryIfChanged, after the snapshot comparison). Measured: after Remove on the overlay clip, the Scenes tab has zero .cut-note elements at 390, 360 and 1280. ADAPT.
+- Cut floor 0.005 s (Krug F4): OVERRULE. The tag and the status report the amount the export applied. Hiding cuts under 0.05 s would omit real shortening (this round's phone run applied 0.01 s to one scene); the floor only drops exact zeros.
+- Tag wording (Bringhurst F3, Aristotle F2): ADAPT. The tag reads "Shortened S s at export", matching the status. The status names the largest cut and its scene, as Aristotle asked ("largest cut 0.08 s on scene 4").
+- Item 7 with a Main source that differs from the overlay (Cairo F4, Aristotle F3, Holmes F6, Mace F5, Shklovsky F4): OVERRULE, measured by the source files and the code. All three assets (kitchen, street, nature) are 640 by 360, 16:9, so contain and cover give the same frame and no fit change can separate the monitor from the overlay; and overlapsOnA plays an overlay clip only over enabled Main scenes of its own source, so an overlay of another source is never drawn. The overlay's presence is shown by the canvas pixel (alpha 255 at 0 s and 2 s) and the lane span, as in M50.
+- Item 7 at 5 s, uncovered (Mace F5, Shklovsky F4): OVERRULE. The overlay covers only its own Main span, so an uncovered time has no Main frame to draw over in the sequence; the uncovered part of a clip never plays. The monitor and the canvas show nothing at that time by rule.
+- Largest cut (Shklovsky F7, Mace F6, Aristotle F7): CORRECTED. M51 said the largest single cut in the twenty runs was 0.03 s. Those twenty runs were measured on the earlier build; the cut is run-dependent, and this round's three renders show 0.08 s (phone, scene 4), 0.08 s (desktop, scene 2) and 0.09 s (360, scene 6). The status reports whichever is largest in the run.
+- Concurrent band in AGENTS (Mace F6): DEFERRED. AGENTS.md is held under its 30000-byte limit (29993 bytes); the band (-0.086 to -0.015 s) is recorded in M49.
+- carryOverrun owner ruling (F56, Mace F6): still open for the owner; not changed in M52.
+- Removal render (R22 F7) and 360 render (R22 non-blocking): DONE. phone390-removed-overlay-13.png and phone360 renders in m55-phone360-24; the removal status reads "Overlay 1 clip 1 (kitchen.webm) removed; 0 clips left on it".
+
+Twenty sequential exports: not re-run for M52 (the change touches only the status text, the tag, the history clear and CSS; no timing code changed). The three renders this round: phone -0.072 s (33.325 against 33.35 s edit reading), desktop -0.05 s (33.138 against 33.19), 360 -0.06 s (33.235 against 33.29). All inside 0.1 s, zero page errors.
+
+Stop test (before R24):
+- S1 Frontier closed or declined: items fixed or declined with a measured reason in M51 and M52. Met for R23's list; R24 pending.
+- S2 Whole round, every seat's verdict on disk, no blocking item: R23 had blocking items (Cairo, Shklovsky, Bringhurst); the fixes are measured above. R24 pending.
+- S3 Two consecutive quiet rounds: not met (R22 not quiet; R23 not quiet). R24 and R25 must both be quiet.
+- S4 Ambition measured: met (M6).
+- S5 Dotted edges applied or declined: the same items as S1. Met for R23's list; R24 pending.
