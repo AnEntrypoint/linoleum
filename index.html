@@ -20,6 +20,8 @@
   body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;display:flex;flex-direction:column;}
   #app{display:flex;flex-direction:column;flex:1;min-height:0;}
   .root{display:flex;flex-direction:column;flex:1;min-height:0;}
+  .boot-fallback{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--sub);}
+  .boot-fallback h1{color:var(--text);margin:0;}
   .progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent2);z-index:999;transition:width .15s linear;}
   .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;}
   .brand h1{font-size:16px;font-weight:600;margin:0;letter-spacing:.3px;white-space:nowrap;}
@@ -50,7 +52,16 @@
   .overlay-canvas{position:absolute;inset:0;max-width:100%;max-height:100%;margin:auto;pointer-events:none;}
   .offscreen-track-video{display:none;}
   .empty-hint{color:var(--sub);font-size:14px;text-align:center;padding:24px;}
-  .transport{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
+  .transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
+  .transport-time{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .bulk-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 8px 8px;}
+  .bulk-btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;}
+  .bulk-btn:disabled{color:var(--sub);background:var(--panel);cursor:not-allowed;}
+  .field input.time-input{width:100%;min-height:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;font-variant-numeric:tabular-nums;}
+  .keys-hint{display:none;font-size:12px;color:var(--sub);}
+  .keys-hint summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;color:var(--text);}
+  .keys-hint ul{margin:4px 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:2px;}
+  @media (max-width:719px){.keys-hint{display:block;}}
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
@@ -59,16 +70,20 @@
   .track-row + .track-row{border-top:1px solid var(--border);}
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;}
+  .timeline{position:relative;height:44px;background:var(--panel2);border-radius:4px;overflow:hidden;display:flex;}
   .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
   .timeline .seg:last-child{box-shadow:none;}
   .timeline .seg.disabled{opacity:.25;}
-  .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:36px;}
+  .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:44px;}
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
 .timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
   .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
-  .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
+  .seg-bc{position:absolute;top:0;height:100%;min-width:44px;box-sizing:border-box;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
+  .bc-clips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center;}
+  .bc-clip{display:flex;align-items:center;gap:6px;font-size:13px;}
+  .bc-clip .bc-clip-name{color:var(--sub);font-weight:600;}
+  .bc-clip.off .bc-clip-name{text-decoration:line-through;}
   .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
   .scene-card.dragging{opacity:.35;}
   .scene-card.dragover{border-color:var(--accent);}
@@ -164,17 +179,17 @@
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot-fallback" role="status"><h1>Linoleum</h1><p>Loading the editor…</p><p>If this message stays, the editor files could not be loaded. Check your connection to where Linoleum is served and reload.</p></div></div>
 
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
 </script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="vendor/babel.min.js"></script>
 
 <script type="text/jsx-module" id="app-source">
-import { applyDiff, createElement, Fragment } from "https://esm.sh/webjsx@0.0.73";
-import createRNNWasmModuleSync from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/generated/rnnoise-sync.js";
-import RnnoiseProcessor, { RNNOISE_SAMPLE_LENGTH } from "https://cdn.jsdelivr.net/npm/@timephy/rnnoise-wasm@1.0.0/dist/RnnoiseProcessor.js";
+import { applyDiff, createElement, Fragment } from "./vendor/webjsx/webjsx.mjs";
+import createRNNWasmModuleSync from "./vendor/rnnoise/rnnoise-sync.js";
+import RnnoiseProcessor, { RNNOISE_SAMPLE_LENGTH } from "./vendor/rnnoise/RnnoiseProcessor.js";
 
 
 const CANVAS_RATIOS = [
@@ -187,7 +202,7 @@ const CANVAS_RATIOS = [
 const IMPORT_MODES = [
   { id: "asis", short: "As is", title: "Load as-is", desc: "One scene spanning the whole clip, no cuts." },
   { id: "split", short: "Split", title: "Split into scenes", desc: "Find scene cuts and break the clip into scenes." },
-  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card. The voice detector (RNNoise) loads over the network the first time it runs." },
+  { id: "split-speech", short: "Split + speech", title: "Split + Find speech", desc: "Find scene cuts, then split each scene into speech and silence sections. Silence stays in the stack as a grey hatched card. The voice detector (RNNoise) is bundled with the editor." },
 ];
 
 const state = {
@@ -209,6 +224,10 @@ const state = {
   speechScanProgress: 0,
   importQueue: [],
   pane: "scenes",
+  dragOverPage: false,
+  previewMuted: false,
+  exportCancelled: false,
+  confirmClearAt: 0,
 
   tracksBC: {
     B: { scenes: [], order: [] },
@@ -217,6 +236,177 @@ const state = {
 };
 
 
+const FIT_MODES = ["cover", "contain", "fill"];
+const PANES = ["scenes", "trim", "lanes"];
+const PROJECT_KEY = "linoleum-project-v1";
+
+function parseVideoURL(raw) {
+  try {
+    const url = new URL(String(raw == null ? "" : raw).trim());
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.href;
+  } catch (e) {
+    return null;
+  }
+}
+
+function urlFileName(href) {
+  try {
+    const parts = new URL(href).pathname.split("/").filter(Boolean);
+    const last = parts.length ? parts[parts.length - 1] : "";
+    return decodeURIComponent(last) || href;
+  } catch (e) {
+    return href;
+  }
+}
+
+function parseTimecodeInput(raw) {
+  const text = String(raw == null ? "" : raw).trim();
+  if (/^\d+(\.\d+)?$/.test(text)) return parseFloat(text);
+  const m = text.match(/^(\d+):([0-5]\d)(\.\d+)?$/);
+  if (m) return parseInt(m[1], 10) * 60 + parseFloat(m[2] + (m[3] || ""));
+  return null;
+}
+
+function validSceneShape(s) {
+  return !!s && Number.isInteger(s.id) && s.id > 0 && Number.isInteger(s.sourceId) && s.sourceId > 0
+    && isFinite(s.start) && isFinite(s.end) && s.end > s.start
+    && isFinite(s.trimIn) && isFinite(s.trimOut) && s.trimOut > s.trimIn
+    && s.trimIn >= s.start && s.trimOut <= s.end;
+}
+
+function pruneUnusedSources() {
+  const used = new Set();
+  for (const s of state.scenes) used.add(s.sourceId);
+  for (const trackId of ["B", "C"]) for (const s of (state.tracksBC[trackId] ? state.tracksBC[trackId].scenes : [])) used.add(s.sourceId);
+  for (const item of state.importQueue) used.add(item.sourceId);
+  const kept = [];
+  for (const source of state.sources) {
+    if (used.has(source.id)) kept.push(source);
+  }
+  state.sources = kept;
+}
+
+function sourceReferenced(sourceId) {
+  const inScenes = (list) => (list || []).some(s => s.sourceId === sourceId);
+  if (inScenes(state.scenes)) return true;
+  for (const trackId of ["B", "C"]) if (state.tracksBC[trackId] && inScenes(state.tracksBC[trackId].scenes)) return true;
+  if (state.importQueue.some(item => item.sourceId === sourceId)) return true;
+  for (const snap of history) {
+    if (Array.isArray(snap.sources) && snap.sources.some(s => s.id === sourceId)) return true;
+    if (inScenes(snap.scenes)) return true;
+    for (const trackId of ["B", "C"]) if (snap.tracksBC && snap.tracksBC[trackId] && inScenes(snap.tracksBC[trackId].scenes)) return true;
+  }
+  return false;
+}
+
+function persistableProject() {
+  const sources = state.sources.filter(s => /^https?:\/\//i.test(s.url || ""))
+    .map(s => ({ id: s.id, url: s.url, name: s.name, width: s.width || null, height: s.height || null }));
+  const keepIds = new Set(sources.map(s => s.id));
+  const keepScene = (s) => keepIds.has(s.sourceId);
+  const copied = (list) => list.filter(keepScene).map(s => ({ ...s }));
+  const tracksBC = {};
+  for (const trackId of ["B", "C"]) {
+    const t = state.tracksBC[trackId] || { scenes: [], order: [] };
+    const scenes = copied(t.scenes);
+    const ids = new Set(scenes.map(s => s.id));
+    tracksBC[trackId] = { scenes, order: t.order.filter(id => ids.has(id)) };
+  }
+  const active = getScene(state.activeSceneId);
+  return {
+    version: 1,
+    canvasRatio: CANVAS_RATIOS.some(r => r.id === state.canvasRatio) ? state.canvasRatio : "16:9",
+    sources,
+    scenes: copied(state.scenes),
+    order: state.order.filter(id => copied(state.scenes).some(s => s.id === id)),
+    activeSceneId: active && keepIds.has(active.sourceId) ? active.id : null,
+    tracksBC,
+  };
+}
+
+let projectSaveTimer = null;
+
+function scheduleProjectSave() {
+  if (projectSaveTimer) clearTimeout(projectSaveTimer);
+  projectSaveTimer = setTimeout(() => {
+    projectSaveTimer = null;
+    try {
+      const project = persistableProject();
+      if (!project.scenes.length) { localStorage.removeItem(PROJECT_KEY); return; }
+      localStorage.setItem(PROJECT_KEY, JSON.stringify(project));
+    } catch (e) {
+      try {
+        const project = persistableProject();
+        const strip = (s) => { s.thumb = null; delete s.trimThumbIn; delete s.trimThumbOut; };
+        project.scenes.forEach(strip);
+        project.tracksBC.B.scenes.forEach(strip);
+        project.tracksBC.C.scenes.forEach(strip);
+        localStorage.setItem(PROJECT_KEY, JSON.stringify(project));
+      } catch (e2) { }
+    }
+  }, 300);
+}
+
+function restoreSavedProject() {
+  let raw = null;
+  try { raw = localStorage.getItem(PROJECT_KEY); } catch (e) { return { restored: false, dropped: 0 }; }
+  if (!raw) return { restored: false, dropped: 0 };
+  let project = null;
+  try { project = JSON.parse(raw); } catch (e) { project = null; }
+  const bad = !project || project.version !== 1 || !Array.isArray(project.sources) || !Array.isArray(project.scenes) || !Array.isArray(project.order);
+  if (bad) {
+    try { localStorage.removeItem(PROJECT_KEY); } catch (e) { }
+    return { restored: false, dropped: 0, corrupt: true };
+  }
+  const sources = [];
+  const sourceIds = new Set();
+  for (const s of project.sources) {
+    if (!s || !Number.isInteger(s.id) || s.id <= 0 || sourceIds.has(s.id) || !parseVideoURL(s.url)) continue;
+    sourceIds.add(s.id);
+    sources.push({ id: s.id, url: s.url, name: typeof s.name === "string" && s.name ? s.name : urlFileName(s.url), width: isFinite(s.width) ? s.width : null, height: isFinite(s.height) ? s.height : null });
+  }
+  let dropped = 0;
+  const restoredIds = new Set();
+  const cleanScenes = (list) => {
+    const out = [];
+    const seen = restoredIds;
+    for (const s of Array.isArray(list) ? list : []) {
+      if (!validSceneShape(s) || !sourceIds.has(s.sourceId) || seen.has(s.id)) { dropped++; continue; }
+      seen.add(s.id);
+      out.push({ ...s, enabled: s.enabled !== false, fit: FIT_MODES.includes(s.fit) ? s.fit : "cover" });
+    }
+    return out;
+  };
+  const scenes = cleanScenes(project.scenes);
+  const sceneIds = new Set(scenes.map(s => s.id));
+  const order = [];
+  for (const id of project.order) if (sceneIds.has(id) && !order.includes(id)) order.push(id);
+  for (const s of scenes) if (!order.includes(s.id)) order.push(s.id);
+  const tracksBC = {};
+  for (const trackId of ["B", "C"]) {
+    const t = project.tracksBC && project.tracksBC[trackId] ? project.tracksBC[trackId] : { scenes: [], order: [] };
+    const bcScenes = cleanScenes(t.scenes);
+    const bcIds = new Set(bcScenes.map(s => s.id));
+    const bcOrder = [];
+    for (const id of Array.isArray(t.order) ? t.order : []) if (bcIds.has(id) && !bcOrder.includes(id)) bcOrder.push(id);
+    for (const s of bcScenes) if (!bcOrder.includes(s.id)) bcOrder.push(s.id);
+    tracksBC[trackId] = { scenes: bcScenes, order: bcOrder };
+  }
+  state.sources = sources;
+  state.scenes = scenes;
+  state.order = order;
+  state.tracksBC = tracksBC;
+  state.activeSceneId = sceneIds.has(project.activeSceneId) ? project.activeSceneId : (order[0] || null);
+  if (CANVAS_RATIOS.some(r => r.id === project.canvasRatio)) state.canvasRatio = project.canvasRatio;
+  let maxId = 0;
+  for (const s of sources) maxId = Math.max(maxId, s.id);
+  for (const s of scenes) maxId = Math.max(maxId, s.id);
+  for (const trackId of ["B", "C"]) for (const s of tracksBC[trackId].scenes) maxId = Math.max(maxId, s.id);
+  uid = maxId + 1;
+  return { restored: scenes.length > 0, dropped };
+}
+
 const HISTORY_LIMIT = 50;
 const history = [];
 let historyIndex = -1;
@@ -224,7 +414,7 @@ let lastSnapshotJSON = null;
 let restoringHistory = false;
 
 function snapshotUndoSlice() {
-  return { scenes: state.scenes, order: state.order, activeSceneId: state.activeSceneId, tracksBC: state.tracksBC };
+  return { scenes: state.scenes, order: state.order, activeSceneId: state.activeSceneId, tracksBC: state.tracksBC, sources: state.sources };
 }
 
 function captureHistoryIfChanged() {
@@ -251,6 +441,7 @@ function applyHistorySnapshot(snap) {
   state.tracksBC = snap.tracksBC
     ? JSON.parse(JSON.stringify(snap.tracksBC))
     : { B: { scenes: [], order: [] }, C: { scenes: [], order: [] } };
+  if (Array.isArray(snap.sources)) state.sources = JSON.parse(JSON.stringify(snap.sources));
   lastSnapshotJSON = JSON.stringify(snap);
   render();
   restoringHistory = false;
@@ -660,21 +851,41 @@ function addSource(url, name) {
 }
 
 function loadFile(file) {
-  if (!file || !file.type.startsWith("video/")) {
+  const typeOk = !!file && typeof file.type === "string" && file.type.startsWith("video/");
+  const extOk = !!file && /\.(mp4|webm|mov|m4v|ogv)$/i.test(file.name || "");
+  if (!file || (!typeOk && !extOk)) {
     state.status = "Please provide a valid video file";
+    render();
+    return;
+  }
+  const fileKey = `${file.name}|${file.size}|${file.lastModified || 0}`;
+  if (state.importQueue.some(item => item.fileKey === fileKey)) {
+    state.status = `${file.name} is already waiting to be added`;
     render();
     return;
   }
   const url = URL.createObjectURL(file);
   const source = addSource(url, file.name);
-  enqueueImport({ sourceId: source.id, url, name: file.name });
+  enqueueImport({ sourceId: source.id, url, name: file.name, fileKey });
 }
 
 function loadURL(url) {
-  if (!url) return;
-  const name = url.split("/").pop().split("?")[0] || url;
-  const source = addSource(url, name);
-  enqueueImport({ sourceId: source.id, url, name });
+  const href = parseVideoURL(url);
+  if (!href) {
+    if (url && String(url).trim()) {
+      state.status = "That is not a usable video URL — paste an http(s) link";
+      render();
+    }
+    return;
+  }
+  if (state.importQueue.some(item => item.url === href)) {
+    state.status = `${urlFileName(href)} is already waiting to be added`;
+    render();
+    return;
+  }
+  const name = urlFileName(href);
+  const source = addSource(href, name);
+  enqueueImport({ sourceId: source.id, url: href, name });
 }
 
 function enqueueImport(item) {
@@ -688,9 +899,9 @@ function dropImport(itemId) {
   const item = state.importQueue.find(i => i.id === itemId);
   if (!item) return;
   state.importQueue = state.importQueue.filter(i => i.id !== itemId);
-  if (!state.scenes.some(s => s.sourceId === item.sourceId)) {
-    state.sources = state.sources.filter(s => s.id !== item.sourceId);
-  }
+  pruneUnusedSources();
+  if (item.url && item.url.startsWith("blob:") && !sourceReferenced(item.sourceId)) URL.revokeObjectURL(item.url);
+  state.status = `Removed ${item.name} from the waiting list`;
   render();
 }
 
@@ -704,6 +915,11 @@ let importChain = Promise.resolve();
 function resolvePendingImport(itemId, mode) {
   const item = state.importQueue.find(i => i.id === itemId);
   if (!item) return importChain;
+  if (!IMPORT_MODES.some(m => m.id === mode)) {
+    state.status = `Unknown import choice: ${mode}`;
+    render();
+    return importChain;
+  }
   state.importQueue = state.importQueue.filter(i => i.id !== itemId);
   state.status = `Adding ${item.name}…`;
   render();
@@ -781,6 +997,19 @@ function moveSceneBC(trackId, dragId, dropId) {
   render();
 }
 
+function moveSceneBCByOffset(trackId, id, delta) {
+  const t = trackBCState(trackId);
+  if (!t) return;
+  const from = t.order.indexOf(id);
+  const to = from + delta;
+  if (from < 0 || to < 0 || to >= t.order.length) return;
+  t.order.splice(from, 1);
+  t.order.splice(to, 0, id);
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
+  state.status = `${label} clip ${to + 1} — moved ${delta < 0 ? "earlier" : "later"} in the overlay order`;
+  render();
+}
+
 function toggleSceneBC(trackId, id) {
   const s = getSceneBC(trackId, id);
   if (s) s.enabled = !s.enabled;
@@ -792,6 +1021,8 @@ function removeSceneBC(trackId, id) {
   if (!t) return;
   t.scenes = t.scenes.filter(s => s.id !== id);
   t.order = t.order.filter(x => x !== id);
+  pruneUnusedSources();
+  state.status = "Overlay clip removed — Undo can bring it back";
   render();
 }
 
@@ -812,6 +1043,7 @@ function copySceneToTrack(sceneId, trackId) {
   };
   t.scenes = t.scenes.concat([copy]);
   t.order = t.order.concat([copy.id]);
+  state.status = trackId === "B" ? "Copied to Overlay 1" : "Copied to Overlay 2";
   render();
 }
 
@@ -827,10 +1059,95 @@ function removeScene(id) {
   if (state.activeSceneId === id) {
     state.activeSceneId = state.order[0] || null;
   }
+  pruneUnusedSources();
+  render();
+}
+
+function duplicateScene(id) {
+  const source = getScene(id);
+  if (!source) return;
+  const copy = { ...source, id: nextId(), enabled: true };
+  const sceneIndex = state.scenes.findIndex(s => s.id === id);
+  state.scenes.splice(sceneIndex + 1, 0, copy);
+  const orderIndex = state.order.indexOf(id);
+  state.order.splice(orderIndex + 1, 0, copy.id);
+  state.activeSceneId = copy.id;
+  state.status = "Scene duplicated";
+  render();
+}
+
+function splitSceneAtPlayhead(id) {
+  const s = getScene(id);
+  if (!s) return;
+  const mainVideo = mainVideoEl();
+  if (!parkedOnScene(s) || state.isPlaying || !mainVideo) {
+    state.status = "Click the scene so the preview shows it, then split at the preview position";
+    render();
+    return;
+  }
+  const t = mainVideo.currentTime;
+  if (t <= s.trimIn + MIN_TRIM_STEP || t >= s.trimOut - MIN_TRIM_STEP) {
+    state.status = "Move the preview inside the scene to split it here";
+    render();
+    return;
+  }
+  const second = { ...s, id: nextId(), trimIn: t, trimOut: s.trimOut };
+  s.trimOut = t;
+  const sceneIndex = state.scenes.findIndex(x => x.id === s.id);
+  state.scenes.splice(sceneIndex + 1, 0, second);
+  const orderIndex = state.order.indexOf(s.id);
+  state.order.splice(orderIndex + 1, 0, second.id);
+  state.activeSceneId = second.id;
+  state.status = "Scene split at the preview position";
+  render();
+}
+
+function setAllScenesEnabled(enabled) {
+  for (const s of state.scenes) s.enabled = enabled;
+  render();
+}
+
+function setSilenceScenesEnabled(enabled) {
+  for (const s of state.scenes) if (s.isSilence) s.enabled = enabled;
+  state.status = enabled ? "Silence sections are back in the sequence" : "Silence sections are out of the sequence — they stay in the stack";
+  render();
+}
+
+let clearConfirmTimer = null;
+
+function clearProject() {
+  if (Date.now() - state.confirmClearAt > 5000) {
+    state.confirmClearAt = Date.now();
+    state.status = "Tap Clear project again to remove everything (Undo can bring it back)";
+    if (clearConfirmTimer) clearTimeout(clearConfirmTimer);
+    clearConfirmTimer = setTimeout(() => {
+      clearConfirmTimer = null;
+      if (state.confirmClearAt && Date.now() - state.confirmClearAt >= 5000) {
+        state.confirmClearAt = 0;
+        state.status = "Clear cancelled — nothing was removed";
+        render();
+      }
+    }, 5100);
+    render();
+    return;
+  }
+  if (clearConfirmTimer) { clearTimeout(clearConfirmTimer); clearConfirmTimer = null; }
+  state.confirmClearAt = 0;
+  if (state.isPlaying) stopPlayback();
+  state.sources = [];
+  state.scenes = [];
+  state.order = [];
+  state.tracksBC = { B: { scenes: [], order: [] }, C: { scenes: [], order: [] } };
+  state.activeSceneId = null;
+  state.playingIndex = -1;
+  state.importQueue = [];
+  try { localStorage.removeItem(PROJECT_KEY); } catch (e) { }
+  state.status = "Project cleared — drop a video or paste a URL to begin";
   render();
 }
 
 function ensureVideoSource(mainVideo, scene) {
+  mainVideo.muted = state.previewMuted;
   const src = sourceFor(scene);
   if (!src) return Promise.resolve();
   if (mainVideo.dataset.loadedSourceId === String(src.id) && mainVideo.src) return Promise.resolve();
@@ -1079,7 +1396,7 @@ function seekToSequenceTime(seqTime) {
     });
   } else if (mainVideo) {
     mainVideo.pause();
-    ensureVideoSource(mainVideo, scene).then(() => { mainVideo.currentTime = target; });
+    ensureVideoSource(mainVideo, scene).then(() => { mainVideo.currentTime = target; render(); });
   }
   render();
 }
@@ -1445,11 +1762,19 @@ async function syncExportTracksBC(absoluteTime, exportVideoElBC, connectedElBC, 
   }
 }
 
+function cancelExport() {
+  if (!state.exporting) return;
+  state.exportCancelled = true;
+  state.status = "Cancelling export…";
+  render();
+}
+
 async function exportVideo() {
   const list = enabledOrderedScenes();
   if (!list.length || state.exporting) return;
 
   state.exporting = true;
+  state.exportCancelled = false;
   state.exportProgress = 0;
   state.status = `Rendering video: 0%`;
   render();
@@ -1511,8 +1836,11 @@ async function exportVideo() {
   const chunks = [];
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
 
-  const finished = new Promise((resolve) => { recorder.onstop = resolve; });
-  recorder.start();
+  let resolveFinished = null;
+  const finished = new Promise((resolve) => { resolveFinished = resolve; });
+  recorder.onstop = () => resolveFinished();
+  let recorderStarted = false;
+  let exportError = null;
 
   try {
     let totalDur = 0;
@@ -1520,6 +1848,7 @@ async function exportVideo() {
     let elapsed = 0;
 
     for (const scene of list) {
+      if (state.exportCancelled) break;
       const src = sourceFor(scene);
       if (!src) continue;
 
@@ -1544,9 +1873,24 @@ async function exportVideo() {
       const sceneDur = scene.trimOut - scene.trimIn;
       const sceneStart = performance.now();
 
+      if (!recorderStarted) {
+        const waitStarted = performance.now();
+        while (!state.exportCancelled && exportVideoEl.currentTime < scene.trimIn + 0.02 && performance.now() - waitStarted < 5000) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        if (state.exportCancelled) break;
+        recorder.start();
+        recorderStarted = true;
+      }
+
       await new Promise((resolve) => {
         watchSceneBoundary(exportVideoEl, scene, {
           onFrame: async () => {
+            if (state.exportCancelled) {
+              exportVideoEl.pause();
+              resolve();
+              return;
+            }
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
             const sceneElapsed = (performance.now() - sceneStart) / 1000;
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
@@ -1564,11 +1908,33 @@ async function exportVideo() {
 
       elapsed += sceneDur;
     }
+  } catch (err) {
+    exportError = err;
   } finally {
-    recorder.stop();
-    await finished;
+    if (recorderStarted) {
+      if (!state.exportCancelled && !exportError) {
+        const tailStart = performance.now();
+        while (performance.now() - tailStart < 90) {
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      }
+      recorder.stop();
+      await finished;
+    }
     for (const el of Object.values(exportVideoElBC)) el.pause();
     audioCtx.close();
+  }
+
+  state.exporting = false;
+  if (state.exportCancelled) {
+    state.status = "Export cancelled — nothing was downloaded";
+    render();
+    return;
+  }
+  if (exportError) {
+    state.status = "Export failed: " + exportError.message;
+    render();
+    return;
   }
 
   const blob = new Blob(chunks, { type: mimeType });
@@ -1698,6 +2064,7 @@ function setTrimPoint(sceneId, edge) {
   if (!s || !mainVideo || !parkedOnScene(s) || state.isPlaying) return;
   if (edge === "in") s.trimIn = Math.max(s.start, Math.min(mainVideo.currentTime, s.trimOut - MIN_TRIM_STEP));
   else s.trimOut = Math.min(s.end, Math.max(mainVideo.currentTime, s.trimIn + MIN_TRIM_STEP));
+  state.status = `${edge === "in" ? "In" : "Out"} point set to ${fmt(edge === "in" ? s.trimIn : s.trimOut)}`;
   render();
 }
 
@@ -1729,9 +2096,119 @@ function resetTrim(sceneId) {
 }
 
 function setSceneFit(sceneId, fit) {
+  if (!FIT_MODES.includes(fit)) {
+    state.status = `Unknown fit mode: ${fit}`;
+    render();
+    return;
+  }
   const s = getScene(sceneId);
   if (s) s.fit = fit;
   render();
+}
+
+function commitTrimInput(sceneId, edge, raw) {
+  const s = getScene(sceneId);
+  if (!s) return;
+  const finish = () => {
+    render();
+    const input = document.querySelector(edge === "in" ? 'input[aria-label^="In point"]' : 'input[aria-label^="Out point"]');
+    if (input) input.value = fmt(edge === "in" ? s.trimIn : s.trimOut);
+  };
+  const value = parseTimecodeInput(raw);
+  if (value == null) {
+    state.status = `Write the ${edge} point as seconds (12.5) or minutes:seconds (0:12.5)`;
+    finish();
+    return;
+  }
+  const current = edge === "in" ? s.trimIn : s.trimOut;
+  if (Math.abs(value - current) <= 0.05) { finish(); return; }
+  if (edge === "in") {
+    if (value < s.start || value > s.trimOut - MIN_TRIM_STEP) {
+      state.status = `In point must be between ${fmt(s.start)} and ${fmt(s.trimOut - MIN_TRIM_STEP)}`;
+      finish();
+      return;
+    }
+    s.trimIn = value;
+  } else {
+    if (value > s.end || value < s.trimIn + MIN_TRIM_STEP) {
+      state.status = `Out point must be between ${fmt(s.trimIn + MIN_TRIM_STEP)} and ${fmt(s.end)}`;
+      finish();
+      return;
+    }
+    s.trimOut = value;
+  }
+  state.status = `${edge === "in" ? "In" : "Out"} point set to ${fmt(value)}`;
+  const mainVideo = mainVideoEl();
+  if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = edge === "in" ? s.trimIn : s.trimOut;
+  finish();
+}
+
+function sequenceTimeForDisplay() {
+  const list = enabledOrderedScenes();
+  const total = list.reduce((a, s) => a + (s.trimOut - s.trimIn), 0);
+  if (!list.length) return { now: 0, total: 0 };
+  const playing = currentSequenceTimeOnA();
+  if (playing != null) return { now: Math.min(total, playing), total };
+  const index = list.findIndex(s => s.id === state.activeSceneId);
+  if (index < 0) return { now: 0, total };
+  let now = 0;
+  for (let i = 0; i < index; i++) now += list[i].trimOut - list[i].trimIn;
+  const scene = list[index];
+  const mainVideo = mainVideoEl();
+  if (mainVideo && parkedOnScene(scene)) now += Math.max(0, Math.min(scene.trimOut - scene.trimIn, mainVideo.currentTime - scene.trimIn));
+  return { now, total };
+}
+
+function stepSceneSelection(delta) {
+  const list = orderedScenes();
+  if (!list.length) return;
+  const i = list.findIndex(s => s.id === state.activeSceneId);
+  const j = i < 0 ? (delta > 0 ? 0 : list.length - 1) : i + delta;
+  if (j < 0 || j >= list.length) return;
+  selectScene(list[j].id);
+}
+
+function togglePreviewMute() {
+  state.previewMuted = !state.previewMuted;
+  const mainVideo = mainVideoEl();
+  if (mainVideo) mainVideo.muted = state.previewMuted;
+  render();
+}
+
+function toggleMonitorFullscreen() {
+  const stage = document.querySelector(".preview-stage");
+  if (!stage) return;
+  try {
+    if (document.fullscreenElement) {
+      const done = document.exitFullscreen();
+      if (done && done.catch) done.catch(() => { });
+    } else if (stage.requestFullscreen) {
+      const result = stage.requestFullscreen();
+      if (result && result.catch) result.catch(() => { state.status = "Fullscreen is not available here"; render(); });
+    } else {
+      state.status = "Fullscreen is not available here";
+      render();
+    }
+  } catch (e) {
+    state.status = "Fullscreen is not available here";
+    render();
+  }
+}
+
+function timelineKeydown(e) {
+  const step = e.shiftKey ? 5 : 1;
+  const display = sequenceTimeForDisplay();
+  let target = null;
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") target = display.now + step;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowDown") target = display.now - step;
+  else if (e.key === "PageDown") target = display.now + 10;
+  else if (e.key === "PageUp") target = display.now - 10;
+  else if (e.key === "Home") target = 0;
+  else if (e.key === "End") target = display.total;
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+  seekToSequenceTime(target);
 }
 
 
@@ -1755,6 +2232,9 @@ function SceneCard(scene, index) {
     <div
       class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""}`}
       draggable="true"
+      tabindex="0"
+      aria-label={`Scene ${index + 1}${scene.isSilence ? ", silence" : ""}, ${fmt(dur)}${scene.enabled ? "" : ", out of sequence"}`}
+      onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); selectScene(scene.id); } }}
       style={`border-left:4px solid ${colorFor(scene)}`}
       onclick={() => selectScene(scene.id)}
       ondragstart={(e) => { state.dragId = scene.id; e.dataTransfer.effectAllowed = "move"; render(); }}
@@ -1770,6 +2250,7 @@ function SceneCard(scene, index) {
       <div class="actions">
         <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>
         <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>
+        <button title="Duplicate this scene after the original" aria-label={`Duplicate scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); duplicateScene(scene.id); }}>Duplicate</button>
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
           aria-pressed={scene.enabled ? "true" : "false"} aria-label={`Scene ${index + 1} in the sequence`}
           onclick={(e) => { e.stopPropagation(); toggleScene(scene.id); }}>
@@ -1804,10 +2285,11 @@ function sharedPlayheadPct() {
 function Timeline() {
   const list = orderedScenes();
   const total = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0) || 1;
+  const display = sequenceTimeForDisplay();
 
   return (
     <div class="timeline-wrap">
-      <div class="timeline" onmousedown={beginTimelineScrub}>
+      <div class="timeline" tabindex="0" role="slider" aria-label="Sequence position" aria-valuemin="0" aria-valuemax={display.total.toFixed(1)} aria-valuenow={display.now.toFixed(1)} aria-valuetext={`${fmt(display.now)} of ${fmt(display.total)}`} onkeydown={timelineKeydown} onmousedown={beginTimelineScrub}>
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
@@ -1835,12 +2317,13 @@ function TimelineTrack(trackId) {
   const list = orderedScenesBC(trackId);
   const enabledList = list.filter(s => s.enabled);
   const totalA = enabledOrderedScenes().reduce((a, s) => a + (s.trimOut - s.trimIn), 0) || 1;
+  const display = sequenceTimeForDisplay();
 
   return (
     <div class="track-row">
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}</div>
       <div class="timeline-wrap">
-        <div class="timeline timeline-bc" onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
+        <div class="timeline timeline-bc" tabindex="0" role="slider" aria-label={`Overlay ${trackId === "B" ? 1 : 2} lane position`} aria-valuemin="0" aria-valuemax={display.total.toFixed(1)} aria-valuenow={display.now.toFixed(1)} aria-valuetext={`${fmt(display.now)} of ${fmt(display.total)}`} onkeydown={timelineKeydown} onmousedown={(e) => beginTimelineScrubBC(e, trackId)}>
           {enabledList.map((s, i) => {
             const left = (s.trimIn / totalA) * 100;
             const w = ((s.trimOut - s.trimIn) / totalA) * 100;
@@ -1858,6 +2341,19 @@ function TimelineTrack(trackId) {
             );
           })}
         </div>
+        {list.length > 0 && (
+          <div class="bc-clips">
+            {list.map((s, i) => (
+              <span class={`bc-clip ${s.enabled ? "" : "off"}`}>
+                <span class="bc-clip-name">{`Clip ${i + 1} · ${fmt(s.trimOut - s.trimIn)}`}</span>
+                <button class="bulk-btn" aria-pressed={s.enabled ? "true" : "false"} aria-label={`Overlay ${trackId === "B" ? 1 : 2} clip ${i + 1} in the sequence`} onclick={() => toggleSceneBC(trackId, s.id)}>{s.enabled ? "In sequence" : "Out"}</button>
+                <button class="bulk-btn" disabled={i === 0} aria-label={`Move overlay ${trackId === "B" ? 1 : 2} clip ${i + 1} earlier`} title="Move earlier in the overlay order" onclick={() => moveSceneBCByOffset(trackId, s.id, -1)}>←</button>
+                <button class="bulk-btn" disabled={i === list.length - 1} aria-label={`Move overlay ${trackId === "B" ? 1 : 2} clip ${i + 1} later`} title="Move later in the overlay order" onclick={() => moveSceneBCByOffset(trackId, s.id, 1)}>→</button>
+                <button class="bulk-btn" aria-label={`Remove overlay ${trackId === "B" ? 1 : 2} clip ${i + 1}`} onclick={() => removeSceneBC(trackId, s.id)}>Remove</button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1911,6 +2407,8 @@ function inkFor(scene) {
   return (bar + 0.05) / (black + 0.05) >= 1.05 / (bar + 0.05) ? "#0a0c10" : "#ffffff";
 }
 
+let cancelPreviewWatch = null;
+
 function TrimPanel() {
   const scene = getScene(state.activeSceneId);
   if (!scene) {
@@ -1932,12 +2430,12 @@ function TrimPanel() {
       <div class="trim-header">{`Trim · Scene ${place} of ${total}`}</div>
       <div class="trim-body">
         <div class="field">
-          <label>In point</label>
-          <div class="val">{fmt(scene.trimIn)}</div>
+          <label for="trimInInput">In point</label>
+          <div class="val"><input class="time-input" id="trimInInput" value={fmt(scene.trimIn)} aria-label="In point, seconds or minutes:seconds" inputmode="decimal" onkeydown={(e) => { if (e.key === "Enter") { commitTrimInput(scene.id, "in", e.target.value); e.target.blur(); } }} onblur={(e) => commitTrimInput(scene.id, "in", e.target.value)} /></div>
         </div>
         <div class="field">
-          <label>Out point</label>
-          <div class="val">{fmt(scene.trimOut)}</div>
+          <label for="trimOutInput">Out point</label>
+          <div class="val"><input class="time-input" id="trimOutInput" value={fmt(scene.trimOut)} aria-label="Out point, seconds or minutes:seconds" inputmode="decimal" onkeydown={(e) => { if (e.key === "Enter") { commitTrimInput(scene.id, "out", e.target.value); e.target.blur(); } }} onblur={(e) => commitTrimInput(scene.id, "out", e.target.value)} /></div>
         </div>
         {isScrubbing && (
           <div class="field">
@@ -1975,7 +2473,7 @@ function TrimPanel() {
         </div>
         {isScrubbing && (
           <div class="scrub-preview">
-            <canvas id="scrubCanvas" width="280" height="158"></canvas>
+            <canvas id="scrubCanvas" width="280" height="158" aria-hidden="true"></canvas>
           </div>
         )}
         <div class="trim-points">
@@ -1996,16 +2494,25 @@ function TrimPanel() {
           <button onclick={() => resetTrim(scene.id)}>Reset trim</button>
           <button class="primary" onclick={() => {
             const mainVideo = mainVideoEl();
-            if (mainVideo) { mainVideo.pause(); mainVideo.currentTime = scene.trimIn; mainVideo.play(); }
+            if (!mainVideo) return;
+            if (cancelPreviewWatch) { cancelPreviewWatch(); cancelPreviewWatch = null; }
+            mainVideo.pause();
+            mainVideo.currentTime = scene.trimIn;
+            cancelPreviewWatch = watchSceneBoundary(mainVideo, scene, { onFrame: () => {}, onBoundary: () => { mainVideo.pause(); if (cancelPreviewWatch) { cancelPreviewWatch(); cancelPreviewWatch = null; } } });
+            const played = mainVideo.play();
+            if (played && played.catch) played.catch(() => { if (cancelPreviewWatch) { cancelPreviewWatch(); cancelPreviewWatch = null; } });
           }}>Preview clip</button>
+        </div>
+        <div class="trim-actions">
+          <button disabled={!parkedOnScene(scene)} onclick={() => splitSceneAtPlayhead(scene.id)}>Split at preview position</button>
         </div>
         {sceneNeedsFit(scene) && (
           <div class="field">
             <label>Doesn't match {state.canvasRatio} output — fit mode</label>
             <div class="fit-options">
-              {["cover", "contain", "fill"].map(mode => (
+              {FIT_MODES.map(mode => (
                 <button
-                  class={`fit-btn ${scene.fit === mode ? "active" : ""}`}
+                  class={`fit-btn ${scene.fit === mode ? "active" : ""}`} aria-pressed={scene.fit === mode ? "true" : "false"}
                   onclick={() => setSceneFit(scene.id, mode)}
                 >{mode}</button>
               ))}
@@ -2018,6 +2525,7 @@ function TrimPanel() {
 }
 
 function setPane(pane) {
+  if (!PANES.includes(pane)) return;
   state.pane = pane;
   render();
 }
@@ -2068,77 +2576,94 @@ function ImportQueue() {
 function App() {
   const list = orderedScenes();
   const enabledCount = list.filter(s => s.enabled).length;
+  const activeIndex = list.findIndex(s => s.id === state.activeSceneId);
+  const displayTime = sequenceTimeForDisplay();
+  const anySilence = list.some(s => s.isSilence);
+  const anySilenceEnabled = list.some(s => s.isSilence && s.enabled);
   const exportReady = enabledCount > 0 && !state.exporting && !state.speechScanning;
 
   return (
     <div class="root">
-      {state.busy && <div class="progress-bar" style={`width:${state.progress}%`}></div>}
+      {state.busy && <div class="progress-bar" role="progressbar" aria-label="Import progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(state.progress)} style={`width:${state.progress}%`}></div>}
       <header class="topbar">
         <div class="brand"><h1>Linoleum</h1></div>
         <div class="import-bar">
           <div class={`dropzone ${state.dragOverPage ? "drag" : ""}`} ondragover={(e) => { e.preventDefault(); }}>
             <button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clips" : "Choose files"}</button>
-            <input id="fileInput" type="file" accept="video/*" multiple onchange={(e) => {
+            <input id="fileInput" type="file" accept="video/*" multiple aria-label="Video files" onchange={(e) => {
               const files = Array.from(e.target.files || []);
               e.target.value = "";
               files.forEach(f => loadFile(f));
             }} />
-            <input class="url-input" placeholder="or paste a video URL" type="text"
-              onkeydown={(e) => { if (e.key === "Enter") { loadURL(e.target.value.trim()); e.target.value = ""; } }} />
+            <input class="url-input" placeholder="or paste a video URL" type="url" aria-label="Video URL" autocomplete="off" spellcheck="false"
+              onkeydown={(e) => { if (e.key === "Enter") { loadURL(e.target.value); if (parseVideoURL(e.target.value)) e.target.value = ""; } }} />
+            <button class="btn primary" onclick={() => { const input = document.querySelector(".url-input"); if (input) { loadURL(input.value); if (parseVideoURL(input.value)) input.value = ""; } }}>Add URL</button>
           </div>
         </div>
         <div class="toolbar">
           <button class="btn" title="Undo (Ctrl+Z)" disabled={!canUndo()} onclick={() => undo()}>Undo</button>
           <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
-          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a voice detector (RNNoise) that loads over the network" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
+          <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a bundled voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
             {state.speechScanning ? `Finding speech… ${state.speechScanProgress}%` : "Find speech"}
           </button>
-          <select class="ratio-select" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { state.canvasRatio = e.target.value; render(); }}>
+          <select class="ratio-select" aria-label="Output canvas ratio" title="Output canvas ratio" disabled={state.exporting} onchange={(e) => { if (CANVAS_RATIOS.some(r => r.id === e.target.value)) state.canvasRatio = e.target.value; render(); }}>
             {CANVAS_RATIOS.map(r => (
               <option value={r.id} selected={r.id === state.canvasRatio}>{r.label}</option>
             ))}
           </select>
-          <button class="btn export" disabled={!exportReady} onclick={exportVideo}>
-            {state.exporting ? `Rendering… ${state.exportProgress}%` : "Download video"}
+          <button class="btn export" disabled={state.exporting ? false : (!enabledCount || state.speechScanning)} onclick={state.exporting ? cancelExport : exportVideo}>
+            {state.exporting ? "Cancel export" : "Download video"}
           </button>
         </div>
       </header>
 
       <div class="workspace" data-pane={state.pane}>
-        <section class="pane pane-scenes">
+        <section class="pane pane-scenes" aria-label="Scenes">
           <div class="pane-head"><span>Scenes ({enabledCount}/{list.length})</span></div>
           {ImportQueue()}
+          {list.length > 0 && (
+            <div class="bulk-row">
+              <button class="bulk-btn" disabled={enabledCount === list.length} onclick={() => setAllScenesEnabled(true)}>Enable all</button>
+              {anySilence && <button class="bulk-btn" onclick={() => setSilenceScenesEnabled(!anySilenceEnabled)}>{anySilenceEnabled ? "Leave silence out" : "Include silence"}</button>}
+              <button class="bulk-btn" onclick={clearProject}>{Date.now() - state.confirmClearAt < 5000 ? "Tap again to clear" : "Clear project"}</button>
+            </div>
+          )}
           <div class="stack-list">
             {list.length === 0 && !state.busy && <div class="trim-empty">No scenes yet.</div>}
             {list.map((s, i) => SceneCard(s, i))}
           </div>
-          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
+          <div class="pane-foot">{list.length ? "Drag cards to reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Delete remove scene · Ctrl/Cmd+D duplicate · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span><details class="keys-hint"><summary>Shortcuts</summary><ul><li>Space — play or stop</li><li>← → — previous / next scene</li><li>Alt+↑↓ — move scene</li><li>I / O — set in / out at the preview</li><li>Delete — remove the active scene</li><li>Ctrl/Cmd+D — duplicate the active scene</li><li>Ctrl/Cmd+Z, Ctrl/Cmd+Y — undo / redo</li></ul></details></div>
         </section>
 
-        <section class="monitor">
+        <section class="monitor" aria-label="Preview">
           <div class="preview-stage">
-            <video id="mainVideo" playsInline={true} preload="auto" style={state.scenes.length ? "" : "display:none"}></video>
-            <canvas id="overlayCanvas" class="overlay-canvas" style={state.scenes.length ? "" : "display:none"}></canvas>
-            <video id="trackVideoB" class="offscreen-track-video" playsInline={true} preload="auto"></video>
-            <video id="trackVideoC" class="offscreen-track-video" playsInline={true} preload="auto"></video>
+            <video id="mainVideo" playsInline={true} preload="auto" muted={state.previewMuted} style={state.scenes.length ? "" : "display:none"} tabindex="0" aria-label="Preview monitor" onclick={() => { if (state.scenes.length && !state.trimDragHandle) togglePlay(); }} onkeydown={(e) => { if ((e.key === "Enter" || e.key === " ") && state.scenes.length && !state.trimDragHandle) { e.preventDefault(); e.stopPropagation(); togglePlay(); } }}></video>
+            <canvas id="overlayCanvas" class="overlay-canvas" aria-hidden="true" style={state.scenes.length ? "" : "display:none"}></canvas>
+            <video id="trackVideoB" class="offscreen-track-video" aria-hidden="true" playsInline={true} preload="auto"></video>
+            <video id="trackVideoC" class="offscreen-track-video" aria-hidden="true" playsInline={true} preload="auto"></video>
             {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.</div>}
           </div>
           <div class="transport">
+            <button class="btn" disabled={!list.length || activeIndex <= 0} onclick={() => stepSceneSelection(-1)} title="Previous scene" aria-label="Previous scene">Prev</button>
             <button class={`play-btn ${state.isPlaying ? "" : "play"}`} onclick={togglePlay} title={state.isPlaying ? "Stop" : "Play sequence"} aria-label={state.isPlaying ? "Stop" : "Play sequence"}>
               {state.isPlaying ? "■" : "▶"}
             </button>
-            <canvas id="levelMeter" class="level-meter" title="Audio level"></canvas>
+            <button class="btn" disabled={!list.length || (activeIndex >= 0 && activeIndex >= list.length - 1)} onclick={() => stepSceneSelection(1)} title="Next scene" aria-label="Next scene">Next</button>
+            <span class="transport-time">{`${fmt(displayTime.now)} / ${fmt(displayTime.total)}`}</span>
+            <canvas id="levelMeter" class="level-meter" title="Audio level" aria-hidden="true"></canvas>
+            <button class="btn" aria-pressed={state.previewMuted ? "true" : "false"} aria-label="Mute preview" title="Mute preview sound" onclick={togglePreviewMute}>{state.previewMuted ? "Unmute" : "Mute"}</button>
+            <button class="btn" aria-label="Fullscreen preview" title="Fullscreen preview" onclick={toggleMonitorFullscreen}>Fullscreen</button>
           </div>
         </section>
 
-        <section class="pane pane-lanes">
+        <section class="pane pane-lanes" aria-label="Tracks">
           {TimelineTrack("A")}
           {TimelineTrack("B")}
           {TimelineTrack("C")}
           <div class="shared-playhead" style={`left:calc(98px + (100% - 110px) * ${sharedPlayheadPct()} / 100)`}></div>
         </section>
 
-        <section class="pane pane-trim">{TrimPanel()}</section>
+        <section class="pane pane-trim" aria-label="Trim">{TrimPanel()}</section>
 
         <div class="statusbar"><span class={`status ${state.busy ? "busy" : ""}`} role="status" aria-live="polite">{state.status}</span></div>
       </div>
@@ -2155,6 +2680,7 @@ function render() {
   applyDiff(root, tree);
   syncActiveVideo();
   drawOverlayCanvas();
+  scheduleProjectSave();
 }
 
 function drawOverlayCanvas() {
@@ -2178,7 +2704,7 @@ function drawOverlayCanvas() {
 
 function updateSweepProgressDOM() {
   const bar = document.querySelector(".progress-bar");
-  if (bar) bar.style.width = state.progress + "%";
+  if (bar) { bar.style.width = state.progress + "%"; bar.setAttribute("aria-valuenow", String(Math.round(state.progress))); }
   const statusEl = document.querySelector(".status");
   if (statusEl) statusEl.textContent = state.status;
 }
@@ -2207,6 +2733,10 @@ window.addEventListener("keydown", (e) => {
   } else if (key === "y") {
     e.preventDefault();
     redo();
+  } else if (key === "d") {
+    e.preventDefault();
+    const cur = getScene(state.activeSceneId);
+    if (cur) duplicateScene(cur.id);
   }
 });
 
@@ -2235,6 +2765,8 @@ window.addEventListener("keydown", (e) => {
     const i = list.findIndex(s => s.id === state.activeSceneId);
     const next = list[i + (e.key === "ArrowRight" ? 1 : -1)];
     if (next) selectScene(next.id);
+  } else if (e.key === "Delete") {
+    if (current) removeScene(current.id);
   } else if (/^[ioIO]$/.test(e.key)) {
     if (!current) return;
     if (!parkedOnScene(current)) {
@@ -2270,7 +2802,7 @@ function enqueueImports(items) {
 async function readSharedPayload() {
   if (!new URLSearchParams(location.search).has("share")) return;
   const base = new URL("./", location.href).href;
-  history.replaceState(null, "", base);
+  window.history.replaceState(null, "", base);
   const store = await caches.open("linoleum-share");
   const metaRes = await store.match(base + "shared/meta.json");
   if (!metaRes) return;
@@ -2302,21 +2834,30 @@ if ("launchQueue" in window) {
   });
 }
 
-readSharedPayload();
+const savedProject = restoreSavedProject();
+readSharedPayload().catch(() => {});
 render();
+if (savedProject.restored) {
+  state.status = savedProject.dropped
+    ? `Restored your saved edit; ${plural(savedProject.dropped, "clip")} in it could not be read and ${savedProject.dropped === 1 ? "was" : "were"} left out. Clips added from files are not saved — only clips added by URL.`
+    : "Restored your saved edit from this browser. Clips added from files are not saved — only clips added by URL.";
+  render();
+}
 </script>
 
 <script>
 (function () {
+  if (typeof Babel === "undefined") return;
   const src = document.getElementById("app-source").textContent;
   const out = Babel.transform(src, {
     presets: [],
     plugins: [[Babel.availablePlugins["transform-react-jsx"], { runtime: "classic", pragma: "createElement", pragmaFrag: "Fragment" }]],
     sourceType: "module",
   }).code;
-  const blob = new Blob([out], { type: "text/javascript" });
-  const url = URL.createObjectURL(blob);
-  import(url);
+  const script = document.createElement("script");
+  script.type = "module";
+  script.textContent = out;
+  document.body.appendChild(script);
 })();
 </script>
 </body>
