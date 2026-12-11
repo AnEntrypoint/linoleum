@@ -1,0 +1,8 @@
+{
+  "build": "f5a67c6 plus site/index.html working tree (scroll layout, 220 px minimum)",
+  "final640": "PROBE30 {\"preview\":[533,752],\"transport\":[752,869],\"tabbar\":[583,640],\"vh\":640,\"docOvf\":0,\"paneScenes\":[313,533],\"queueBox\":[419,453],\"stackList\":[453,533],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+  "final844": "PROBE30 {\"preview\":[633,852],\"transport\":[852,969],\"tabbar\":[787,844],\"vh\":844,\"docOvf\":0,\"paneScenes\":[313,633],\"queueBox\":[419,453],\"stackList\":[453,633],\"bulkBar\":[358,419],\"paneFoot\":[0,0],\"firstCard\":[461,715],\"queueRows\":1,\"queueFilesOpen\":false,\"status\":\"nature.webm is waiting: choose how to add it\"}",
+  "loadedCutNotes": 6,
+  "loadedLargest": "0.05 s on scene 4 (kitchen.webm); cards: 0.03 to 0.05 s",
+  "loadedPageErrors": []
+}

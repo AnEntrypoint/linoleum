@@ -2216,3 +2216,33 @@ Stop test (after R31; R32 next):
 - S3 Two consecutive quiet rounds: 0 of 2.
 - S4 Ambition measured: MET (M6).
 - S5 Dotted edges applied or declined with reason: MET for R31 (every item above has a disposition with its reason).
+
+
+M63 (R32 record, with the loaded run and the evidence corrections)
+
+R32 verdicts (HEAD f5a67c6), eight seats, all on disk in design-panel/R32:
+- Blocking, transport and status below the fold at 390 x 844 (Krug F2, Cairo F3); also Aristotle F3 and Bringhurst's cost note.
+- Blocking, the 640 px evidence conflict (Debord F3, Shklovsky F2, Aristotle F1).
+- Not blocking: Holmes (none); Bringhurst (accept with notes); Mace (none blocking, evidence note).
+- Owner items: the 30000-byte limit's source (Aristotle F8).
+
+Dispositions:
+- 640 px evidence conflict (Debord F3, Shklovsky F2, Aristotle F1, Mace evidence note): ADAPT as evidence. The p31final row came from a probe run while the scene pane was still 320 px (before the 220 px minimum), so its 320 px pane and 633 to 852 preview are not the final build's 640 px layout, and M62 does not cite it. Re-measured on the final build: 390 x 640 scene pane 313 to 533 (220 px), preview 533 to 752, transport 752 to 869, tab bar 583 to 640 (design-panel/evidence/M63/final-probes.json); 390 x 844 scene pane 313 to 633, preview 633 to 852, transport 852 to 969, tab bar 787 to 844. Render: design-panel/evidence/M63/final-390x640-stack-with-waiting.png.
+- Transport and status below the fold at 844 (Krug F2, Cairo F3, Aristotle F3, Bringhurst cost note, Mace residual) and the Overlay 1 bc-row clipped by the tab bar at rest on Tracks (Krug F4): DEFERRED to the owner. This blocks the stop test. The first screen at 844 is 844 px less the 57 px tab bar, 787 px. The 313 px header, the 219 px preview, the 117 px transport, a 70 px status line and at least 150 px of list cannot all sit above it. Measured options: (A) a shorter phone header (the Add clips block is 313 px), which would bring the transport into view with the current list order; (B) preview first on the Scenes tab, measured at 390 x 844 as preview 313 to 532, transport 532 to 649, the scene list from 649 with its first card at 797, below the tab bar; (C) the current build: the preview shows 154 px above the bar and the transport is reached by scrolling. The current build is C. The choice between A, B and C is a product decision, so it is not changed here.
+- Post-export card header clipped at the top of the list (Krug F5, R31 F6): DECLINED on the loaded final build. design-panel/evidence/M63/loaded-390-tagged-card.png shows the header and the "Planned cut 0.04 s" tag whole at the top of the list, with the previous card's Remove button above it.
+- Queue-end "More above" strip overlapping the row above (Holmes F6, R31 F6): DEFERRED. Not measured this round.
+- Overlay row 161 px at 360 px against 113 px at 390 px (Bringhurst, Shklovsky): DEFERRED. Measured in m95 step 08; the cause is not investigated.
+- "Remove le" clipped at the bulk-bar edge with no cue (Shklovsky, Bringhurst, Cairo): DEFERRED to the owner. The row scrolls sideways on phones; no cue added.
+- Control sizes 12 px against 14 px (Bringhurst): DEFERRED, non-blocking.
+- Harness aborted at step 12c when a run had no cut notes (Mace, Aristotle F6, Shklovsky evidence gap): ADAPT. The scroll into a cut note is now guarded in measure-states-r29.js and measure-states-360-r29.js (outside the repo). A loaded 390 px run on the final build then completed all 30 steps with zero page errors: six cut notes, largest 0.05 s on scene 4 (kitchen.webm); the 12h tagged card and 13x cut-note count are recorded. The earlier M62 claim "24 steps, zero page errors" counted an aborted run and is corrected here.
+- Split plus speech hit-test probe output not on disk (Aristotle F7): DECLINED as a claim source. The probe writes no files; its output is quoted in M62 (the Split plus speech button at 480 to 524 px, hit-testable with the disclosure open).
+- Largest loaded cut 0.13 s (Mace F8, Aristotle F9, Holmes F5): kept as recorded. The loaded run on the final build gave 0.05 s, so the 0.13 s run is a single outlier that did not repeat. AGENTS.md:95 band 0.03 to 0.13 s stands. M71's -0.077 s outlier stays open.
+- 30000-byte limit (Aristotle F8): DEFERRED to the owner. DESIGN-LOG:2000 cites the user's standing instructions; the CLAUDE.md in this session has no byte limit. The file is kept at 29993 bytes (under 30000) as the working limit.
+- Corrections to M62: its header said "the 760-px rule", but that rule was replaced by the 719 px phone rule. Its text said "flex auto" where the CSS has flex 0 0 auto. Its "24 steps, zero page errors" claim is corrected as above.
+
+Stop test (after R32):
+- S1 Frontier closed or declined: NOT MET. Open for the owner: the transport and status at 844 px (A, B or C); the 30000-byte limit's source; the scene-list cue; the lane window height; the idle meter.
+- S2 Whole round, every verdict on disk, no blocking item: NOT MET (Krug F2, Cairo F3 deferred to the owner).
+- S3 Two consecutive quiet rounds: 0 of 2. R32 is not quiet. R33 is not started, because it would re-raise the same blocking item until the owner chooses A, B or C.
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined with reason: MET for R32 (every objection above has a disposition with its reason).

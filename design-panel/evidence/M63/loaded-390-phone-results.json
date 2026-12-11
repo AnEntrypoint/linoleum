@@ -1,0 +1,3078 @@
+{
+ "vp": "phone",
+ "results": [
+  {
+   "step": "00-empty",
+   "note": "first run, nothing loaded",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-00-empty.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Drop a video file or paste a URL to begin",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 297,
+     "right": 390,
+     "bottom": 930
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 813,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 930
+    },
+    "scenes": 0,
+    "sceneLabels": [],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": true,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 143,
+      "y": 45,
+      "w": 226,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "01-import-prompt-one-pending",
+   "note": "one import staged, modal open",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-01-import-prompt-one-pending.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "kitchen.webm is waiting: choose how to add it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 297,
+     "right": 390,
+     "bottom": 930
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 813,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 930
+    },
+    "scenes": 0,
+    "sceneLabels": [],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 1,
+    "queueNames": [
+     "kitchen.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": true,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 358,
+      "w": 390,
+      "h": 166,
+      "right": 390,
+      "bottom": 524
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "02-import-second-dropped-while-modal-open",
+   "note": "second file dropped on window while modal open",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-02-import-second-dropped-while-modal-open.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "nature.webm is waiting: choose how to add it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 297,
+     "right": 390,
+     "bottom": 930
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 813,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 930
+    },
+    "scenes": 0,
+    "sceneLabels": [],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 2,
+    "queueNames": [
+     "kitchen.webm",
+     "nature.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": true,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 358,
+      "w": 390,
+      "h": 186,
+      "right": 390,
+      "bottom": 544
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 519,
+      "w": 390,
+      "h": 24,
+      "right": 390,
+      "bottom": 543
+     },
+     "queueMore": "1",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "02x-queue-cue",
+   "cueDisplay": "block",
+   "cueTop": 519,
+   "cueBottom": 543,
+   "rowCount": 2,
+   "firstRowTop": 433,
+   "rowsUnderCue": 1,
+   "moreAttr": "1",
+   "boxBottom": 544
+  },
+  {
+   "step": "02y-overlay-muted",
+   "b": true,
+   "c": true,
+   "listScroll": "visible none"
+  },
+  {
+   "step": "02b-queue-scrolled",
+   "note": "queue scrolled to its last row",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-02b-queue-scrolled.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "nature.webm is waiting: choose how to add it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 297,
+     "right": 390,
+     "bottom": 930
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 813,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 930
+    },
+    "scenes": 0,
+    "sceneLabels": [],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 2,
+    "queueNames": [
+     "kitchen.webm",
+     "nature.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": true,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 358,
+      "w": 390,
+      "h": 186,
+      "right": 390,
+      "bottom": 544
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "03-stack-after-split",
+   "note": "scenes from first import",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-03-stack-after-split.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "kitchen.webm: 4 scenes found, 4 scenes in the stack",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 969
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 852,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 969
+    },
+    "scenes": 4,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 1,
+    "queueNames": [
+     "nature.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 633,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 852
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 419,
+      "w": 390,
+      "h": 34,
+      "right": 390,
+      "bottom": 453
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "04-import-prompt-second-source",
+   "note": "second source prompt",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-04-import-prompt-second-source.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "street.webm is waiting: choose how to add it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 969
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 852,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 969
+    },
+    "scenes": 4,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 2,
+    "queueNames": [
+     "nature.webm",
+     "street.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 633,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 852
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 419,
+      "w": 390,
+      "h": 34,
+      "right": 390,
+      "bottom": 453
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "05-stack-two-sources-speech",
+   "note": "two sources in one stack, speech mode run",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-05-stack-two-sources-speech.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Finding speech in street.webm: scene 1 of 3, 0%",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 969
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 852,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 969
+    },
+    "scenes": 7,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 1,
+    "queueNames": [
+     "nature.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 633,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 852
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 419,
+      "w": 390,
+      "h": 34,
+      "right": 390,
+      "bottom": 453
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "05a-nature-waiting-in-queue",
+   "note": "nature.webm still queued",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-05a-nature-waiting-in-queue.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Find speech: 3 scenes split into 3 speech and 2 silence sections.",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 297,
+     "right": 390,
+     "bottom": 930
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 813,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 930
+    },
+    "scenes": 9,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 1,
+    "queueNames": [
+     "nature.webm"
+    ],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(85.6914% + 3.73947px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 45,
+      "y": 648,
+      "w": 300,
+      "h": 150,
+      "right": 345,
+      "bottom": 798
+     },
+     "importQueue": {
+      "x": 0,
+      "y": 419,
+      "w": 390,
+      "h": 34,
+      "right": 390,
+      "bottom": 453
+     },
+     "queueCue": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "queueMore": "0",
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "05b-add-all-as-is",
+   "note": "Add all as: As is, queue emptied",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-05b-add-all-as-is.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "nature.webm: added as one scene, 10 scenes in the stack",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 969
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 852,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 969
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(70.5577% + 20.3865px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 633,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 852
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "06-trim-panel-open",
+   "note": "first scene selected",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-06-trim-panel-open.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Scene 1 selected · kitchen.webm · 0:04.0",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 390,
+     "visibleInViewport": true
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "07-trim-dragging-in-handle",
+   "note": "in handle dragged mid-gesture, mouse still down",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-07-trim-dragging-in-handle.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Scene 1 selected · kitchen.webm · 0:04.0",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 390,
+     "visibleInViewport": true
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": true,
+    "scrubCanvas": true,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "08-overlay-tracks-b-c",
+   "note": "overlay clips copied to B and C",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-08-overlay-tracks-b-c.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Copied to Overlay 2 as clip 1 (Main scene 3) — it plays where its source time overlaps Main",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 2,
+    "trackRows": [
+     64,
+     113,
+     113
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 106,
+      "y": 799,
+      "w": 12,
+      "h": 17,
+      "right": 118,
+      "bottom": 816
+     },
+     "playhead": {
+      "x": 98,
+      "y": 656,
+      "w": 2,
+      "h": 223,
+      "right": 100,
+      "bottom": 879
+     }
+    }
+   }
+  },
+  {
+   "step": "09-after-undo",
+   "note": "after one undo",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-09-after-undo.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Undid adding Overlay 2 clip 1 (kitchen.webm).",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 1,
+    "trackRows": [
+     64,
+     113,
+     53
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": false,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 106,
+      "y": 799,
+      "w": 12,
+      "h": 17,
+      "right": 118,
+      "bottom": 816
+     },
+     "playhead": {
+      "x": 98,
+      "y": 656,
+      "w": 2,
+      "h": 223,
+      "right": 100,
+      "bottom": 879
+     }
+    }
+   }
+  },
+  {
+   "step": "10-after-redo",
+   "note": "after redo",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-10-after-redo.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Redid adding Overlay 2 clip 1 (kitchen.webm).",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 2,
+    "trackRows": [
+     64,
+     113,
+     113
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 106,
+      "y": 799,
+      "w": 12,
+      "h": 17,
+      "right": 118,
+      "bottom": 816
+     },
+     "playhead": {
+      "x": 98,
+      "y": 656,
+      "w": 2,
+      "h": 223,
+      "right": 100,
+      "bottom": 879
+     }
+    }
+   }
+  },
+  {
+   "step": "11-export-rendering",
+   "note": "export running",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-11-export-rendering.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Rendering video: 9%",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 2,
+    "trackRows": [
+     64,
+     113,
+     113
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Rendering… 9%",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 139,
+      "h": 44,
+      "right": 314,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 106,
+      "y": 799,
+      "w": 12,
+      "h": 17,
+      "right": 118,
+      "bottom": 816
+     },
+     "playhead": {
+      "x": 98,
+      "y": 656,
+      "w": 2,
+      "h": 223,
+      "right": 100,
+      "bottom": 879
+     }
+    }
+   }
+  },
+  {
+   "step": "12-export-done",
+   "note": "export finished",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-12-export-done.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "File is 0:33.36 long; the edit is 0:33.35, within 0.1 s. 6 shortened; largest planned cut 0.05 s on scenes 6 and 9.",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 649
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 532,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 649
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 2,
+    "trackRows": [
+     64,
+     113,
+     113
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 313,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 532
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 106,
+      "y": 799,
+      "w": 12,
+      "h": 17,
+      "right": 118,
+      "bottom": 816
+     },
+     "playhead": {
+      "x": 98,
+      "y": 656,
+      "w": 2,
+      "h": 223,
+      "right": 100,
+      "bottom": 879
+     }
+    }
+   }
+  },
+  {
+   "step": "12b-export-scenes",
+   "note": "export finished, Scenes tab",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-12b-export-scenes.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "File is 0:33.36 long; the edit is 0:33.35, within 0.1 s. 6 shortened; largest planned cut 0.05 s on scenes 6 and 9.",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 313,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 633
+    },
+    "preview": {
+     "x": 0,
+     "y": 633,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 969
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 852,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 969
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 2,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 313
+     },
+     "dropzone": {
+      "x": 12,
+      "y": 38,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 148
+     },
+     "urlInput": {
+      "x": 122,
+      "y": 45,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": 89
+     },
+     "undo": {
+      "x": 12,
+      "y": 156,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 200
+     },
+     "export": {
+      "x": 175,
+      "y": 260,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 304
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 633,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 852
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "12c-cut-notes-after-export",
+   "n": 6,
+   "status": 6
+  },
+  {
+   "step": "12x-bc-clips-before-remove",
+   "n": 2
+  },
+  {
+   "step": "12y-cut-notes-after-overlay-remove",
+   "n": 6,
+   "status": 0
+  },
+  {
+   "step": "12g-largest-card",
+   "status": "Overlay 1 clip 1 (kitchen.webm) removed; 0 clips left on it — Undo (Ctrl+Z) restores it",
+   "cards": [
+    "Scene 4 · kitchen.webm | Planned cut 0.04 s",
+    "Scene 5 · street.webm | Planned cut 0.04 s",
+    "Scene 6 · street.webm | Planned cut 0.05 s",
+    "Scene 7 · street.webm · silence | Planned cut 0.03 s",
+    "Scene 8 · street.webm | Planned cut 0.04 s",
+    "Scene 9 · street.webm · silence | Planned cut 0.05 s"
+   ]
+  },
+  {
+   "step": "12h-tagged-card",
+   "note": "first planned cut card in view",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-12h-tagged-card.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Overlay 1 clip 1 (kitchen.webm) removed; 0 clips left on it — Undo (Ctrl+Z) restores it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 209,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 529
+    },
+    "preview": {
+     "x": 0,
+     "y": 529,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 865
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 748,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 865
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 1,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": -104,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 209
+     },
+     "dropzone": {
+      "x": 12,
+      "y": -66,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 44
+     },
+     "urlInput": {
+      "x": 122,
+      "y": -59,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": -15
+     },
+     "undo": {
+      "x": 12,
+      "y": 52,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 96
+     },
+     "export": {
+      "x": 175,
+      "y": 156,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 200
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 529,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 748
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     },
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  },
+  {
+   "step": "12d-cut-notes-after-card-click",
+   "n": 6,
+   "status": 0
+  },
+  {
+   "step": "12e-cut-notes-after-undo",
+   "n": 6,
+   "status": 0
+  },
+  {
+   "step": "12f-cut-notes-after-redo",
+   "n": 6,
+   "status": 0
+  },
+  {
+   "step": "13-removed-overlay",
+   "note": "overlay clip removed",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-13-removed-overlay.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 0,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Overlay 2 clip 1 (kitchen.webm) removed; 0 clips left on it — Undo (Ctrl+Z) restores it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0,
+     "right": 0,
+     "bottom": 0
+    },
+    "preview": {
+     "x": 0,
+     "y": 209,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 545
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 428,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 545
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     64,
+     53,
+     53
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": -104,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 209
+     },
+     "dropzone": {
+      "x": 12,
+      "y": -66,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 44
+     },
+     "urlInput": {
+      "x": 122,
+      "y": -59,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": -15
+     },
+     "undo": {
+      "x": 12,
+      "y": 52,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 96
+     },
+     "export": {
+      "x": 175,
+      "y": 156,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 200
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 209,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 428
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 98,
+      "y": 552,
+      "w": 2,
+      "h": 247,
+      "right": 100,
+      "bottom": 799
+     }
+    }
+   }
+  },
+  {
+   "step": "13x-cut-notes-after-edit",
+   "n": 6
+  },
+  {
+   "step": "13b-removed-scenes",
+   "note": "Scenes tab after the removal",
+   "shot": "/config/tmp/claude-1000/s/584290413727/scratchpad/r0/m98-phone-loaded/phone-13b-removed-scenes.png",
+   "m": {
+    "w": 390,
+    "h": 844,
+    "ovf": 0,
+    "under44": 0,
+    "under44Sample": [],
+    "tiny": 0,
+    "tinySample": [],
+    "inputsUnder16": 0,
+    "offRightCount": 1,
+    "headerScrollW": 390,
+    "headerClientW": 390,
+    "headerH": 313,
+    "statusText": "Overlay 2 clip 1 (kitchen.webm) removed; 0 clips left on it — Undo (Ctrl+Z) restores it",
+    "statusScrollW": 366,
+    "statusClientW": 366,
+    "stack": {
+     "x": 0,
+     "y": 209,
+     "w": 390,
+     "h": 320,
+     "right": 390,
+     "bottom": 529
+    },
+    "preview": {
+     "x": 0,
+     "y": 529,
+     "w": 390,
+     "h": 336,
+     "right": 390,
+     "bottom": 865
+    },
+    "trimPanel": {
+     "x": 0,
+     "w": 0,
+     "visibleInViewport": false
+    },
+    "transport": {
+     "x": 0,
+     "y": 748,
+     "w": 390,
+     "h": 117,
+     "right": 390,
+     "bottom": 865
+    },
+    "scenes": 10,
+    "sceneLabels": [
+     "Scene 1 · kitchen.webm",
+     "Scene 2 · kitchen.webm",
+     "Scene 3 · kitchen.webm",
+     "Scene 4 · kitchen.webm",
+     "Scene 5 · street.webm",
+     "Scene 6 · street.webm",
+     "Scene 7 · street.webm · silence",
+     "Scene 8 · street.webm",
+     "Scene 9 · street.webm · silence",
+     "Scene 10 · nature.webm"
+    ],
+    "segBC": 0,
+    "trackRows": [
+     0,
+     0,
+     0
+    ],
+    "modal": null,
+    "queueRows": 0,
+    "queueNames": [],
+    "modalInfo": null,
+    "pendingFiles": 0,
+    "exportBtn": "Download video",
+    "speechBtn": "Save project",
+    "busy": false,
+    "dragScrub": false,
+    "scrubCanvas": false,
+    "undoDisabled": false,
+    "redoDisabled": true,
+    "sharedPlayheadLeft": "calc(0% + 98px)",
+    "rects": {
+     "header": {
+      "x": 0,
+      "y": -104,
+      "w": 390,
+      "h": 313,
+      "right": 390,
+      "bottom": 209
+     },
+     "dropzone": {
+      "x": 12,
+      "y": -66,
+      "w": 366,
+      "h": 110,
+      "right": 378,
+      "bottom": 44
+     },
+     "urlInput": {
+      "x": 122,
+      "y": -59,
+      "w": 247,
+      "h": 44,
+      "right": 369,
+      "bottom": -15
+     },
+     "undo": {
+      "x": 12,
+      "y": 52,
+      "w": 67,
+      "h": 44,
+      "right": 79,
+      "bottom": 96
+     },
+     "export": {
+      "x": 175,
+      "y": 156,
+      "w": 142,
+      "h": 44,
+      "right": 317,
+      "bottom": 200
+     },
+     "mainVideo": {
+      "x": 0,
+      "y": 529,
+      "w": 390,
+      "h": 219,
+      "right": 390,
+      "bottom": 748
+     },
+     "importQueue": null,
+     "queueCue": null,
+     "queueMore": null,
+     "bcNum": null,
+     "playhead": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0
+     }
+    }
+   }
+  }
+ ],
+ "pageErrors": [],
+ "downloaded": [
+  {
+   "f": "linear-edit.webm",
+   "duration": "vp9\nopus\n33.360199"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+# Critic: Cairo, round R32
+
+Verdict: OBJECT. Blocking: F3.
+
+Observed:
+- site/index.html:223 (phone rule: body scrolls, pane-scenes clamp(220px, 100vh-430px, 320px), preview-stage min-height 180px, tabbar sticky bottom 0), :194-196 (tab bar), :2945-3002 (workspace: monitor at :2967, transport at :2975, statusbar at :3001 as the last child of .workspace), :3003 (TabBar() rendered after workspace, so its sticky range covers the whole page), :1894-1895 (tie wording).
+- Probe: design-panel/evidence/M62/probe-results.json keys phone31.844_base (transport [600,717], stackList [453,565]), phone31.844_scroll_css (transport [852,969], stackList [453,633]), p31c.stack640 (preview [533,752], tabbar [583,640]), p31final.stack640, phone31b.stack640css and stack640base (ProtocolError).
+- Unloaded final runs: scratch r0 m94-phone-final/phone-results.json (390) and m95-phone360-final/phone-results.json (360), with renders phone-03-stack-after-split.png, phone-06-trim-panel-open.png, phone-08-overlay-tracks-b-c.png, phone-12b-export-scenes.png.
+- Pre-M62 render: scratch r0 m84-844/stack/w390-stack-with-waiting.png (status line visible above the tab bar).
+
+Findings:
+F1 [praise] The tab bar is reachable on a short phone. It is sticky, and p31c.stack640.tabbar reads [583,640] at 640 px tall. This adapts R31 F5 as the M62 record says.
+F2 [praise] The scene list is larger at 844 px: stackList grows from [453,565] (112 px, 844_base) to [453,633] (180 px, 844_scroll_css). Scene 1's header is whole in m94 phone-03.
+F3 [defect] Blocking. The status line now sits below the fold at rest on phones. It is the last child of .workspace (index.html:3001), after the monitor. Transport moved from [600,717] to [852,969] (phone31), so the status starts near y 969 and sits under the sticky bar (787-844). The pre-M62 render m84-844/stack shows "nature.webm is waiting" above the tab bar. The final renders phone-03, phone-06 and phone-08 show no status line at all. Every status-based claim in R31 is now invisible at rest: the tie wording (R31 F1, index.html:1895), the import waiting text, and the export result (m94 phone-results.json step 12-export-done, statusText). That step reads DOM text, not position. M62 measures the preview, transport and tab bar only, so this is not caught. A fix would put the status above the transport or inside the sticky stack, and a probe would measure the statusbar rect.
+F4 [defect] The "Floor PASS" at 640 rests on one probe. p31final.stack640 reports paneScenes [313,633], which is 320 px and the 844 value, but its tabbar [583,640] implies a 640 viewport. At 640 the clamp gives 220 px, so that row was not measured at 640. phone31b stack640css and stack640base errored. p31c shows the preview at [533,752], of which about 50 px (533-583) shows at rest, and the transport at [752,869] is off screen. No final-build 640 render exists. Non-blocking, but the record should say so.
+F5 [praise] AGENTS.md:95 now states the largest-cut band as 0.03 to 0.13 s, which matches the R31 F6 ADAPT. Note that the final build's unloaded export has no cut notes (m94 step 12c errors on .cut-note), so the post-export card in phone-12h-tagged-card.png comes from the older m80 build, not the final one.
+F6 [defect] Non-blocking. The page header is 313 px tall at 390 px wide (m94 phone-results.json step 00-empty, rects.header.h). On an 844 screen the preview starts at y 633, and on a 640 screen at y 533. M62 made the page scroll rather than shrinking the header.
+F7 [praise] The overlay "silent" label holds at 390 and 360 px (m94 phone-08, m95 phone-08). The queue's first row at rest is 433-514 (phone31.rest844css).
+F8 [claim] Unchanged from R31 F7 and deferred in M62: "Remove le" is still clipped at the right edge of the bulk bar at 390 and 360 px (m94 phone-03, m95 phone-03). I did not re-argue the deferral.
