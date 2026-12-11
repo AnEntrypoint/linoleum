@@ -1768,3 +1768,24 @@ Deferred, non-blocking, with reasons:
 - Option (a) stays on main as 5744f89 (M44). The dispatcher ordered (b) first with (a) as fallback. The twenty-run criterion holds without the absorb (M43: -0.073 to +0.021 s) and with it (M46: -0.061 to -0.022 s). The ruling is still needed; the code has not been reverted here.
 
 Stop test after R20: S1 NOT MET (the deferred items above are open, not declined). S2 NOT MET (R14, R15, R17, R19 each had blocking objections; R18 and R20 had none). S3 NOT MET (one quiet round so far, R20; R21 must also be quiet). S4 MEASURED (M6). S5 NOT MET (deferred, not declined).
+
+## Decision Record, M49 (round R21 quiet: the second consecutive quiet round; the stop test)
+
+R21 (commit 129e8d2, renders m50, design-panel/R21): all eight seats ACCEPT, no blocking item. R20 and R21 are consecutive quiet rounds, so the round condition of the stop test holds.
+
+Figures, R21 build: phone 33.292 s against the 33.352 s edit (-0.060 s, ffprobe); desktop 33.158 s against 33.192 s (-0.034 s). Every renders run is inside 0.1 s.
+
+Concurrent exports (Mace R21, own probes, scratchpad r21/concurrent-pair*): six runs, desktop and phone at the same time: phone -0.054, -0.086, -0.052 s; desktop -0.060, -0.015, -0.033 s. All inside 0.1 s. The concurrent band (-0.086 to -0.015 s) is wider than the sequential band (AGENTS.md:96, -0.061 to -0.022 s). The criterion names ten sequential exports per viewport, so the concurrent band is recorded, not gated. Mace's request to record it is met here.
+
+Undo, redo and removal status (M48) measured again by Holmes and Mace on this build: "Undid the last change." with zero overlay chips; "Redid the last change." with one; removal from four scenes to three with "Scene removed from the stack."
+
+Stop test (after R21):
+- S1 Frontier closed or declined: NOT MET. Open items carried through R18 to R21, none declined by the dispatcher: the overlay rows sit below the 28 px lanes fade at 390 and 360 (the Overlay 2 label is dimmed, Krug R21 F5, Aristotle R21 F5, Bringhurst R21 F7, Holmes R21 F7); the expanded import queue runs under the monitor at 390 (Bringhurst R21 F5); the Trim pane shows only the In row above the fold at 390 (Bringhurst R21 F6); overlay rows sit under the whole track, not each clip's bar (Debord R21 F4); carryOverrun shortens scenes with no status note (Shklovsky R21 F4); undo and removal name no clip (Cairo R21 F2, Shklovsky R21 F7, Mace R21 F6); no partly covered clip at 0 s or 2 s is captured (Cairo R21 F4). These are layout or design choices. Each needs the owner's direction, so this round does not close them.
+- S2 Whole round, all PASS, no Andon: MET for R20 and R21. The floor check passes on each render set (both viewports, 15 steps each, zero overflow, zero under-44 targets, zero page errors).
+- S3 Two consecutive quiet rounds: MET (R20, R21).
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined: NOT MET (open, not declined; same items as S1).
+
+Result: the round condition is met and S2, S3 and S4 are met; S1 and S5 are not, so the stop test does not pass. The run is not declared complete. The open items above are the next choices for the owner: (a) shorten the lanes fade or give the overlay rows room at 390 and 360; (b) cap the import queue to the visible stack height at 390; (c) give the Trim pane a scroll cue or move Preview clip above the fold; (d) place each overlay row under its clip's bar; (e) name the clip in undo, redo and removal statuses; (f) rule on option (a), carryOverrun, which still shortens scenes silently; (g) capture a partly covered clip at 0 s and 2 s. Items (a) to (e) and (g) are small and can be done in the next whole round on the owner's word.
+
+specs/queue/linoleum.md does not exist in this repository (checked; the pasted instruction named it). The R17 verdicts were used instead.
