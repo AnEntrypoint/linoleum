@@ -63,22 +63,11 @@
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
   .pane-lanes{position:relative;padding:0;border-top:1px solid var(--border);overflow:hidden;}
   .lanes-scroll{position:relative;flex:1 1 auto;min-height:0;overflow:auto;}
-  .lanes-stage{position:relative;box-sizing:border-box;min-width:100%;padding:6px 12px;}
-  .zoom-tools{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding-left:12px;position:sticky;right:0;background:var(--panel);}
-  .zoom-tools button{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
-  .zoom-tools button:disabled{color:var(--sub);cursor:not-allowed;}
-  .scene-card.selected{box-shadow:inset 0 0 0 2px var(--accent-ink);}
-  .selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--panel2);border-bottom:1px solid var(--border);}
-  .selection-bar button{min-height:44px;padding:0 10px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
-  .selection-count{font-size:12px;color:var(--accent-ink);font-weight:600;}
-.draft-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;}
-.draft-banner button{min-height:44px;padding:0 12px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
-  .scene-label{font-size:12px;font-weight:600;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
-  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;position:sticky;left:0;z-index:2;background:var(--panel);}
+  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
   .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
@@ -90,13 +79,12 @@
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
   .timeline{position:relative;height:44px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
-  .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
+  .timeline .seg{height:100%;position:relative;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
   .timeline .seg:last-child{box-shadow:none;}
   .timeline .seg.disabled{opacity:.25;}
   .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:36px;}
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
-.timeline-labels{display:flex;align-items:center;font-size:12px;color:var(--sub);}
-.tl-times{display:flex;justify-content:space-between;flex:1;min-width:0;}
+.timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
   .timeline-labels span:first-child{padding-left:4px;}
   .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
@@ -110,6 +98,30 @@
   .scene-card.silence{border-style:dashed;border-color:var(--sub);background:repeating-linear-gradient(135deg, var(--panel2) 0 8px, rgba(139,147,163,.12) 8px 16px);}
   .scene-card.silence.disabled{opacity:.35;}
   .scene-card.silence .meta .idx{color:var(--text);}
+  .lanes-inner{position:relative;padding:6px 12px;min-height:100%;}
+  .lanes-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;border-bottom:1px solid var(--border);flex:0 0 auto;background:var(--panel);}
+  .lanes-tools>button{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
+  .lanes-tools>button:disabled{color:var(--sub);cursor:not-allowed;}
+  .lanes-tools-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;}
+  .zoom-val{font-variant-numeric:tabular-nums;font-weight:700;min-width:40px;text-align:center;}
+  .cc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .captions-info{font-size:12px;color:var(--sub);}
+  .timeline-cc{overflow:hidden;cursor:default;}
+  .cc-seg{position:absolute;top:6px;bottom:6px;background:rgba(55,224,165,.30);border:1px solid var(--accent2);border-radius:3px;color:var(--text);font-size:11px;line-height:30px;padding:0 4px;white-space:nowrap;overflow:hidden;box-sizing:border-box;}
+  .seg-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .timeline .seg>span,.seg-bc>span{position:relative;}
+  .caption-overlay{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:16px;font-weight:600;text-align:center;pointer-events:none;z-index:3;}
+  .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
+  .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
+  .bulk-selected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
+  .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+  .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
+  .audio-val{min-width:66px;}
+  .fade-name{width:24px;font-size:12px;color:var(--sub);}
+  .audio-hint{font-size:12px;color:var(--sub);margin-top:4px;}
+  .draft-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;flex:0 0 auto;}
   .seg.silence span{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%;}
   .seg.silence{min-width:6px;container-type:inline-size;}
   @container (max-width: 56px){.seg.silence > span{display:none;}}
@@ -209,7 +221,6 @@
     .tabbar{display:flex;flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);}
     .tabbar button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--sub);font-size:14px;font-weight:600;cursor:pointer;}
     .tabbar button.on{color:var(--text);box-shadow:inset 0 2px 0 var(--accent);}
-    .statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}
   }
 :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important;}}
@@ -236,8 +247,8 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}@media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}@media (max-height:700px){.preview-stage{flex:0 0 120px;}}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
-@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
+@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
 <body>
@@ -270,6 +281,37 @@ const IMPORT_MODES = [
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const FRAME_STEP_SEC = 1 / 30;
 function isKnownPlaybackSpeed(v) { return PLAYBACK_SPEEDS.indexOf(v) >= 0; }
+const TIMELINE_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8];
+function isKnownTimelineZoom(v) { return TIMELINE_ZOOMS.indexOf(v) >= 0; }
+const LABEL_MAX = 60;
+const GAIN_DB_MIN = -24;
+const GAIN_DB_MAX = 6;
+const FADE_MAX_SEC = 3;
+const CAPTION_MAX_CUES = 5000;
+const CAPTION_MAX_SEC = 604800;
+function clampNum(v, lo, hi, fallback) { return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback; }
+function sanitizeSceneExtras(sc) {
+  const dur = isFinite(sc.trimOut) && isFinite(sc.trimIn) ? Math.max(0, sc.trimOut - sc.trimIn) : 0;
+  sc.label = typeof sc.label === "string" ? sc.label.trim().slice(0, LABEL_MAX) : "";
+  sc.gainDb = Math.round(clampNum(sc.gainDb, GAIN_DB_MIN, GAIN_DB_MAX, 0) * 10) / 10;
+  sc.fadeInSec = Math.min(clampNum(sc.fadeInSec, 0, FADE_MAX_SEC, 0), dur / 2);
+  sc.fadeOutSec = Math.min(clampNum(sc.fadeOutSec, 0, FADE_MAX_SEC, 0), dur / 2);
+  return sc;
+}
+function formatGainDb(v) { const n = clampNum(v, GAIN_DB_MIN, GAIN_DB_MAX, 0); return (n > 0 ? "+" : "") + n.toFixed(1) + " dB"; }
+function sceneGainFactor(sc) { return Math.pow(10, (sc && isFinite(sc.gainDb) ? sc.gainDb : 0) / 20); }
+function sceneFadeFactor(sc, offsetSec) {
+  if (!sc) return 1;
+  const dur = Math.max(0, (sc.trimOut || 0) - (sc.trimIn || 0));
+  const off = Math.max(0, Math.min(dur, offsetSec || 0));
+  let f = 1;
+  const fi = clampNum(sc.fadeInSec, 0, FADE_MAX_SEC, 0);
+  const fo = clampNum(sc.fadeOutSec, 0, FADE_MAX_SEC, 0);
+  if (fi > 0 && off < fi) f = Math.min(f, off / fi);
+  if (fo > 0 && off > dur - fo) f = Math.min(f, Math.max(0, (dur - off) / fo));
+  return f;
+}
+function sceneAudioFactor(sc, offsetSec) { return sceneGainFactor(sc) * sceneFadeFactor(sc, offsetSec); }
 
 const state = {
   sources: [],
@@ -300,13 +342,18 @@ const state = {
   exportCuts: {},
   exportCancelRequested: false,
   playbackSpeed: 1,
-  timelineZoom: 1,
-  draftOffer: null,
-  selectedIds: [],
-  selectAnchor: null,
   clearArmed: false,
   clearArmedAt: 0,
   dragOverBC: null,
+  selectedIds: [],
+  selectAnchorId: null,
+  editingLabelId: null,
+  timelineZoom: 1,
+  captions: [],
+  captionsName: "",
+  showCaptions: false,
+  draftOffer: null,
+  draftFailed: false,
 
   tracksBC: {
     B: { scenes: [], order: [] },
@@ -338,6 +385,7 @@ function captureHistoryIfChanged() {
   if (history.length > HISTORY_LIMIT) history.shift();
   historyIndex = history.length - 1;
   lastSnapshotJSON = json;
+  scheduleDraftSave();
 }
 
 function canUndo() { return historyIndex > 0; }
@@ -345,7 +393,7 @@ function canRedo() { return historyIndex >= 0 && historyIndex < history.length -
 
 function cleanSnapshotScenes(list) {
   const valid = (Array.isArray(list) ? list : []).filter(sc => sc && sc.id != null && isFinite(sc.trimIn) && isFinite(sc.trimOut) && sc.trimOut > sc.trimIn);
-  return JSON.parse(JSON.stringify(valid));
+  return JSON.parse(JSON.stringify(valid)).map(sc => sanitizeSceneExtras(sc));
 }
 function cleanSnapshotOrder(order, scenes) {
   const ids = new Set(scenes.map(sc => sc.id));
@@ -371,6 +419,8 @@ function applyHistorySnapshot(snap) {
     C: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.C),
   };
   lastSnapshotJSON = JSON.stringify(snapshotUndoSlice());
+  pruneSelection();
+  if (state.editingLabelId != null && !getScene(state.editingLabelId)) state.editingLabelId = null;
   if (!sameMain) state.exportCuts = {};
   render();
   restoringHistory = false;
@@ -982,6 +1032,15 @@ function enabledOrderedScenes() {
 function moveScene(dragId, dropId) {
   if (exportEditBlocked()) return;
   if (dragId === dropId) return;
+  if (state.selectedIds && state.selectedIds.length > 1 && isSelected(dragId)) {
+    if (isSelected(dropId)) {
+      state.status = "Drop on a scene outside the selection to move the selected scenes as a block";
+      render();
+      return;
+    }
+    moveSelectedScenes(dragId, dropId);
+    return;
+  }
   const order = state.order.slice();
   const from = order.indexOf(dragId);
   const to = order.indexOf(dropId);
@@ -1078,6 +1137,10 @@ function copySceneToTrack(sceneId, trackId) {
     enabled: true,
     thumb: source.thumb,
     fit: source.fit,
+    label: source.label || "",
+    gainDb: source.gainDb || 0,
+    fadeInSec: source.fadeInSec || 0,
+    fadeOutSec: source.fadeOutSec || 0,
   };
   t.scenes = t.scenes.concat([copy]);
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
@@ -1106,6 +1169,9 @@ function removeScene(id) {
   if (state.activeSceneId === id) {
     state.activeSceneId = state.order[0] || null;
   }
+  state.selectedIds = (state.selectedIds || []).filter(x => x !== id);
+  if (state.selectAnchorId === id) state.selectAnchorId = state.order[0] || null;
+  if (state.editingLabelId === id) state.editingLabelId = null;
   state.status = `Removed Main scene ${pos} (${scene ? sceneFileName(scene) : "clip"}) from the stack. Undo (Ctrl+Z) restores it`;
   render();
 }
@@ -1166,58 +1232,6 @@ function syncTracksBC(sequenceTimeOnA) {
   }
 }
 
-function sceneCardClick(e, id) {
-  const list = orderedScenes();
-  if (e.shiftKey && state.selectAnchor != null) {
-    const a = list.findIndex(s => s.id === state.selectAnchor);
-    const b = list.findIndex(s => s.id === id);
-    if (a >= 0 && b >= 0) {
-      const lo = Math.min(a, b);
-      const hi = Math.max(a, b);
-      state.selectedIds = list.slice(lo, hi + 1).map(s => s.id);
-      selectScene(id);
-      return;
-    }
-  }
-  if (e.ctrlKey || e.metaKey) {
-    const base = state.selectedIds.length ? state.selectedIds : (state.activeSceneId != null ? [state.activeSceneId] : []);
-    state.selectedIds = base.includes(id) ? base.filter(x => x !== id) : [...base, id];
-    state.selectAnchor = id;
-    selectScene(id);
-    return;
-  }
-  state.selectedIds = [];
-  state.selectAnchor = id;
-  selectScene(id);
-}
-
-function selectedScenes() {
-  const ids = new Set(state.selectedIds);
-  return orderedScenes().filter(s => ids.has(s.id));
-}
-
-function setSelectedEnabled(enabled) {
-  if (exportEditBlocked()) return;
-  const list = selectedScenes();
-  if (!list.length) return;
-  for (const s of list) s.enabled = enabled;
-  state.status = plural(list.length, "scene") + (enabled ? " put back in the sequence" : " left out of the sequence") + " — Undo (Ctrl+Z) restores " + (enabled ? "the old state" : "them");
-  render();
-}
-
-function removeSelectedScenes() {
-  const ids = state.selectedIds.slice();
-  state.selectedIds = [];
-  state.selectAnchor = null;
-  removeScenesWhere(s => ids.includes(s.id), "selected");
-}
-
-function clearSceneSelection() {
-  state.selectedIds = [];
-  state.selectAnchor = null;
-  render();
-}
-
 function selectScene(id) {
   stopClipPreview();
   state.activeSceneId = id;
@@ -1226,7 +1240,7 @@ function selectScene(id) {
   const sceneNow = getScene(id);
   if (sceneNow && placeNow >= 0) {
     const srcNow = sourceFor(sceneNow);
-    state.status = "Scene " + (placeNow + 1) + " selected" + (srcNow ? " · " + srcNow.name : "") + " · " + fmt(sceneNow.trimOut - sceneNow.trimIn) + (sceneNow.isSilence ? " · silence" : "") + (sceneNow.enabled ? "" : " · left out");
+    state.status = "Scene " + (placeNow + 1) + " selected" + (srcNow ? " · " + srcNow.name : "") + " · " + fmt(sceneNow.trimOut - sceneNow.trimIn) + (sceneNow.label ? " · " + sceneNow.label : "") + (sceneNow.isSilence ? " · silence" : "") + (sceneNow.enabled ? "" : " · left out");
   }
   const s = getScene(id);
   const mainVideo = mainVideoEl();
@@ -1269,7 +1283,14 @@ function watchSceneBoundary(videoEl, scene, { onFrame, onBoundary }) {
   let cancelled = false;
   const step = () => {
     if (cancelled) return;
-    if (onFrame) onFrame();
+    if (videoEl === mainVideoEl()) {
+      applyPreviewAudioFor(scene, videoEl);
+      const seqOff = sequenceOffsetBefore(scene);
+      const within = Math.max(0, Math.min(scene.trimOut - scene.trimIn, videoEl.currentTime - scene.trimIn));
+      updateCaptionOverlay(seqOff == null ? null : seqOff + within);
+      if (onFrame) onFrame();
+      followPlayhead();
+    } else if (onFrame) onFrame();
     if (videoEl.currentTime >= scene.trimOut || videoEl.ended) {
       onBoundary();
       return;
@@ -1286,60 +1307,15 @@ let cancelBoundaryWatch = null;
 let meterCtx = null;
 let meterAnalyser = null;
 let meterSourceVideo = null;
-let meterGain = null;
 let meterRAF = null;
 
-function clampLevel(v, lo, hi, dflt) {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
-}
-function fmtDb(v) {
-  return (v > 0 ? "+" : "") + v + " dB";
-}
-function sceneGainLinear(scene) {
-  return Math.pow(10, (scene.gainDb || 0) / 20);
-}
-function scheduleSceneGain(param, scene, ctx, startAt, offset = 0) {
-  const len = scene.trimOut - scene.trimIn;
-  const g = sceneGainLinear(scene);
-  const fi = Math.min(scene.fadeIn || 0, len);
-  const fo = Math.min(scene.fadeOut || 0, len);
-  const t0 = Math.max(0, Math.min(len, offset));
-  const envAt = (t) => g * (fi > 0 && t < fi ? t / fi : 1) * (fo > 0 && t > len - fo ? Math.max(0, (len - t) / fo) : 1);
-  param.cancelScheduledValues(startAt);
-  param.setValueAtTime(envAt(t0), startAt);
-  if (fi > 0 && t0 < fi) param.linearRampToValueAtTime(g, startAt + (fi - t0));
-  if (fo > 0) {
-    const fadeStart = len - fo;
-    if (t0 < fadeStart) param.setValueAtTime(g, startAt + (fadeStart - t0));
-    param.linearRampToValueAtTime(0, startAt + (len - t0));
-  }
-}
-function schedulePreviewGain(scene, mainVideo, offset) {
-  try { ensureLevelMeter(mainVideo); } catch (e) { return; }
-  if (meterGain && meterCtx) scheduleSceneGain(meterGain.gain, scene, meterCtx, meterCtx.currentTime, offset);
-}
-function setSceneAudio(id, key, value) {
-  const scene = state.scenes.find(s => s.id === id);
-  if (!scene) return;
-  const limits = key === "gainDb" ? [-24, 12, 0] : [0, 3, 0];
-  const next = clampLevel(Math.round(Number(value) * 2) / 2, limits[0], limits[1], limits[2]);
-  if ((scene[key] || 0) === next) return;
-  scene[key] = next;
-  const place = orderedScenes().findIndex(s => s.id === id) + 1;
-  const what = key === "gainDb" ? "gain" : key === "fadeIn" ? "fade in" : "fade out";
-  state.status = `Scene ${place} ${what} ${key === "gainDb" ? fmtDb(next) : next.toFixed(1) + " s"}`;
-  render();
-}
 function ensureLevelMeter(mainVideo) {
   if (meterSourceVideo === mainVideo) return;
   if (!meterCtx) meterCtx = new (window.AudioContext || window.webkitAudioContext)();
   const source = meterCtx.createMediaElementSource(mainVideo);
-  meterGain = meterCtx.createGain();
   meterAnalyser = meterCtx.createAnalyser();
   meterAnalyser.fftSize = 256;
-  source.connect(meterGain);
-  meterGain.connect(meterAnalyser);
+  source.connect(meterAnalyser);
   meterAnalyser.connect(meterCtx.destination);
   meterSourceVideo = mainVideo;
 }
@@ -1410,7 +1386,6 @@ async function playCurrentSegment(startTime = null) {
     if (state.isPlaying) stopPlayback();
   });
   if (!state.isPlaying) return;
-  schedulePreviewGain(scene, mainVideo, target - scene.trimIn);
   render();
 
   if (cancelBoundaryWatch) cancelBoundaryWatch();
@@ -1610,6 +1585,44 @@ function drawTrimWaveform() {
   }
 }
 
+function ensureLaneWaveforms() {
+  const seen = new Set();
+  for (const s of enabledOrderedScenes()) {
+    if (seen.has(s.sourceId)) continue;
+    seen.add(s.sourceId);
+    const src = sourceFor(s);
+    if (!src || waveformFailed.has(src.id) || waveformData.has(src.id) || waveformCache.has(src.id)) continue;
+    waveformPeaks(src).then((d) => { if (d) waveformData.set(src.id, d); drawLaneWaveforms(); drawTrimWaveform(); });
+  }
+}
+function drawLaneWaveforms() {
+  document.querySelectorAll("canvas.seg-wave").forEach(canvas => {
+    const d = waveformData.get(Number(canvas.dataset.waveSourceId));
+    if (!d) return;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    const t0 = parseFloat(canvas.dataset.t0);
+    const t1 = parseFloat(canvas.dataset.t1);
+    if (!isFinite(t0) || !isFinite(t1) || !(t1 > t0)) return;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    const span = t1 - t0;
+    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    for (let b = 0; b < d.peaks.length; b++) {
+      const bt0 = b * d.bucketSec;
+      const bt1 = bt0 + d.bucketSec;
+      if (bt1 < t0 || bt0 > t1) continue;
+      const x0 = ((Math.max(bt0, t0) - t0) / span) * w;
+      const x1 = ((Math.min(bt1, t1) - t0) / span) * w;
+      if (x1 - x0 < 0.4) continue;
+      const ph = Math.max(1, d.peaks[b] * h * 0.9);
+      ctx.fillRect(x0, (h - ph) / 2, Math.max(1, x1 - x0), ph);
+    }
+  });
+}
 function peakNormalize(samples, targetDb = 0) {
   let peak = 0;
   for (let i = 0; i < samples.length; i++) {
@@ -1890,40 +1903,6 @@ function drawSceneFrame(ctx, video, scene, canvasW, canvasH, opaqueBackground = 
   ctx.drawImage(video, 0, 0, vw, vh, dx, dy, drawW, drawH);
 }
 
-function wrapCaptionLines(ctx, text, maxW) {
-  const lines = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? line + " " + word : word;
-    if (!line || ctx.measureText(next).width <= maxW) line = next;
-    else { lines.push(line); line = word; }
-  }
-  if (line) lines.push(line);
-  return lines.slice(0, 3);
-}
-function drawSceneCaption(ctx, scene, canvasW, canvasH) {
-  const text = scene && scene.caption ? String(scene.caption).trim() : "";
-  if (!text || !canvasW || !canvasH) return;
-  const size = Math.max(10, Math.round(canvasH * 0.055));
-  ctx.save();
-  ctx.font = `600 ${size}px system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const padX = Math.round(size * 0.6);
-  const padY = Math.round(size * 0.35);
-  const lines = wrapCaptionLines(ctx, text, canvasW * 0.86 - padX * 2);
-  const lineH = Math.round(size * 1.3);
-  const boxW = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
-  const boxH = lines.length * lineH + padY * 2;
-  const x = (canvasW - boxW) / 2;
-  const y = canvasH - boxH - canvasH * 0.06;
-  ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
-  ctx.fillRect(x, y, boxW, boxH);
-  ctx.fillStyle = "#fff";
-  lines.forEach((l, i) => ctx.fillText(l, canvasW / 2, y + padY + lineH * (i + 0.5)));
-  ctx.restore();
-}
-
 async function syncExportTracksBC(absoluteTime, mainSourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH) {
   for (const trackId of Object.keys(exportVideoElBC)) {
     const el = exportVideoElBC[trackId];
@@ -2091,7 +2070,7 @@ async function exportVideo() {
         sourceNode.connect(gainNode);
         connectedEl = exportVideoEl;
       }
-      scheduleSceneGain(gainNode.gain, scene, audioCtx, audioCtx.currentTime, 0);
+      gainNode.gain.value = Math.max(0, sceneAudioFactor(scene, 0));
 
       exportVideoEl.currentTime = scene.trimIn;
       await new Promise((resolve) => { exportVideoEl.onseeked = resolve; });
@@ -2126,7 +2105,6 @@ async function exportVideo() {
           const holdLastFrame = () => {
             if (!holding) return;
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
-            drawSceneCaption(ctx, scene, canvasW, canvasH);
             requestAnimationFrame(holdLastFrame);
           };
           holdLastFrame();
@@ -2142,7 +2120,11 @@ async function exportVideo() {
             const sceneElapsed = (performance.now() - sceneStart) / 1000;
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
             await syncExportTracksBC(absoluteTime, scene.sourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
-            drawSceneCaption(ctx, scene, canvasW, canvasH);
+            gainNode.gain.value = Math.max(0, sceneAudioFactor(scene, Math.max(0, exportVideoEl.currentTime - scene.trimIn)));
+            if (state.showCaptions) {
+              const cueNow = captionAt(elapsed + sceneElapsed);
+              if (cueNow) drawCaptionOnCanvas(ctx, cueNow.text, canvasW, canvasH);
+            }
             const pct = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
             if (pct !== state.exportProgress) {
               state.exportProgress = pct;
@@ -2179,14 +2161,6 @@ async function exportVideo() {
     state.exporting = false;
     state.exportProgress = 0;
     state.status = "Error: export stopped — " + exportError.message;
-    render();
-    return;
-  }
-  const recordedBytes = chunks.reduce((a, c) => a + c.size, 0);
-  if (recordedBytes < 1024) {
-    state.exporting = false;
-    state.exportProgress = 0;
-    state.status = "Error: export stopped — nothing was recorded. This usually means a clip is on a host that does not send CORS headers, so the editor cannot read its video. Add the clip from a file, or from a host that allows it";
     render();
     return;
   }
@@ -2402,6 +2376,152 @@ function setSceneFit(sceneId, fit) {
 }
 
 
+function pruneSelection() {
+  const ids = new Set(state.scenes.map(s => s.id));
+  state.selectedIds = (state.selectedIds || []).filter(id => ids.has(id));
+  if (state.selectAnchorId != null && !ids.has(state.selectAnchorId)) state.selectAnchorId = null;
+}
+function isSelected(id) { return (state.selectedIds || []).indexOf(id) >= 0; }
+function selectOnly(id) { state.selectedIds = [id]; state.selectAnchorId = id; }
+function toggleSelection(id) {
+  if (isSelected(id)) state.selectedIds = state.selectedIds.filter(x => x !== id);
+  else state.selectedIds = state.selectedIds.concat([id]);
+  state.selectAnchorId = id;
+}
+function selectRange(anchorId, id) {
+  const list = orderedScenes();
+  const a = list.findIndex(s => s.id === anchorId);
+  const b = list.findIndex(s => s.id === id);
+  if (a < 0 || b < 0) { selectOnly(id); return; }
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  state.selectedIds = list.slice(lo, hi + 1).map(s => s.id);
+}
+function clearSelection() {
+  state.selectedIds = [];
+  state.selectAnchorId = null;
+  state.status = "Selection cleared";
+  render();
+}
+function handleSceneCardClick(e, id) {
+  if (e && (e.ctrlKey || e.metaKey)) {
+    selectScene(id);
+    toggleSelection(id);
+    state.status = plural(state.selectedIds.length, "scene") + " selected — Ctrl/Cmd+click toggles, Shift+click extends";
+    render();
+    return;
+  }
+  if (e && e.shiftKey) {
+    selectScene(id);
+    selectRange(state.selectAnchorId, id);
+    state.status = plural(state.selectedIds.length, "scene") + " selected — Ctrl/Cmd+click toggles, Shift+click extends";
+    render();
+    return;
+  }
+  selectOnly(id);
+  selectScene(id);
+}
+function moveSelectedScenes(dragId, dropId) {
+  const order = state.order.slice();
+  const block = order.filter(id => isSelected(id));
+  const toOrig = order.indexOf(dropId);
+  if (!block.length || toOrig < 0 || block.indexOf(dropId) >= 0) return false;
+  const firstFrom = order.indexOf(block[0]);
+  const rest = order.filter(id => block.indexOf(id) < 0);
+  let insertAt = rest.indexOf(dropId);
+  if (toOrig > firstFrom) insertAt += 1;
+  rest.splice(insertAt, 0, ...block);
+  state.order = rest;
+  state.status = plural(block.length, "scene") + " moved as a block to position " + (rest.indexOf(block[0]) + 1);
+  render();
+  return true;
+}
+function setSelectedScenesEnabled(enabled) {
+  if (exportEditBlocked()) return;
+  pruneSelection();
+  const list = orderedScenes().filter(s => isSelected(s.id));
+  if (!list.length) { state.status = "Error: select at least one scene first"; render(); return; }
+  for (const s of list) s.enabled = enabled;
+  state.status = plural(list.length, "scene") + (enabled ? " put back in the sequence" : " left out of the sequence");
+  render();
+}
+function removeSelectedScenes() {
+  if (exportEditBlocked()) return;
+  pruneSelection();
+  if (!state.selectedIds.length) { state.status = "Error: select at least one scene first"; render(); return; }
+  const ids = new Set(state.selectedIds);
+  removeScenesWhere(s => ids.has(s.id), "selected scenes");
+  state.selectedIds = [];
+  state.selectAnchorId = null;
+  render();
+}
+function beginLabelEdit(id) {
+  if (exportEditBlocked()) return;
+  const s = getScene(id);
+  if (!s) return;
+  state.editingLabelId = id;
+  render();
+  const inp = document.querySelector('[data-label-for="' + id + '"]');
+  if (inp) { inp.focus(); inp.select(); }
+}
+function commitSceneLabel(id, text) {
+  if (exportEditBlocked()) { state.editingLabelId = null; render(); return; }
+  const s = getScene(id);
+  state.editingLabelId = null;
+  if (!s) { render(); return; }
+  const clean = typeof text === "string" ? text.trim().slice(0, LABEL_MAX) : "";
+  s.label = clean;
+  const n = orderedScenes().findIndex(x => x.id === id) + 1;
+  state.status = clean ? "Scene " + n + " labelled \u201c" + clean + "\u201d" : "Scene " + n + " label cleared";
+  render();
+}
+function labelFieldKeydown(e, id) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.dataset.done = "1";
+    commitSceneLabel(id, e.currentTarget.value);
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.dataset.done = "1";
+    const s = getScene(id);
+    e.currentTarget.value = s && s.label ? s.label : "";
+    if (state.editingLabelId === id) state.editingLabelId = null;
+    state.status = "Label edit cancelled";
+    render();
+  }
+}
+function setSceneGain(id, v) {
+  if (exportEditBlocked()) return;
+  const s = getScene(id);
+  if (!s) return;
+  if (!isFinite(v)) {
+    state.status = "Error: unknown gain " + v + " — kept " + formatGainDb(s.gainDb || 0);
+    render();
+    return;
+  }
+  s.gainDb = Math.round(clampNum(v, GAIN_DB_MIN, GAIN_DB_MAX, 0) * 10) / 10;
+  sanitizeSceneExtras(s);
+  const n = orderedScenes().findIndex(x => x.id === id) + 1;
+  state.status = "Scene " + n + " gain set to " + formatGainDb(s.gainDb) + " (exports exact; preview clamps above 0 dB)";
+  render();
+}
+function setSceneFade(id, edge, v) {
+  if (exportEditBlocked()) return;
+  const s = getScene(id);
+  if (!s) return;
+  if (!isFinite(v)) {
+    state.status = "Error: unknown fade " + v + " — kept " + fmt(edge === "in" ? (s.fadeInSec || 0) : (s.fadeOutSec || 0));
+    render();
+    return;
+  }
+  if (edge === "in") s.fadeInSec = v; else s.fadeOutSec = v;
+  sanitizeSceneExtras(s);
+  const n = orderedScenes().findIndex(x => x.id === id) + 1;
+  state.status = "Scene " + n + " fade " + edge + " set to " + fmt(edge === "in" ? s.fadeInSec : s.fadeOutSec);
+  render();
+}
 function parseTimeText(text) {
   const t = String(text == null ? "" : text).trim();
   if (!t) return null;
@@ -2427,7 +2547,6 @@ function setTrimPointFromText(sceneId, edge, text) {
     render();
     return false;
   }
-  if (Math.abs(value - current) < 0.0005) return true;
   if (edge === "in") s.trimIn = value; else s.trimOut = value;
   const mainVideo = mainVideoEl();
   if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = value;
@@ -2474,6 +2593,7 @@ function selectAdjacentScene(dir) {
   if (!list.length) return;
   const i = list.findIndex(s2 => s2.id === state.activeSceneId);
   const j = i < 0 ? (dir > 0 ? 0 : list.length - 1) : Math.max(0, Math.min(list.length - 1, i + dir));
+  selectOnly(list[j].id);
   selectScene(list[j].id);
 }
 function toggleMute() {
@@ -2582,6 +2702,12 @@ function clearAllScenes() {
   state.isPlaying = false;
   state.importQueue = [];
   state.sceneFilter = "";
+  state.selectedIds = [];
+  state.selectAnchorId = null;
+  state.editingLabelId = null;
+  state.captions = [];
+  state.captionsName = "";
+  clearStoredDraft();
   state.exportCuts = {};
   state.clearArmed = false;
   state.clearArmedAt = 0;
@@ -2638,7 +2764,6 @@ async function previewClip(sceneId) {
     return;
   }
   if (state.activeSceneId !== sceneId) { v.pause(); return; }
-  schedulePreviewGain(scene, v, 0);
   state.clipPreviewSceneId = sceneId;
   cancelClipPreviewFn = watchSceneBoundary(v, scene, {
     onBoundary: () => {
@@ -2680,7 +2805,7 @@ function splitSceneAtPlayhead(id) {
     return;
   }
   const oi = state.order.indexOf(id);
-  const second = { ...s, id: nextId(), trimIn: t, trimOut: s.trimOut };
+  const second = { ...s, id: nextId(), trimIn: t, trimOut: s.trimOut, fadeInSec: 0 };
   s.trimOut = t;
   const si = state.scenes.indexOf(s);
   state.scenes.splice(si + 1, 0, second);
@@ -2710,32 +2835,36 @@ function removeScenesWhere(predicate, label) {
   state.order = state.order.filter(id => !removeIds.has(id));
   if (state.activeSceneId != null && removeIds.has(state.activeSceneId)) state.activeSceneId = state.order[0] || null;
   state.clipPreviewSceneId = null;
+  pruneSelection();
+  if (state.editingLabelId != null && !getScene(state.editingLabelId)) state.editingLabelId = null;
   state.status = plural(removed.length, "scene") + " (" + label + ") removed — Undo (Ctrl+Z) restores them";
   render();
 }
-function setSceneText(id, key, text, max, noun) {
-  const scene = state.scenes.find(s => s.id === id);
-  if (!scene) return;
-  const clean = String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, max);
-  if ((scene[key] || "") === clean) return;
-  scene[key] = clean;
-  const place = orderedScenes().findIndex(s => s.id === id) + 1;
-  state.status = clean ? `Scene ${place} ${noun} set to "${clean}"` : `Scene ${place} ${noun} removed`;
-  render();
-}
-
 function sceneMatchesFilter(scene, index) {
   const q = String(state.sceneFilter || "").trim().toLowerCase();
   if (!q) return true;
   const src = sourceFor(scene);
-  const hay = ("scene " + (index + 1) + " " + (scene.label || "") + " " + (src ? src.name : "") + " " + (scene.isSilence ? "silence" : "speech") + " " + (scene.enabled ? "enabled" : "left out")).toLowerCase();
+  const hay = ("scene " + (index + 1) + " " + (src ? src.name : "") + " " + (scene.label || "") + " " + (scene.isSilence ? "silence" : "speech") + " " + (scene.enabled ? "enabled" : "left out")).toLowerCase();
   return q.split(/[ ]+/).every(part => hay.includes(part));
 }
 function sceneCardKeydown(e, id) {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     e.stopPropagation();
-    selectScene(id);
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      selectScene(id);
+      toggleSelection(id);
+      state.status = plural(state.selectedIds.length, "scene") + " selected";
+      render();
+    } else if (e.shiftKey && e.key === "Enter") {
+      selectScene(id);
+      selectRange(state.selectAnchorId, id);
+      state.status = plural(state.selectedIds.length, "scene") + " selected";
+      render();
+    } else {
+      selectOnly(id);
+      selectScene(id);
+    }
   }
 }
 function eventClientX(ev) {
@@ -2755,6 +2884,8 @@ function timelineKeydown(e) {
   else if (e.key === "End") target = seq.total;
   else if (e.key === "PageDown") target = Math.min(seq.total, seq.now + 10);
   else if (e.key === "PageUp") target = Math.max(0, seq.now - 10);
+  else if (e.key === "+" || e.key === "=") { e.preventDefault(); e.stopPropagation(); setTimelineZoomBy(1); return; }
+  else if (e.key === "-" || e.key === "_") { e.preventDefault(); e.stopPropagation(); setTimelineZoomBy(-1); return; }
   else return;
   e.preventDefault();
   e.stopPropagation();
@@ -2778,10 +2909,93 @@ function timelineBCKeydown(e) {
   syncTracksBC(target === total ? Math.max(0, total - 0.001) : target);
   render();
 }
+const DRAFT_KEY = "linoleum-draft-v1";
+let draftTimer = null;
+let lastDraftJSON = null;
+let draftSuppressed = false;
+function scheduleDraftSave() {
+  if (restoringHistory) return;
+  if (draftSuppressed) { draftSuppressed = false; return; }
+  if (draftTimer) clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraftNow, 400);
+}
+function saveDraftNow() {
+  draftTimer = null;
+  try {
+    if (!state.scenes.length) return;
+    const built = projectPayload();
+    const bcCount = built.payload.tracksBC.B.scenes.length + built.payload.tracksBC.C.scenes.length;
+    const core = {
+      app: built.payload.app,
+      version: built.payload.version,
+      canvasRatio: built.payload.canvasRatio,
+      sources: built.payload.sources,
+      scenes: built.payload.scenes,
+      order: built.payload.order,
+      tracksBC: built.payload.tracksBC,
+      captions: built.payload.captions,
+      captionsName: built.payload.captionsName,
+      showCaptions: built.payload.showCaptions,
+      skippedSources: built.skippedSources,
+      skippedSceneCount: Math.max(0, state.scenes.length + state.tracksBC.B.scenes.length + state.tracksBC.C.scenes.length - built.payload.scenes.length - bcCount),
+    };
+    const coreJson = JSON.stringify(core);
+    if (coreJson === lastDraftJSON) return;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...core, savedAt: Date.now() }));
+    lastDraftJSON = coreJson;
+  } catch (e) {
+    if (!state.draftFailed) {
+      state.draftFailed = true;
+      state.status = "Error: draft autosave could not be stored (storage full) — this edit is not autosaved";
+      render();
+    }
+  }
+}
+function clearStoredDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  lastDraftJSON = null;
+  state.draftOffer = null;
+}
+function loadDraftOffer() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || data.app !== "linoleum" || data.version !== PROJECT_VERSION || !isFinite(data.savedAt)) { clearStoredDraft(); return; }
+    const mainCount = Array.isArray(data.scenes) ? data.scenes.length : 0;
+    const bcCount = (data.tracksBC && data.tracksBC.B && Array.isArray(data.tracksBC.B.scenes) ? data.tracksBC.B.scenes.length : 0) + (data.tracksBC && data.tracksBC.C && Array.isArray(data.tracksBC.C.scenes) ? data.tracksBC.C.scenes.length : 0);
+    if (!mainCount && !bcCount && !(data.skippedSceneCount > 0)) { clearStoredDraft(); return; }
+    state.draftOffer = {
+      savedAt: data.savedAt,
+      payload: data,
+      skippedSceneCount: Math.max(0, isFinite(data.skippedSceneCount) ? data.skippedSceneCount : 0),
+      skippedSources: Array.isArray(data.skippedSources) ? data.skippedSources.filter(n => typeof n === "string") : [],
+    };
+  } catch (e) {
+    clearStoredDraft();
+  }
+}
+function restoreDraft() {
+  const offer = state.draftOffer;
+  if (!offer) return;
+  clearStoredDraft();
+  draftSuppressed = true;
+  const res = applyProjectData(offer.payload);
+  state.status = "Draft restored: " + plural(res.mainCount, "scene") + " restored"
+    + (res.skippedSources || res.skippedScenes ? " — skipped " + plural(res.skippedSources, "source") + " and " + plural(res.skippedScenes, "scene") + " that did not pass validation" : "")
+    + (res.skippedCaptions ? " — skipped " + plural(res.skippedCaptions, "caption cue") : "")
+    + (offer.skippedSceneCount ? " — " + plural(offer.skippedSceneCount, "device-file scene") + " could not be saved because browser file references do not survive a reload" : "");
+  render();
+}
+function discardDraft() {
+  clearStoredDraft();
+  state.status = "Autosaved draft discarded";
+  render();
+}
 const PREFS_KEY = "linoleum-prefs-v1";
 function persistPrefs() {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, canvasRatio: state.canvasRatio, pane: state.pane, muted: !!state.muted, loopPlay: !!state.loopPlay, playbackSpeed: state.playbackSpeed }));
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ v: 1, canvasRatio: state.canvasRatio, pane: state.pane, muted: !!state.muted, loopPlay: !!state.loopPlay, playbackSpeed: state.playbackSpeed, timelineZoom: state.timelineZoom, showCaptions: !!state.showCaptions }));
   } catch (e) {}
 }
 function loadPrefs() {
@@ -2795,6 +3009,8 @@ function loadPrefs() {
     state.muted = prefs.muted === true;
     state.loopPlay = prefs.loopPlay === true;
     if (isKnownPlaybackSpeed(prefs.playbackSpeed)) state.playbackSpeed = prefs.playbackSpeed;
+    if (isKnownTimelineZoom(prefs.timelineZoom)) state.timelineZoom = prefs.timelineZoom;
+    state.showCaptions = prefs.showCaptions === true;
   } catch (e) {}
 }
 const PROJECT_VERSION = 1;
@@ -2809,7 +3025,7 @@ function remapProjectScenes(list, sourceIdMap) {
     const nid = nextId();
     idMap[sc.id] = nid;
     const thumb = typeof sc.thumb === "string" && sc.thumb.startsWith("data:image/") && sc.thumb.length < 2000000 ? sc.thumb : null;
-    scenes.push({
+    scenes.push(sanitizeSceneExtras({
       id: nid,
       sourceId: sourceIdMap[sc.sourceId],
       start: sc.start, end: sc.end,
@@ -2819,12 +3035,11 @@ function remapProjectScenes(list, sourceIdMap) {
       thumb: thumb,
       fit: ["cover", "contain", "fill"].indexOf(sc.fit) >= 0 ? sc.fit : "cover",
       isSilence: !!sc.isSilence,
-      label: typeof sc.label === "string" ? sc.label.replace(/\s+/g, " ").trim().slice(0, 40) : "",
-      caption: typeof sc.caption === "string" ? sc.caption.replace(/\s+/g, " ").trim().slice(0, 120) : "",
-      gainDb: clampLevel(sc.gainDb, -24, 12, 0),
-      fadeIn: clampLevel(sc.fadeIn, 0, 3, 0),
-      fadeOut: clampLevel(sc.fadeOut, 0, 3, 0),
-    });
+      label: typeof sc.label === "string" ? sc.label : "",
+      gainDb: sc.gainDb,
+      fadeInSec: sc.fadeInSec,
+      fadeOutSec: sc.fadeOutSec,
+    }));
   }
   return { scenes: scenes, idMap: idMap, skipped: skipped };
 }
@@ -2871,6 +3086,9 @@ function projectPayload() {
       canvasRatio: state.canvasRatio,
       sources: sources,
       scenes: main.scenes,
+      captions: (state.captions || []).map(c => ({ id: c.id, start: c.start, end: c.end, text: c.text })),
+      captionsName: state.captionsName || "",
+      showCaptions: !!state.showCaptions,
       order: remapOrder(state.order, main),
       tracksBC: {
         B: { scenes: trackB.scenes, order: remapOrder(state.tracksBC.B.order, trackB) },
@@ -2895,22 +3113,6 @@ function saveProject() {
   const skipped = built.skippedSources;
   state.status = skipped.length ? "Project saved — " + plural(skipped.length, "device-file source") + " could not be saved because browser file references do not survive a reload: " + skipped.slice(0, 3).join(", ") + (skipped.length > 3 ? "…" : "") : "Project saved as linoleum-project.json";
   render();
-}
-async function loadProjectFile(file) {
-  if (!file) return;
-  if (exportEditBlocked()) return;
-  let data;
-  try { data = JSON.parse(await file.text()); } catch (e) {
-    state.status = "Error: " + file.name + " is not valid JSON — nothing changed";
-    render();
-    return;
-  }
-  if (!data || data.app !== "linoleum" || data.version !== PROJECT_VERSION) {
-    state.status = "Error: " + file.name + " is not a Linoleum project (version 1) — nothing changed";
-    render();
-    return;
-  }
-  applyProjectData(data);
 }
 function applyProjectData(data) {
   let skippedSources = 0;
@@ -2939,11 +3141,229 @@ function applyProjectData(data) {
   };
   if (CANVAS_RATIOS.some(r => r.id === data.canvasRatio)) state.canvasRatio = data.canvasRatio;
   state.activeSceneId = state.order[0] || null;
-  const skippedScenes = main.skipped + trackB.skipped + trackC.skipped;
-  state.status = "Project opened: " + plural(main.scenes.length, "scene") + " restored" + (skippedSources || skippedScenes ? " — skipped " + plural(skippedSources, "source") + " and " + plural(skippedScenes, "scene") + " that did not pass validation" : "") + (main.scenes.length ? "" : " — add a video with Choose files to use it");
+  const cap = sanitizeCaptions(data.captions);
+  state.captions = cap.cues;
+  state.captionsName = typeof data.captionsName === "string" ? data.captionsName.slice(0, 200) : "";
+  if (typeof data.showCaptions === "boolean") state.showCaptions = data.showCaptions;
+  state.selectedIds = [];
+  state.selectAnchorId = null;
+  state.editingLabelId = null;
+  state.draftOffer = null;
+  return { mainCount: main.scenes.length, skippedSources: skippedSources, skippedScenes: main.skipped + trackB.skipped + trackC.skipped, skippedCaptions: cap.skipped };
+}
+async function loadProjectFile(file) {
+  if (!file) return;
+  if (exportEditBlocked()) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) {
+    state.status = "Error: " + file.name + " is not valid JSON — nothing changed";
+    render();
+    return;
+  }
+  if (!data || data.app !== "linoleum" || data.version !== PROJECT_VERSION) {
+    state.status = "Error: " + file.name + " is not a Linoleum project (version 1) — nothing changed";
+    render();
+    return;
+  }
+  const res = applyProjectData(data);
+  state.status = "Project opened: " + plural(res.mainCount, "scene") + " restored" + (res.skippedSources || res.skippedScenes ? " — skipped " + plural(res.skippedSources, "source") + " and " + plural(res.skippedScenes, "scene") + " that did not pass validation" : "") + (res.skippedCaptions ? " — skipped " + plural(res.skippedCaptions, "caption cue") : "") + (res.mainCount ? "" : " — add a video with Choose files to use it");
   render();
 }
 
+function sanitizeCaptions(list) {
+  const cues = [];
+  let skipped = 0;
+  for (const c of Array.isArray(list) ? list : []) {
+    if (!c || !isFinite(c.start) || !isFinite(c.end) || !(c.end > c.start) || c.start < 0 || c.start > CAPTION_MAX_SEC || c.end > CAPTION_MAX_SEC || typeof c.text !== "string" || !c.text.trim() || cues.length >= CAPTION_MAX_CUES) { skipped++; continue; }
+    cues.push({ id: cues.length + 1, start: c.start, end: c.end, text: c.text.trim().replace(/[ \t]+/g, " ").slice(0, 500) });
+  }
+  cues.sort((a, b) => a.start - b.start || a.end - b.end);
+  cues.forEach((c, i) => { c.id = i + 1; });
+  return { cues: cues, skipped: skipped };
+}
+function captionAt(t) {
+  if (!isFinite(t)) return null;
+  for (const c of state.captions || []) {
+    if (c.start > t) break;
+    if (t < c.end) return c;
+  }
+  return null;
+}
+function parseCaptionTimestamp(token) {
+  const parts = String(token || "").trim().replace(",", ".").split(":");
+  if (parts.length < 2 || parts.length > 3) return null;
+  if (!parts.every(p => /^\d+([.]\d+)?$/.test(p))) return null;
+  const nums = parts.map(p => parseFloat(p));
+  let h = 0, m, s;
+  if (parts.length === 3) { h = nums[0]; m = nums[1]; s = nums[2]; } else { m = nums[0]; s = nums[1]; }
+  if (h < 0 || m < 0 || m >= 60 || s < 0 || s >= 60) return null;
+  return h * 3600 + m * 60 + s;
+}
+function decodeCaptionText(s) {
+  return String(s || "").replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, "\"").replace(/&#39;|&apos;/gi, "'").replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&").replace(/[ \t]+/g, " ").trim();
+}
+function parseCaptions(text) {
+  const cues = [];
+  let skipped = 0;
+  const blocks = String(text || "").replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/);
+  for (const block of blocks) {
+    const lines = block.split("\n").map(l => l.trim()).filter(l => l && !/^WEBVTT/i.test(l) && !/^NOTE($|[ \t])/.test(l));
+    const arrowIdx = lines.findIndex(l => l.indexOf("-->") >= 0);
+    if (arrowIdx < 0) { if (lines.length) skipped++; continue; }
+    const times = lines[arrowIdx].split("-->");
+    const start = parseCaptionTimestamp((times[0] || "").trim().split(/\s+/).pop());
+    const end = parseCaptionTimestamp((times[1] || "").trim().split(/\s+/)[0]);
+    const body = decodeCaptionText(lines.slice(arrowIdx + 1).join(" "));
+    if (start == null || end == null || !(end > start) || start < 0 || start > CAPTION_MAX_SEC || end > CAPTION_MAX_SEC || !body || cues.length >= CAPTION_MAX_CUES) { skipped++; continue; }
+    cues.push({ id: cues.length + 1, start: start, end: end, text: body.slice(0, 500) });
+  }
+  cues.sort((a, b) => a.start - b.start || a.end - b.end);
+  cues.forEach((c, i) => { c.id = i + 1; });
+  return { cues: cues, skipped: skipped };
+}
+async function importCaptionFile(file) {
+  if (!file) return;
+  if (exportEditBlocked()) return;
+  const name = file.name || "captions";
+  const looksCaption = /[.](srt|vtt)$/i.test(name) || file.type === "text/vtt" || file.type === "application/x-subrip";
+  if (!looksCaption) {
+    state.status = "Error: " + name + " is not an SRT or VTT captions file — nothing changed";
+    render();
+    return;
+  }
+  let text;
+  try { text = await file.text(); } catch (e) {
+    state.status = "Error: could not read " + name + " — nothing changed";
+    render();
+    return;
+  }
+  const parsed = parseCaptions(text);
+  if (!parsed.cues.length) {
+    state.status = "Error: no valid caption cues found in " + name + (parsed.skipped ? " (" + plural(parsed.skipped, "block") + " skipped)" : "") + " — nothing changed";
+    render();
+    return;
+  }
+  const replaced = state.captions.length;
+  state.captions = parsed.cues;
+  state.captionsName = name;
+  state.showCaptions = true;
+  persistPrefs();
+  scheduleDraftSave();
+  state.status = "Imported " + plural(parsed.cues.length, "caption cue") + " from " + name + " (on the sequence timeline)" + (parsed.skipped ? " — " + plural(parsed.skipped, "block") + " skipped" : "") + (replaced ? "; replaced " + plural(replaced, "previous cue") : "");
+  render();
+}
+function clearCaptions() {
+  if (exportEditBlocked()) return;
+  if (!state.captions.length) { state.status = "No captions to clear"; render(); return; }
+  const n = state.captions.length;
+  state.captions = [];
+  state.captionsName = "";
+  scheduleDraftSave();
+  state.status = plural(n, "caption cue") + " cleared";
+  render();
+}
+function toggleCaptions() {
+  state.showCaptions = !state.showCaptions;
+  persistPrefs();
+  state.status = state.showCaptions
+    ? (state.captions.length ? "Captions on — " + plural(state.captions.length, "cue") + " from " + state.captionsName : "Captions on — import an SRT or VTT file to see cues")
+    : "Captions off — preview and exports show no caption text";
+  render();
+}
+function sequenceOffsetBefore(scene) {
+  const list = enabledOrderedScenes();
+  const i = list.findIndex(s => s.id === scene.id);
+  if (i < 0) return null;
+  let acc = 0;
+  for (let k = 0; k < i; k++) acc += list[k].trimOut - list[k].trimIn;
+  return acc;
+}
+function updateCaptionOverlay(seqTime) {
+  const el = document.getElementById("captionOverlay");
+  if (!el) return;
+  const cue = state.showCaptions && seqTime != null ? captionAt(seqTime) : null;
+  const text = cue ? cue.text : "";
+  if (el.textContent !== text) el.textContent = text;
+  el.style.display = text ? "" : "none";
+}
+function applyPreviewAudioFor(scene, videoEl) {
+  if (!scene || !videoEl) return;
+  const src = sourceFor(scene);
+  if (src && videoEl.dataset.loadedSourceId !== String(src.id)) return;
+  videoEl.volume = Math.max(0, Math.min(1, sceneAudioFactor(scene, Math.max(0, videoEl.currentTime - scene.trimIn))));
+}
+function drawCaptionOnCanvas(ctx, text, canvasW, canvasH) {
+  if (!text) return;
+  ctx.save();
+  const fontPx = Math.max(18, Math.round(canvasH * 0.045));
+  ctx.font = "600 " + fontPx + "px sans-serif";
+  const maxW = canvasW * 0.82;
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const trial = line ? line + " " + w : w;
+    if (ctx.measureText(trial).width > maxW && line) {
+      lines.push(line);
+      line = w;
+      if (lines.length >= 2) { line = ""; break; }
+    } else {
+      line = trial;
+    }
+  }
+  if (line && lines.length < 2) lines.push(line);
+  if (!lines.length) { ctx.restore(); return; }
+  if (words.length && lines.join(" ").split(/\s+/).filter(Boolean).length < words.length) lines[lines.length - 1] = lines[lines.length - 1].replace(/…?$/, "…");
+  const lh = Math.round(fontPx * 1.3);
+  const boxW = Math.min(maxW + 28, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 28);
+  const boxH = lines.length * lh + 18;
+  const x = (canvasW - boxW) / 2;
+  const y = canvasH - boxH - Math.round(canvasH * 0.06);
+  ctx.fillStyle = "rgba(0,0,0,0.65)";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, boxW, boxH, 8); else ctx.rect(x, y, boxW, boxH);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  lines.forEach((l, i) => ctx.fillText(l, canvasW / 2, y + 9 + lh * (i + 0.5)));
+  ctx.restore();
+}
+function scrollPlayheadIntoView(force) {
+  const scroller = document.querySelector(".lanes-scroll");
+  if (!scroller) return;
+  const inner = scroller.querySelector(".lanes-inner");
+  if (!inner) return;
+  const x = (inner.clientWidth * sharedPlayheadPct()) / 100;
+  const viewL = scroller.scrollLeft;
+  const pad = scroller.clientWidth * 0.15;
+  if (force || x < viewL + pad || x > viewL + scroller.clientWidth - pad) {
+    scroller.scrollLeft = Math.max(0, x - scroller.clientWidth * 0.35);
+  }
+}
+function followPlayhead() {
+  if (!(state.timelineZoom > 1) || timelineDragging) return;
+  scrollPlayheadIntoView(false);
+}
+function setTimelineZoom(v) {
+  if (!isKnownTimelineZoom(v)) {
+    state.status = "Error: unknown timeline zoom " + v + " — kept " + state.timelineZoom + "×";
+    render();
+    return;
+  }
+  state.timelineZoom = v;
+  persistPrefs();
+  state.status = "Timeline zoom " + v + "×" + (v > 1 ? " — pan the lanes horizontally; playback follows the playhead" : "");
+  render();
+  if (v > 1) scrollPlayheadIntoView(true);
+}
+function setTimelineZoomBy(dir) {
+  const i = TIMELINE_ZOOMS.indexOf(state.timelineZoom);
+  const j = Math.max(0, Math.min(TIMELINE_ZOOMS.length - 1, (i < 0 ? 1 : i) + (dir > 0 ? 1 : -1)));
+  setTimelineZoom(TIMELINE_ZOOMS[j]);
+}
 function plural(n, one, many = one + "s") {
   return `${n} ${n === 1 ? one : many}`;
 }
@@ -2969,16 +3389,17 @@ function SceneCard(scene, index) {
   const src = sourceFor(scene);
   return (
     <div
-      class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""} ${state.selectedIds.includes(scene.id) ? "selected" : ""} ${state.dragOverId === scene.id && state.dragId !== scene.id ? "dragover" : ""}`}
+      class={`scene-card ${isActive ? "active" : ""} ${isSelected(scene.id) ? "multi-selected" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""} ${state.dragOverId === scene.id && state.dragId !== scene.id ? "dragover" : ""}`}
       title={scene.isSilence ? "Silence: the voice detector scored no speech here" : ""}
       draggable="true"
       tabindex="0"
-      aria-label={`Scene ${index + 1}${scene.label ? ", " + scene.label : ""}${src ? ", " + src.name : ""}, ${fmt(dur)}${scene.isSilence ? ", silence" : ""}${scene.enabled ? "" : ", left out"}${isActive ? ", active" : ""} — press Enter to select`}
+      aria-label={`Scene ${index + 1}${src ? ", " + src.name : ""}${scene.label ? ", " + scene.label : ""}, ${fmt(dur)}${scene.isSilence ? ", silence" : ""}${scene.enabled ? "" : ", left out"}${isSelected(scene.id) ? ", selected" : ""}${isActive ? ", active" : ""} — press Enter to select`}
       aria-current={isActive ? "true" : "false"}
+      aria-selected={isSelected(scene.id) ? "true" : "false"}
       onkeydown={(e) => sceneCardKeydown(e, scene.id)}
       style={`border-left:4px solid ${colorFor(scene)}`}
-      onclick={(e) => sceneCardClick(e, scene.id)}
-      ondragstart={(e) => { state.dragId = scene.id; state.dragOverId = null; state.dragOverBC = null; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(scene.id)); } catch (err) {} render(); }}
+      onclick={(e) => handleSceneCardClick(e, scene.id)}
+      ondragstart={(e) => { state.dragId = scene.id; if (!isSelected(scene.id)) selectOnly(scene.id); state.dragOverId = null; state.dragOverBC = null; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(scene.id)); } catch (err) {} render(); }}
       ondragend={() => { state.dragId = null; state.dragOverId = null; state.dragOverBC = null; render(); }}
       ondragover={(e) => { e.preventDefault(); if (state.dragOverId !== scene.id) { state.dragOverId = scene.id; render(); } }}
       ondragleave={() => { if (state.dragOverId === scene.id) { state.dragOverId = null; render(); } }}
@@ -2986,9 +3407,11 @@ function SceneCard(scene, index) {
     >
       <div class="thumb" aria-hidden="true" style={scene.thumb ? `background-image:url(${scene.thumb})` : ""}></div>
       <div class="meta">
-        {scene.label && <div class="scene-label" title={scene.label}>{scene.label}</div>}
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
+        {state.editingLabelId === scene.id ? (
+          <input class="label-input" data-label-for={String(scene.id)} type="text" maxlength={String(LABEL_MAX)} placeholder="Scene label" autocomplete="off" aria-label={`Label for scene ${index + 1} — Enter saves, Escape cancels`} value={scene.label || ""} onclick={(e) => e.stopPropagation()} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneLabel(scene.id, e.currentTarget.value); }} />
+        ) : scene.label ? <div class="scene-label" title={scene.label}>{scene.label}</div> : null}
         {cutNote(scene)}
         {scene.isSilence && <div class="silence-note">No speech detected here</div>}
         <div class="move">
@@ -2999,6 +3422,7 @@ function SceneCard(scene, index) {
       <div class="actions">
         {!scene.isSilence && <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>}
         {!scene.isSilence && <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>}
+        <button title="Name this scene — shows on the card, in Trim, and in the filter" aria-label={`${scene.label ? "Edit" : "Add"} label for scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); beginLabelEdit(scene.id); }}>{scene.label ? "Edit label" : "Label"}</button>
         <button title="Duplicate this scene right after itself" aria-label={`Duplicate scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); duplicateScene(scene.id); }}>Duplicate</button>
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
           aria-label={`${scene.enabled ? "Leave out" : "Put back"} scene ${index + 1}`}
@@ -3031,34 +3455,7 @@ function sharedPlayheadPct() {
   return Math.min(100, (playedUpTo / total) * 100);
 }
 
-function ensureSourceWaveforms() {
-  for (const s of enabledOrderedScenes()) {
-    const src = sourceFor(s);
-    if (!src || waveformFailed.has(src.id) || waveformData.has(src.id) || waveformCache.has(src.id)) continue;
-    waveformPeaks(src).then((d) => { if (d) waveformData.set(src.id, d); render(); });
-  }
-}
-function segmentWaveStyle(scene) {
-  const src = sourceFor(scene);
-  const d = src && waveformData.get(src.id);
-  if (!d || !(scene.trimOut > scene.trimIn)) return "";
-  const cols = 96;
-  const len = scene.trimOut - scene.trimIn;
-  let path = "";
-  for (let c = 0; c < cols; c++) {
-    const b0 = Math.floor((scene.trimIn + (c / cols) * len) / d.bucketSec);
-    const b1 = Math.max(b0, Math.ceil((scene.trimIn + ((c + 1) / cols) * len) / d.bucketSec) - 1);
-    let p = 0;
-    for (let b = b0; b <= b1 && b < d.peaks.length; b++) p = Math.max(p, d.peaks[b] || 0);
-    const h = Math.max(0.6, p * 46);
-    path += `M${c + 0.5} ${(50 - h).toFixed(2)}V${(50 + h).toFixed(2)}`;
-  }
-  const ink = scene.isSilence ? "#e6e9ef" : (inkFor(scene) || "#000");
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${cols} 100' preserveAspectRatio='none'><path d='${path}' stroke='${ink}' stroke-opacity='0.4' stroke-width='0.6' fill='none'/></svg>`;
-  return `;background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}");background-size:100% 100%;background-repeat:no-repeat`;
-}
 function Timeline() {
-  ensureSourceWaveforms();
   const list = orderedScenes();
   const totalReal = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0);
   const total = totalReal || 1;
@@ -3070,11 +3467,14 @@ function Timeline() {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
           const srcName = (sourceFor(s) || {}).name || "unknown source";
-          const segTitle = "Scene " + (list.indexOf(s) + 1) + " · " + srcName + " · " + fmt(s.trimOut - s.trimIn) + (s.isSilence ? " · silence" : "") + " — click to select and scrub";
-          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}${segmentWaveStyle(s)}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
+          const segTitle = "Scene " + (list.indexOf(s) + 1) + " · " + srcName + " · " + fmt(s.trimOut - s.trimIn) + (s.label ? " · " + s.label : "") + (s.isSilence ? " · silence" : "") + " — click to select and scrub";
+          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}`}><canvas class="seg-wave" data-wave-source-id={String(s.sourceId)} data-t0={String(s.trimIn)} data-t1={String(s.trimOut)} aria-hidden="true"></canvas><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
-      <div class="timeline-labels"><span class="tl-times"><span>0:00</span><span>{fmt(totalReal / 2)}</span><span>{fmt(totalReal)} total</span></span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
+      <div class="timeline-labels">
+        <span>0:00</span>
+        <span>{fmt(totalReal / 2)}</span>
+        <span>{fmt(totalReal)} total</span>
       </div>
     </div>
   );
@@ -3142,7 +3542,7 @@ function TimelineTrack(trackId) {
               ondrop={(e) => { e.preventDefault(); if (state.dragId != null) moveSceneBC(trackId, state.dragId, s.id); }}
               style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}
               title={"Overlay clip " + (list.indexOf(s) + 1) + " · " + fmt(s.trimOut - s.trimIn) + " — drag to reorder, or use the buttons under the lane"}
-            ><span style={`color:${inkFor(s)}`}>{list.indexOf(s) + 1}</span></div>
+            ><canvas class="seg-wave" data-wave-source-id={String(s.sourceId)} data-t0={String(s.trimIn)} data-t1={String(s.trimOut)} aria-hidden="true"></canvas><span style={`color:${inkFor(s)}`}>{list.indexOf(s) + 1}</span></div>
           )))}
         </div>
         {list.length ? (
@@ -3247,34 +3647,8 @@ function TrimPanel() {
 
   return (
     <div class="trim-panel">
-      <div class="trim-header">{`Trim · Scene ${place} of ${total}`}</div>
+      <div class="trim-header">{`Trim · Scene ${place} of ${total}${scene.label ? " · " + scene.label : ""}`}</div>
       <div class="trim-body">
-        <div class="field">
-          <label>Scene label
-            <input id={"sceneLabel-" + scene.id} class="trim-input" type="text" maxlength="40" autocomplete="off" placeholder="Name this scene" aria-label={"Label for scene " + place} title="Shown on the scene card. Press Enter or leave the field to save." value={scene.label || ""} onchange={(e) => setSceneText(scene.id, "label", e.target.value, 40, "label")} />
-          </label>
-        </div>
-        <div class="field">
-          <label>Caption
-            <input id={"sceneCaption-" + scene.id} class="trim-input" type="text" maxlength="120" autocomplete="off" placeholder="Text drawn over the picture" aria-label={"Caption for scene " + place} title="Drawn over the lower part of the picture in preview and export. Press Enter or leave the field to save." value={scene.caption || ""} onchange={(e) => setSceneText(scene.id, "caption", e.target.value, 120, "caption")} />
-          </label>
-        </div>
-        <div class="field">
-          <label>Gain
-            <input id={"sceneGain-" + scene.id} type="range" min="-24" max="12" step="1" value={scene.gainDb || 0} aria-label={"Gain for scene " + place + ", decibels"} title="Gain for this scene's sound, from -24 to +12 dB. Applies to preview and export." onchange={(e) => setSceneAudio(scene.id, "gainDb", e.target.value)} />
-            <span class="level-val">{fmtDb(scene.gainDb || 0)}</span>
-          </label>
-        </div>
-        <div class="field">
-          <label>Fade in (seconds)
-            <input id={"sceneFadeIn-" + scene.id} class="trim-input" type="number" min="0" max="3" step="0.5" value={scene.fadeIn || 0} aria-label={"Fade in for scene " + place + ", seconds"} title="Fade in from silence at the start of this scene, up to 3 seconds" onchange={(e) => setSceneAudio(scene.id, "fadeIn", e.target.value)} />
-          </label>
-        </div>
-        <div class="field">
-          <label>Fade out (seconds)
-            <input id={"sceneFadeOut-" + scene.id} class="trim-input" type="number" min="0" max="3" step="0.5" value={scene.fadeOut || 0} aria-label={"Fade out for scene " + place + ", seconds"} title="Fade out to silence at the end of this scene, up to 3 seconds" onchange={(e) => setSceneAudio(scene.id, "fadeOut", e.target.value)} />
-          </label>
-        </div>
         <div class="field">
           <label>In point
             <input id={"trimIn-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"In point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimIn)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "in")} onblur={(e) => { if (e.currentTarget.dataset.committed) { delete e.currentTarget.dataset.committed; return; } commitTrimInput(e, scene.id, "in"); }} />
@@ -3294,6 +3668,11 @@ function TrimPanel() {
         <div class="field">
           <label>Trimmed duration</label>
           <div class="val">{fmt(scene.trimOut - scene.trimIn)}</div>
+        </div>
+        <div class="field">
+          <label>Scene label
+            <input id={"sceneLabel-" + scene.id} class="trim-input" type="text" maxlength={String(LABEL_MAX)} placeholder="Optional label — shows on the card" autocomplete="off" aria-label={"Label for scene " + place + " — shown on its card and matched by the filter"} title="Name this scene. Press Enter to save" value={scene.label || ""} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneLabel(scene.id, e.currentTarget.value); }} />
+          </label>
         </div>
         <div class="field">
           <label>Audio waveform</label>
@@ -3342,6 +3721,27 @@ function TrimPanel() {
             <button title="Move the out point forward 0.1 s" aria-label="Move out point forward 0.1 seconds" onclick={() => nudgeTrimPoint(scene.id, "out", NUDGE_STEP)}>+0.1 s</button>
           </div>
         </div>
+        <div class="field">
+          <label>Scene audio gain</label>
+          <div class="audio-row">
+            <input type="range" min={String(GAIN_DB_MIN)} max={String(GAIN_DB_MAX)} step="0.5" value={String(scene.gainDb || 0)} aria-label={"Audio gain for scene " + place + " in decibels"} title="Clip gain for this scene. 0 dB is the untouched source level; exports use the exact gain, preview volume clamps above 0 dB" onchange={(e) => setSceneGain(scene.id, parseFloat(e.currentTarget.value))} />
+            <span class="val audio-val">{formatGainDb(scene.gainDb || 0)}</span>
+          </div>
+          <div class="audio-hint">Applies to Main audio in preview and export. Overlay clips stay silent.</div>
+        </div>
+        <div class="field">
+          <label>Audio fades</label>
+          <div class="audio-row">
+            <span class="fade-name">In</span>
+            <input type="range" min="0" max={String(FADE_MAX_SEC)} step="0.1" value={String(scene.fadeInSec || 0)} aria-label={"Fade in, seconds, for scene " + place} title="Fade this scene's audio in over the first seconds of its trim" onchange={(e) => setSceneFade(scene.id, "in", parseFloat(e.currentTarget.value))} />
+            <span class="val audio-val">{fmt(scene.fadeInSec || 0)}</span>
+          </div>
+          <div class="audio-row">
+            <span class="fade-name">Out</span>
+            <input type="range" min="0" max={String(FADE_MAX_SEC)} step="0.1" value={String(scene.fadeOutSec || 0)} aria-label={"Fade out, seconds, for scene " + place} title="Fade this scene's audio out over the last seconds of its trim" onchange={(e) => setSceneFade(scene.id, "out", parseFloat(e.currentTarget.value))} />
+            <span class="val audio-val">{fmt(scene.fadeOutSec || 0)}</span>
+          </div>
+        </div>
         <div class="trim-actions">
           <button aria-label="Reset trim to the full scene" title="Reset the in and out points to the scene edges" onclick={() => resetTrim(scene.id)}>Reset trim</button>
           <button class="primary" disabled={state.isPlaying} aria-label={state.clipPreviewSceneId === scene.id ? "Stop previewing this clip" : "Preview this clip; it stops at the out point"} title={state.isPlaying ? "Stop sequence playback first" : "Play just this clip, stopping at the out point"} onclick={() => previewClip(scene.id)}>{state.clipPreviewSceneId === scene.id ? "Stop preview" : "Preview clip"}</button>
@@ -3362,6 +3762,23 @@ function TrimPanel() {
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function CaptionsTrack() {
+  const totalA = enabledOrderedScenes().reduce((a, s) => a + (s.trimOut - s.trimIn), 0) || 1;
+  const list = state.captions || [];
+  return (
+    <div class="track-row">
+      <div class="track-label">Captions<span class="track-note">{list.length ? plural(list.length, "cue") : "none imported"}</span></div>
+      <div class="timeline-wrap">
+        <div class="timeline timeline-cc" role="img" aria-label={list.length ? "Captions track, " + plural(list.length, "cue") + " on the sequence timeline" : "Captions track, no captions imported"} title={list.length ? "Caption cues on the exported sequence timeline — import, toggle CC, or clear captions above" : "Import an SRT or VTT captions file with the Captions button above"}>
+          {list.filter(c => c.start < totalA).map(c => (
+            <span class="cc-seg" style={`left:${(c.start / totalA) * 100}%; width:${Math.max(0.5, (Math.min(c.end, totalA) - c.start) / totalA * 100)}%`} title={fmt(c.start) + " – " + fmt(c.end) + " · " + c.text}>{c.text}</span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -3428,6 +3845,7 @@ function ImportQueue() {
 }
 
 function App() {
+  pruneSelection();
   const list = orderedScenes();
   const enabledCount = list.filter(s => s.enabled).length;
   const activeIdx = list.findIndex(s => s.id === state.activeSceneId);
@@ -3436,7 +3854,6 @@ function App() {
   return (
     <div class="root">
       {state.busy && <div class="progress-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(state.progress || 0)} style={`width:${state.progress}%`}></div>}
-      {draftBanner()}
       <header class="topbar">
         <div class="brand"><h1>Linoleum</h1></div>
         <div class="import-bar">
@@ -3474,6 +3891,13 @@ function App() {
           {state.exporting && <button class="btn outline cancel-export" title="Stop the export and discard the partial file" aria-label="Cancel export" onclick={cancelExport}>Cancel export</button>}
         </div>
       </header>
+      {state.draftOffer && (
+        <div class="draft-bar" role="region" aria-label="Autosaved draft available">
+          <span>{"Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + (state.draftOffer.skippedSceneCount ? " — " + plural(state.draftOffer.skippedSceneCount, "device-file scene") + " could not be saved because browser file references do not survive a reload" : "") + "."}</span>
+          <button class="btn primary" onclick={restoreDraft}>Restore draft</button>
+          <button class="btn outline" onclick={discardDraft}>Discard draft</button>
+        </div>
+      )}
       {state.showHelp && (
         <section id="helpPanel" class="help-panel" aria-label="Help and keyboard shortcuts">
           <div class="help-head"><h2>Help and keyboard shortcuts</h2><button class="help-close" aria-label="Close help" onclick={() => toggleHelp(false)}>Close</button></div>
@@ -3487,8 +3911,12 @@ function App() {
             <li>Paste a video file or an https URL into the page to queue it (same prompt as a drop) · drag a scene card onto Overlay 1 or 2 to copy it there · the Trim panel draws the source audio waveform, bright inside the trim · Clear all takes two clicks and starts over · closing or reloading with scenes loaded asks first.</li>
             <li>Timelines: focus one, then <kbd>Left</kbd> <kbd>Right</kbd> step 1 second (<kbd>Shift</kbd> 5), <kbd>Home</kbd>/<kbd>End</kbd> jump to the ends, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> jump 10 seconds. Click, drag, or tap to scrub.</li>
             <li>Trim: type a time like <kbd>12.5</kbd> or <kbd>1:02.5</kbd> in the In or Out field and press <kbd>Enter</kbd>. Arrow keys on a trim handle nudge 0.1 seconds (<kbd>Shift</kbd> 1 second).</li>
+            <li>Scenes: click selects one · <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+click toggles it in the selection · <kbd>Shift</kbd>+click extends a range · <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>A</kbd> selects all · <kbd>Esc</kbd> clears · <kbd>Delete</kbd> removes the whole selection. Drag a selected card to move the selected scenes as one block.</li>
+            <li>Label a scene with its Label button or the Trim panel field — labels show on the card and match the filter. The Trim panel also sets per-scene audio gain and fades; exports use the exact gain and preview volume clamps above 0 dB.</li>
+            <li>Timelines: <kbd>+</kbd> / <kbd>-</kbd> zoom (lanes scroll sideways and playback follows the playhead). The lanes bar imports SRT/VTT captions — cue times are on the exported sequence timeline — and CC toggles caption text in preview and exports. Lane bars draw the source waveform under each scene.</li>
+            <li>Autosave: edits save a draft in this browser (link sources, labels, gain, fades and captions; device-file scenes are reported as missing when restored). After a reload a banner offers Restore or Discard. Clear all also clears the draft.</li>
             <li>How it works: drop a video or paste a URL, then choose As is, Split, or Split + speech. Drag scene cards to reorder, copy scenes onto Overlay 1 or 2, and overlays play where their source time overlaps Main.</li>
-            <li>Save project downloads JSON holding links and trims. Clips loaded as files from this device are listed as skipped, because browser file references cannot be saved.</li>
+            <li>Save project downloads JSON holding links, trims, labels, gain, fades and captions. Clips loaded as files from this device are listed as skipped, because browser file references cannot be saved.</li>
           </ul>
         </section>
       )}
@@ -3496,24 +3924,23 @@ function App() {
       <div class="workspace" data-pane={state.pane}>
         <section class="pane pane-scenes">
           <div class="pane-head"><span>Scenes ({enabledCount}/{list.length})</span>
-            <span class="filter-label"><span class="sr-only">Filter scenes</span><input class="filter-input" type="search" placeholder="Filter scenes…" aria-label="Filter scenes by number, source name, silence or enabled state" value={state.sceneFilter} oninput={(e) => { state.sceneFilter = e.target.value; render(); }} />{!!state.sceneFilter && <button class="filter-clear" aria-label="Clear scene filter" title="Clear the scene filter" onclick={() => { state.sceneFilter = ""; render(); }}>×</button>}</span>
+            <span class="filter-label"><span class="sr-only">Filter scenes</span><input class="filter-input" type="search" placeholder="Filter scenes…" aria-label="Filter scenes by number, source name, label, silence or enabled state" value={state.sceneFilter} oninput={(e) => { state.sceneFilter = e.target.value; render(); }} />{!!state.sceneFilter && <button class="filter-clear" aria-label="Clear scene filter" title="Clear the scene filter" onclick={() => { state.sceneFilter = ""; render(); }}>×</button>}</span>
           </div>
           {list.length > 0 && (
             <div class="bulk-bar" role="group" aria-label="Bulk scene actions">
-              {selectedScenes().length ? (
-              <div class="selection-bar" role="group" aria-label="Selected scenes">
-                <span class="selection-count">{selectedScenes().length} selected</span>
-                <button title="Leave the selected scenes out of the sequence" onclick={() => setSelectedEnabled(false)}>Leave out</button>
-                <button title="Put the selected scenes back in the sequence" onclick={() => setSelectedEnabled(true)}>Put back</button>
-                <button title="Remove the selected scenes (Undo restores them)" onclick={removeSelectedScenes}>Remove</button>
-                <button title="Clear the selection" onclick={clearSceneSelection}>Clear</button>
-              </div>
-              ) : null}
-
               <button disabled={!list.some(s => !s.enabled)} title="Put every scene back in the sequence" onclick={() => setAllScenesEnabled(true)}>Enable all</button>
               <button disabled={!enabledCount} title="Leave every scene out of the sequence" onclick={() => setAllScenesEnabled(false)}>Leave all out</button>
               <button disabled={!list.some(s => s.isSilence)} title="Remove silence scenes from the stack (Undo restores them)" onclick={() => removeScenesWhere(s => s.isSilence, "silence scenes")}>Remove silence</button>
               <button disabled={!list.some(s => !s.enabled)} title="Remove scenes that are left out (Undo restores them)" onclick={() => removeScenesWhere(s => !s.enabled, "left-out scenes")}>Remove left-out</button>
+              {state.selectedIds.length > 1 && (
+                <span class="bulk-selected" role="group" aria-label="Selected scene actions">
+                  <span class="bulk-count">{state.selectedIds.length} selected</span>
+                  <button title="Put the selected scenes back in the sequence" onclick={() => setSelectedScenesEnabled(true)}>Enable selected</button>
+                  <button title="Leave the selected scenes out of the sequence" onclick={() => setSelectedScenesEnabled(false)}>Leave selected out</button>
+                  <button title="Remove the selected scenes from the stack (Undo restores them)" onclick={() => removeSelectedScenes()}>Remove selected</button>
+                  <button title="Clear the multi-selection" onclick={() => clearSelection()}>Clear selection</button>
+                </span>
+              )}
             </div>
           )}
           {ImportQueue()}
@@ -3523,13 +3950,14 @@ function App() {
             {list.length > 0 && !!state.sceneFilter && !list.some((s, i) => sceneMatchesFilter(s, i)) && <div class="trim-empty">No scenes match your filter.</div>}
           </div>
           <div class="scroll-cue" aria-hidden="true">More below ↓</div>
-          <div class="pane-foot">{list.length ? "Overlay clips play over Main scenes of their own source. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo · J/K/L speed · ,/. frame</span></div>
+          <div class="pane-foot">{list.length ? "Overlay clips play over Main scenes of their own source. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo · J/K/L speed · ,/. frame · Ctrl+A select all · +/− zoom</span></div>
         </section>
 
         <section class="monitor">
           <div class="preview-stage">
             <video id="mainVideo" playsInline={true} preload="auto" muted={state.muted} aria-label="Main preview" style={state.scenes.length ? "" : "display:none"}></video>
             <canvas id="overlayCanvas" class="overlay-canvas" style={state.scenes.length ? "" : "display:none"}></canvas>
+            <div id="captionOverlay" class="caption-overlay" style="display:none" aria-hidden="true"></div>
             <video id="trackVideoB" class="offscreen-track-video" playsInline={true} muted={true} preload="auto" aria-hidden="true"></video>
             <video id="trackVideoC" class="offscreen-track-video" playsInline={true} muted={true} preload="auto" aria-hidden="true"></video>
             {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.<br /><button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>Choose files</button></div>}
@@ -3552,10 +3980,23 @@ function App() {
         </section>
 
         <section class="pane pane-lanes">
-          <div class="lanes-scroll"><div class="lanes-stage" style={`width:calc(110px + (100% - 110px) * ${state.timelineZoom})`}>
+          <div class="lanes-tools" role="group" aria-label="Timeline zoom and captions">
+            <span class="lanes-tools-label">Zoom</span>
+            <button aria-label="Zoom timeline out" title="Zoom the timelines out ( - )" disabled={state.timelineZoom <= 1} onclick={() => setTimelineZoomBy(-1)}>−</button>
+            <span class="zoom-val">{state.timelineZoom}×</span>
+            <button aria-label="Zoom timeline in" title="Zoom the timelines in ( + )" disabled={state.timelineZoom >= TIMELINE_ZOOMS[TIMELINE_ZOOMS.length - 1]} onclick={() => setTimelineZoomBy(1)}>+</button>
+            <button class="cc-btn" aria-pressed={state.showCaptions ? "true" : "false"} aria-label="Toggle captions overlay" title="Show or hide caption text in the preview and in exports (CC)" onclick={toggleCaptions}>CC</button>
+            <button aria-label="Import captions file" title="Import an SRT or VTT captions file. Cue times are on the exported sequence timeline" disabled={state.exporting} onclick={() => document.getElementById("captionInput").click()}>Captions…</button>
+            <input id="captionInput" class="hidden-file-input" type="file" accept=".srt,.vtt,text/vtt" aria-label="Choose a captions file (.srt or .vtt)" onchange={(e) => { const f = (e.target.files || [])[0]; e.target.value = ""; if (f) importCaptionFile(f); }} />
+            <span class="captions-info">{state.captions.length ? plural(state.captions.length, "cue") + " · " + state.captionsName : "No captions imported"}</span>
+            {!!state.captions.length && <button aria-label="Clear all caption cues" title="Remove the imported captions (not undoable)" onclick={clearCaptions}>Clear captions</button>}
+          </div>
+          <div class="lanes-scroll">
+          <div class="lanes-inner" style={`width:${state.timelineZoom * 100}%`}>
           {TimelineTrack("A")}
           {TimelineTrack("B")}
           {TimelineTrack("C")}
+          {CaptionsTrack()}
           <div class="shared-playhead" style={`left:calc(98px + (100% - 110px) * ${sharedPlayheadPct()} / 100)`}></div>
           </div>
           </div>
@@ -3584,29 +4025,13 @@ function render() {
   if (mv1 && mv1.playbackRate !== state.playbackSpeed) mv1.playbackRate = state.playbackSpeed;
   ensureTrimWaveform();
   drawTrimWaveform();
+  ensureLaneWaveforms();
+  drawLaneWaveforms();
   drawOverlayCanvas();
-  scheduleDraftSave();
-  followPlayhead();
+  const activeScene = getScene(state.activeSceneId);
+  if (mv1 && activeScene) applyPreviewAudioFor(activeScene, mv1);
+  updateCaptionOverlay(state.scenes.length ? (state.isPlaying ? currentSequenceTimeOnA() : sequenceTimeNow().now) : null);
   syncScrollCues();
-}
-
-function setTimelineZoom(z) {
-  const zoom = Math.max(1, Math.min(16, z));
-  if (zoom === state.timelineZoom) return;
-  state.timelineZoom = zoom;
-  render();
-  const wrap = document.querySelector(".lanes-scroll");
-  const head = document.querySelector(".shared-playhead");
-  if (wrap && head) wrap.scrollLeft = Math.max(0, head.offsetLeft - wrap.clientWidth / 2);
-}
-
-function followPlayhead() {
-  const wrap = document.querySelector(".lanes-scroll");
-  const head = document.querySelector(".shared-playhead");
-  if (!wrap || !head || state.timelineZoom === 1 || !state.isPlaying) return;
-  const x = head.offsetLeft;
-  const view = wrap.clientWidth;
-  if (x < wrap.scrollLeft + 24 || x > wrap.scrollLeft + view - 24) wrap.scrollLeft = Math.max(0, x - view * 0.3);
 }
 
 function syncScrollCues() {
@@ -3640,8 +4065,6 @@ function drawOverlayCanvas() {
     if (!scene) continue;
     drawSceneFrame(ctx, v, scene, canvas.width, canvas.height, false);
   }
-  const captioned = enabledOrderedScenes().find(s => String(s.sourceId) === shownSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
-  if (captioned) drawSceneCaption(ctx, captioned, canvas.width, canvas.height);
 }
 
 function updateSweepProgressDOM() {
@@ -3666,7 +4089,15 @@ window.addEventListener("keydown", (e) => {
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const key = e.key.toLowerCase();
-  if (key === "s") {
+  if (key === "a") {
+    e.preventDefault();
+    const all = orderedScenes();
+    if (!all.length) { state.status = "Error: no scenes to select"; render(); return; }
+    state.selectedIds = all.map(s => s.id);
+    state.selectAnchorId = all[0].id;
+    state.status = plural(all.length, "scene") + " selected";
+    render();
+  } else if (key === "s") {
     e.preventDefault();
     saveProject();
   } else if (key === "z" && e.shiftKey) {
@@ -3702,6 +4133,7 @@ window.addEventListener("keydown", (e) => {
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   if (tag === "BUTTON" && e.key === " ") return;
+  if (e.key === "Escape" && state.selectedIds && state.selectedIds.length > 1) { clearSelection(); return; }
   const current = getScene(state.activeSceneId);
   if (e.key === "?") {
     e.preventDefault();
@@ -3720,9 +4152,20 @@ window.addEventListener("keydown", (e) => {
     const next = list[i + (e.key === "ArrowRight" ? 1 : -1)];
     if (next) selectScene(next.id);
   } else if (e.key === "Delete") {
-    if (!current) return;
+    if (state.selectedIds && state.selectedIds.length > 1) {
+      e.preventDefault();
+      removeSelectedScenes();
+    } else if (!current) return;
+    else {
+      e.preventDefault();
+      removeScene(current.id);
+    }
+  } else if (e.key === "+" || e.key === "=") {
     e.preventDefault();
-    removeScene(current.id);
+    setTimelineZoomBy(1);
+  } else if (e.key === "-" || e.key === "_") {
+    e.preventDefault();
+    setTimelineZoomBy(-1);
   } else if (e.key === ",") {
     e.preventDefault();
     stepFrame(-1);
@@ -3739,11 +4182,13 @@ window.addEventListener("keydown", (e) => {
     const firstList = orderedScenes();
     if (!firstList.length) return;
     e.preventDefault();
+    selectOnly(firstList[0].id);
     selectScene(firstList[0].id);
   } else if (e.key === "End") {
     const lastList = orderedScenes();
     if (!lastList.length) return;
     e.preventDefault();
+    selectOnly(lastList[lastList.length - 1].id);
     selectScene(lastList[lastList.length - 1].id);
   } else if (/^[ioIO]$/.test(e.key)) {
     if (!current) return;
@@ -3763,7 +4208,13 @@ window.addEventListener("paste", (e) => {
     return;
   }
   const files = Array.from((e.clipboardData && e.clipboardData.files) || []);
-  if (files.length) { enqueueImports(files.map(file => ({ file }))); return; }
+  if (files.length) {
+    const captionFiles = files.filter(f => /[.](srt|vtt)$/i.test(f.name || ""));
+    const videoFiles = files.filter(f => captionFiles.indexOf(f) < 0);
+    if (videoFiles.length) enqueueImports(videoFiles.map(file => ({ file })));
+    if (captionFiles.length) (async () => { for (const f of captionFiles) await importCaptionFile(f); })();
+    return;
+  }
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const text = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
@@ -3784,7 +4235,13 @@ window.addEventListener("drop", (e) => {
     return;
   }
   const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
-  if (files.length) { enqueueImports(files.map(file => ({ file }))); return; }
+  if (files.length) {
+    const captionFiles = files.filter(f => /[.](srt|vtt)$/i.test(f.name || ""));
+    const videoFiles = files.filter(f => captionFiles.indexOf(f) < 0);
+    if (videoFiles.length) enqueueImports(videoFiles.map(file => ({ file })));
+    if (captionFiles.length) (async () => { for (const f of captionFiles) await importCaptionFile(f); })();
+    return;
+  }
   const dt = e.dataTransfer;
   const uri = dt ? (dt.getData("text/uri-list") || dt.getData("text/plain") || "") : "";
   const url = uri.split(/\r?\n/).map(s => s.trim()).find(s => /^https?:\/\/\S+$/i.test(s));
@@ -3805,69 +4262,6 @@ function enqueueImports(items) {
   }
 }
 
-const DRAFT_KEY = "linoleum-draft-v1";
-let draftTimer = null;
-let lastDraftJSON = null;
-function readDraftOffer() {
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (!raw) return null;
-    const draft = JSON.parse(raw);
-    const p = draft && draft.project;
-    if (!p || p.app !== "linoleum" || p.version !== PROJECT_VERSION || !Array.isArray(p.scenes) || !p.scenes.length) return null;
-    return { savedAt: draft.savedAt, project: p };
-  } catch (e) {
-    return null;
-  }
-}
-function scheduleDraftSave() {
-  if (state.draftOffer || state.exporting) return;
-  clearTimeout(draftTimer);
-  draftTimer = setTimeout(saveDraftNow, 800);
-}
-function saveDraftNow() {
-  const p = projectPayload().payload;
-  const empty = !p.scenes.length && !p.tracksBC.B.scenes.length && !p.tracksBC.C.scenes.length;
-  try {
-    if (empty) {
-      lastDraftJSON = null;
-      localStorage.removeItem(DRAFT_KEY);
-      return;
-    }
-    const json = JSON.stringify(p);
-    if (json === lastDraftJSON) return;
-    lastDraftJSON = json;
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), project: p }));
-  } catch (e) {
-    lastDraftJSON = null;
-  }
-}
-function restoreDraft() {
-  const offer = state.draftOffer;
-  if (!offer || exportEditBlocked()) return;
-  state.draftOffer = null;
-  lastDraftJSON = null;
-  applyProjectData(offer.project);
-  scheduleDraftSave();
-}
-function discardDraft() {
-  state.draftOffer = null;
-  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-  state.status = "Draft discarded";
-  render();
-}
-function draftBanner() {
-  const offer = state.draftOffer;
-  if (!offer) return null;
-  const when = offer.savedAt ? new Date(offer.savedAt).toLocaleString() : "earlier";
-  return (
-    <div class="draft-banner" role="status">
-      <span>Unsaved draft from {when} with {plural(offer.project.scenes.length, "scene")} from web addresses. Files added from disk are not kept in drafts.</span>
-      <button onclick={restoreDraft}>Restore draft</button>
-      <button onclick={discardDraft}>Discard</button>
-    </div>
-  );
-}
 async function readSharedPayload() {
   if (!new URLSearchParams(location.search).has("share")) return;
   const base = new URL("./", location.href).href;
@@ -3918,7 +4312,7 @@ if ("launchQueue" in window) {
 }
 
 loadPrefs();
-  state.draftOffer = readDraftOffer();
+loadDraftOffer();
 readSharedPayload();
 render();
 </script>

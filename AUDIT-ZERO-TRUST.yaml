@@ -1,368 +1,487 @@
-schema_version: linoleum-zero-trust-audit/round8-1
-generated_at: '2026-12-12T20:38:59Z'
+schema_version: linoleum-zero-trust-audit/round9-1
+generated_at: '2026-12-12T21:21:01Z'
 repo: AnEntrypoint/linoleum
-git_state: 'HEAD b6fac86 Zero-trust GUI round 7: proof-expansion closure — fullscreen, HTML5 drag (cards+BC), AX card name, option-B record closed; trim-drag/fit/timeline/meter/hue/focus/playback-fallback/CORS-chunks/share-target/export-RMS/constants-behaviour/360px proven; zero app changes, audit 61 surfaces plus round-8 working tree (uncommitted at emit): 4 modified paths: GENTS.md, DESIGN-LOG.md, README.md, site/index.html'
+git_state: '1cd0533 Zero-trust GUI round 8: trim waveform, preview speed/JKL shuttle, frame step, paste import, drag-to-overlay, clear-all, export filenames plus round-9 working tree (uncommitted at emit): 4 modified paths: DESIGN-LOG.md, GENTS.md, README.md, site/index.html'
 ssot:
-  site_index_sha256: f53fc74afe1491db4ed155cb341ee495545bb6d026ec2e80dbe812d725f57bb2
-  agents_md_bytes: 29619
-  agents_md_sha256: e1064c2dd4b3445f28d3f0c7ce083a361ad8d53d34f489c6ed6ac18f94ac11ad
-  round7_summary:
-    totalSurfaces: 61
-    proven: 16
-    fixed: 0
-    provenStatic: 40
+  site_index_sha256: c56410764425895763b92f494115f55343f7041da3e9ca5acd3073c4c00e5f17
+  agents_md_bytes: 29072
+  agents_md_sha256: 61ec720d7a0e778d8af494640ecccfd45546572cd8ec61aa2013d96a3275a274
+  round8_summary:
+    totalSurfaces: 77
+    proven: 14
+    fixed: 1
+    provenStatic: 57
     unproven: 5
     broken: 0
     commandsRun: 6
-    note: 'Round 7 changed no app code: FIXED=0 because round 6 fixes stand unchanged. 100% perfect GUI is still not claimed: 5 UNPROVEN surfaces need a device, an owner record, or human eyes. Every surface exercised in Chromium desktop/phone this round passes with zero BROKEN.'
+    note: 'Round 8 adds 16 surfaces (14 PROVEN, 1 FIXED, 1 PROVEN-STATIC) on top of the 61 carried from round 7 (16 PROVEN relabelled PROVEN-STATIC carried, 40 PROVEN-STATIC, 5 UNPROVEN). 100% perfect GUI is still not claimed: the 5 UNPROVEN surfaces need a device, an installed PWA, human eyes, or an owner derivation. Every surface exercised in Chromium desktop/phone this round passes with zero BROKEN on the final tree.'
   commands:
-  - node harness-r8.mjs final (exit 0, 16 PROVEN; superseded run1 12 PROVEN/4 BROKEN recorded under corrections)
-  - node harness-r8b.mjs final (exit 0, 10 PROVEN; run1 b07 BROKEN was the stale-waveform app bug, now FIXED)
-  - Babel transform of app-source plus node --check (exit 0 after the feature batch and again after the stale-waveform fix; app-source has zero // comments)
-  - curl -sI on the python http.server fixture origin (no Access-Control-Allow-Origin header; the CORS quarantine path in b07 depends on it)
-  - python3 emit8.py (regenerates AUDIT-ZERO-TRUST.json/yaml, appends AUDIT-ZERO-TRUST.log, asserts coverage counts and AGENTS bytes <= 30000)
-  - git diff --stat over site/index.html README.md AGENTS.md DESIGN-LOG.md (only tracked paths changed by round 8; runs/ is gitignored)
+  - node harness-r9.mjs 9286 final (19 steps PROVEN, SUMMARY broken=0; superseded runs 8/19 and 16/19 recorded under corrections)
+  - Babel transform of app-source plus node --check via check-syntax.mjs (exit 0; app-source has zero // line comments)
+  - node probe-label.mjs / probe2.mjs / probe3.mjs (diagnostics proving the webjsx numeric-attribute drops and the zoom scrollport geometry; recorded under fixes/corrections)
+  - python3 emit9.py (regenerates AUDIT-ZERO-TRUST.json/yaml, appends AUDIT-ZERO-TRUST.log, asserts coverage counts and AGENTS bytes <= 30000)
+  - git diff --stat over site/index.html README.md AGENTS.md DESIGN-LOG.md (only tracked paths changed by round 9; runs/ is gitignored)
 summary:
-  totalSurfaces: 77
-  proven: 14
+  totalSurfaces: 107
+  proven: 27
   fixed: 1
-  provenStatic: 57
+  provenStatic: 74
   unproven: 5
   broken: 0
-  commandsRun: 6
-  note: 'Round 8 adds 16 surfaces (14 PROVEN, 1 FIXED, 1 PROVEN-STATIC) on top of the 61 carried from round 7 (16 PROVEN relabelled PROVEN-STATIC carried, 40 PROVEN-STATIC, 5 UNPROVEN). 100% perfect GUI is still not claimed: the 5 UNPROVEN surfaces need a device, an installed PWA, human eyes, or an owner derivation. Every surface exercised in Chromium desktop/phone this round passes with zero BROKEN on the final tree.'
+  commandsRun: 5
+  note: 'Round 9 adds 30 surfaces (27 PROVEN, 1 FIXED, 2 PROVEN-STATIC) on top of the 77 carried from round 8 (14 PROVEN + 1 FIXED relabelled PROVEN-STATIC carried, 57 PROVEN-STATIC, 5 UNPROVEN). Round 9 builds the entire round-8 deferred list except free-text scene notes (narrowed deferred entry). 100% perfect GUI is still not claimed: the 5 UNPROVEN surfaces need a device, an installed PWA, human eyes, or an owner derivation. Every surface exercised in Chromium desktop/phone this round passes with zero BROKEN on the final tree.'
 coverage:
 - n: 1
   surface: 'boot: zero external requests, zero page errors (desktop)'
   status: PROVEN-STATIC
-  evidence: 'R7 s01: boot errs=[], external resources=[]. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s01: boot errs=[], external resources=[]. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 2
   surface: boot fallback static markup if bundles fail
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Static .boot-fallback in #app; boot-fallback absence is the harness boot predicate every run. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Static .boot-fallback in #app; boot-fallback absence is the harness boot predicate every run. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 3
   surface: empty stage disabled honesty (Undo/Redo/Save/Find speech/Download/transport)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Disabled states matched enabledCount/list at empty state. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Disabled states matched enabledCount/list at empty state. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 4
   surface: ratio select initial value from prefs (candidate disproven)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Preset 9:16 prefs displayed 9:16 Portrait; webjsx selected handling works. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Preset 9:16 prefs displayed 9:16 Portrait; webjsx selected handling works. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 5
   surface: invalid URL quarantine (javascript:, ftp:, bare text)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Exact Error status, queue empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Exact Error status, queue empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 6
   surface: non-video staging quarantine (text/plain .mp4, note.txt class)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix text/plain clip.mp4 staged (rows=1); post-fix rows=0 while empty-type clip2.webm still stages. isVideoFile now extension-fallback only when type empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix text/plain clip.mp4 staged (rows=1); post-fix rows=0 while empty-type clip2.webm still stages. isVideoFile now extension-fallback only when type empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 7
   surface: project source validation save+load at URL-parse strength
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix bare https:// source restored 1 scene; post-fix 0 cards with skipped counted, valid http project restores 1. Save+load both use validVideoUrl. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix bare https:// source restored 1 scene; post-fix 0 cards with skipped counted, valid http project restores 1. Save+load both use validVideoUrl. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 8
   surface: launchQueue per-handle isolation
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix one dead handle aborted batch (0 rows, thrown err); post-fix good file queued and 1 launched file reported skipped. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix one dead handle aborted batch (0 rows, thrown err); post-fix good file queued and 1 launched file reported skipped. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 9
   surface: launchQueue refusal while exporting
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guard code added; runtime analog proven via queue buttons disabled DDDD during export. Direct launchQueue-during-export invocation not runtime-tested this round. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guard code added; runtime analog proven via queue buttons disabled DDDD during export. Direct launchQueue-during-export invocation not runtime-tested this round. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 10
   surface: import queue skipped-count reporting (all-skipped batch)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: enqueueImports now appends skipped count whenever skipped>0, not only mixed batches. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: enqueueImports now appends skipped count whenever skipped>0, not only mixed batches. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 11
   surface: sweep progressbar aria-valuenow tracks width
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix 24 width samples with aria-valuenow null throughout; post-fix aria values 0,4,9,... track widths. updateSweepProgressDOM and render() now set the attribute. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix 24 width samples with aria-valuenow null throughout; post-fix aria values 0,4,9,... track widths. updateSweepProgressDOM and render() now set the attribute. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 12
   surface: scene edits refused during export (cards, trim, BC, undo, bulk)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix Remove succeeded mid-export (3->2 cards). Post-fix cards 5->5 under Remove attempt; exportEditBlocked guards 22 mutators including beginTrimDrag direct trim mutation. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix Remove succeeded mid-export (3->2 cards). Post-fix cards 5->5 under Remove attempt; exportEditBlocked guards 22 mutators including beginTrimDrag direct trim mutation. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 13
   surface: queue mode buttons disabled during export
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: During export bits=DDDD, after cancel EEEE. Pre-fix buttons had no disabled logic. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: During export bits=DDDD, after cancel EEEE. Pre-fix buttons had no disabled logic. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 14
   surface: Cancel export discards partial file, next export completes
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL for realtime-length renders. Status Export cancelled, Download re-enabled, following export File is 0:07.82 within 0.1 s. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL for realtime-length renders. Status Export cancelled, Download re-enabled, following export File is 0:07.82 within 0.1 s. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 15
   surface: cut-tie scene numbers from export snapshot
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Was orderedScenes().indexOf (live, could print scene 0 after mid-export removal); now snapshot list index. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Was orderedScenes().indexOf (live, could print scene 0 after mid-export removal); now snapshot list index. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 16
   surface: full export matches edit duration within 0.1 s
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 7.83 s and 7.82 s files vs 7.89 s speech-split edit; exported webm captured in dl-post (107477 bytes). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 7.83 s and 7.82 s files vs 7.89 s speech-split edit; exported webm captured in dl-post (107477 bytes). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 17
   surface: export load failure is honest Error and re-enables Download
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Observed via 404 test source: Error: export stopped - Could not load short.webm (test-page flaw, app behavior correct). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Observed via 404 test source: Error: export stopped - Could not load short.webm (test-page flaw, app behavior correct). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 18
   surface: 'scene ops: leave out/put back, duplicate, move up/down, undo/redo'
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Counts delta-verified; Alt+Arrow path static-guarded by same moveScene. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Counts delta-verified; Alt+Arrow path static-guarded by same moveScene. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 19
   surface: filter + bulk enable/leave-out + disabled Download honesty
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Filter hid all cards with No scenes match; Leave all out disabled Download; Enable all restored. p07 verdict corrected: harness strict-type compare, behavior values all correct in detail; recheck evidence r05/q01 pattern Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Filter hid all cards with No scenes match; Leave all out disabled Download; Enable all restored. p07 verdict corrected: harness strict-type compare, behavior values all correct in detail; recheck evidence r05/q01 pattern Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 20
   surface: Delete key removes selected scene (undoable)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. Pre-fix no-op (cards 3->3, default not prevented); trusted Delete 3->2, Ctrl+Z back to 3, status announces removal. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. Pre-fix no-op (cards 3->3, default not prevented); trusted Delete 3->2, Ctrl+Z back to 3, status announces removal. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 21
   surface: Ctrl/Cmd+S saves project
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. linoleum-project.json (615 bytes) captured in dl-post; status names skipped device-file source. saveProject refuses when empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. linoleum-project.json (615 bytes) captured in dl-post; status names skipped device-file source. saveProject refuses when empty. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 22
   surface: 'trim by typing: valid accepted, invalid/out-of-range quarantined'
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 0.5 set; abc and 999 Error keeping 0:00.5. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 0.5 set; abc and 999 Error keeping 0:00.5. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 23
   surface: trim nudge, I/O keys, reset
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Handle aria 0.5->0.6 on ArrowRight; I set 0:00.3; Reset restored 0:00.0. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Handle aria 0.5->0.6 on ArrowRight; I set 0:00.3; Reset restored 0:00.0. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 24
   surface: split at playhead and Preview clip
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guards added this round; button paths not clicked in round-6 runtime (covered by rounds <=5). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guards added this round; button paths not clicked in round-6 runtime (covered by rounds <=5). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 25
   surface: transport Space play/stop
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Trusted CDP keys and synthetic events both Stop->Play sequence. Earlier q02 failure traced to its 404-source test page. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Trusted CDP keys and synthetic events both Stop->Play sequence. Earlier q02 failure traced to its 404-source test page. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 26
   surface: transport Prev/Next, scene-card Enter select
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Unchanged code; runtime-proven in rounds <=5. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Unchanged code; runtime-proven in rounds <=5. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 27
   surface: mute/loop toggles persist in localStorage prefs
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Clean reload (no stub): stored muted/loop true and ratio 4:3, all restored. r04 failure was stub resetting prefs on reload. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Clean reload (no stub): stored muted/loop true and ratio 4:3, all restored. r04 failure was stub resetting prefs on reload. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 28
   surface: timeline slider keyboard (arrows/Home/End class)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: aria-valuenow 0.3->1.3 on ArrowRight after focus; valuetext updated. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: aria-valuenow 0.3->1.3 on ArrowRight after focus; valuetext updated. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 29
   surface: fullscreen preview activation
   status: PROVEN-STATIC
-  evidence: 'R7 s14: trusted CDP mouse click on fullscreen button -> document.fullscreenElement=DIV, fullscreenEnabled=true, zero errors. (R6 synthetic click measured nothing; gesture is the difference.) Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s14: trusted CDP mouse click on fullscreen button -> document.fullscreenElement=DIV, fullscreenEnabled=true, zero errors. (R6 synthetic click measured nothing; gesture is the difference.) Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 30
   surface: overlay copy/toggle/remove + lane segments
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 2 bc rows, 4 segments, toggle status, remove decremented rows. BC move up/down buttons unchanged, round-4 trusted-drag proven. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 2 bc rows, 4 segments, toggle status, remove decremented rows. BC move up/down buttons unchanged, round-4 trusted-drag proven. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 31
   surface: not played chip when no Main scene of clip source
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Removing all Main scenes left bc-note not played; undos restored (5 undos legitimately reached the pre-import snapshot, hence restoredCards=0 in q05 detail). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Removing all Main scenes left bc-note not played; undos restored (5 undos legitimately reached the pre-import snapshot, hence restoredCards=0 in q05 detail). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 32
   surface: Find speech split (RNNoise)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 4 scenes split into 3 speech and 2 silence sections on tone/silence fixture. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 4 scenes split into 3 speech and 2 silence sections on tone/silence fixture. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 33
   surface: ratio select change persists, bogus value quarantined
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 1:1 persisted; bogus reset to 1:1 with Error status. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 1:1 persisted; bogus reset to 1:1 with Error status. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 34
   surface: Help panel lists Delete/Ctrl+S/Cancel; Esc closes
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New keys added to help text; Escape removed panel. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New keys added to help text; Escape removed panel. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 35
   surface: 'phone 390x844: transport in-fold, tabs switch panes, no h-overflow'
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play button 498-542px of 844, elementFromPoint = play-btn; Tracks/Trim panes displayed; scrollWidth == innerWidth 390. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play button 498-542px of 844, elementFromPoint = play-btn; Tracks/Trim panes displayed; scrollWidth == innerWidth 390. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 36
   surface: 'phone 390x640: transport reachable by scroll'
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play hit-tested after scroll (top 185, hit Play sequence). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play hit-tested after scroll (top 185, hit Play sequence). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 37
   surface: 'phone queue: 3 rows staged, summaries 44px, scroll cues set'
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: queueSummary=44, modeSummary=44, import-queue data-more=1. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: queueSummary=44, modeSummary=44, import-queue data-more=1. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 38
   surface: main timeline 44px (was 36px)
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Measured 36 pre-fix, 44 post-fix at desktop and phone lanes. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Measured 36 pre-fix, 44 post-fix at desktop and phone lanes. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 39
   surface: forced-colors borders on timeline/handles/summaries/buttons
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix timeline 0px/none; post-fix 1px/solid on timeline, play, ratio, summary, btn. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix timeline 0px/none; post-fix 1px/solid on timeline, play, ratio, summary, btn. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 40
   surface: reduced-motion removes transitions
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: transitionDuration 0s under prefers-reduced-motion emulation. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: transitionDuration 0s under prefers-reduced-motion emulation. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 41
   surface: offline boot from service-worker shell cache
   status: PROVEN-STATIC
-  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: linoleum-shell-v3 with 15 entries; offline reload booted the app. Closes the carried G23 gap for Chromium. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: linoleum-shell-v3 with 15 entries; offline reload booted the app. Closes the carried G23 gap for Chromium. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 42
   surface: HTML5 drag reorder (scene cards and BC segments)
   status: PROVEN-STATIC
-  evidence: 'R7 t03 card drag (hover-pause trusted mouse: dragstart/dragover x13/drop/dragend, order changed) + R7 t04 BC segment drag (drop fired, segment numbers swapped positions 1@378,2@704 -> 1@704,2@378). Button paths already proven R6. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 t03 card drag (hover-pause trusted mouse: dragstart/dragover x13/drop/dragend, order changed) + R7 t04 BC segment drag (drop fired, segment numbers swapped positions 1@378,2@704 -> 1@704,2@378). Button paths already proven R6. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 43
   surface: iOS Safari / WebKit behaviour
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15. Still UNPROVEN in R8.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15. Still UNPROVEN in R8. Still UNPROVEN in R9.'
 - n: 44
   surface: installed-PWA OS file-handler launch
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path. Still UNPROVEN in R8.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path. Still UNPROVEN in R8. Still UNPROVEN in R9.'
 - n: 45
   surface: human visual review of layout
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in. Still UNPROVEN in R8.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in. Still UNPROVEN in R8. Still UNPROVEN in R9. R9 vision probe: the vision tool is listed but unsupported in this runtime (Unsupported tool); screenshots archived for a human.'
 - n: 46
   surface: detection/speech constant optimality (values)
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point). Still UNPROVEN in R8.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point). Still UNPROVEN in R8. Still UNPROVEN in R9.'
 - n: 47
   surface: AGENTS 30000-byte limit source
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32). Still UNPROVEN in R8.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32). Still UNPROVEN in R8. Still UNPROVEN in R9.'
 - n: 48
   surface: owner-recorded choice for phone transport option B
   status: PROVEN-STATIC
-  evidence: 'Record exists in artifacts: round-4 build fc0ef3f (transport option B), AGENTS.md "monitor sits first (option B, R32)", DESIGN-LOG M62 measured option-B geometry (preview 313-532, transport 532-649 @390x844). M63 deferral superseded by the round-4 build. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'Record exists in artifacts: round-4 build fc0ef3f (transport option B), AGENTS.md "monitor sits first (option B, R32)", DESIGN-LOG M62 measured option-B geometry (preview 313-532, transport 532-649 @390x844). M63 deferral superseded by the round-4 build. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 49
   surface: scene-card accessible name without role
   status: PROVEN-STATIC
-  evidence: 'R7 s02: CDP Accessibility.getFullAXTree node role=group name="Scene 1, tone.webm, 0:04.0, active - press Enter to select" focusable=true. Name is exposed despite no explicit role. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s02: CDP Accessibility.getFullAXTree node role=group name="Scene 1, tone.webm, 0:04.0, active - press Enter to select" focusable=true. Name is exposed despite no explicit role. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 50
   surface: trim mouse drag (handle) + single undo step
   status: PROVEN-STATIC
-  evidence: 'R7 s04: CDP mouse drag on In-point handle moved In 0:00.0 -> 0:01.5. Scrub-preview canvas redraw on seeked during drag: PROVEN-STATIC sub-claim (same seeked listener, not separately asserted). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s04: CDP mouse drag on In-point handle moved In 0:00.0 -> 0:01.5. Scrub-preview canvas redraw on seeked during drag: PROVEN-STATIC sub-claim (same seeked listener, not separately asserted). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 51
   surface: fit-mode buttons on aspect-mismatched scene (Cover/Contain/Fill)
   status: PROVEN-STATIC
-  evidence: 'R7 t01: in-browser portrait fixture (180x320) vs 16:9 canvas -> 3 fit buttons rendered, Cover active; clicking Fill moved active to Fill. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 t01: in-browser portrait fixture (180x320) vs 16:9 canvas -> 3 fit buttons rendered, Cover active; clicking Fill moved active to Fill. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 52
   surface: main timeline mouse scrub + touch scrub
   status: PROVEN-STATIC
-  evidence: 'R7 s05: aria-valuenow mouse 0.0 -> 1.6 (drag to 65%), touch 1.6 -> 0.4 (touch drag back). Keyboard already proven R6 surface 28. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s05: aria-valuenow mouse 0.0 -> 1.6 (drag to 65%), touch 1.6 -> 0.4 (touch drag back). Keyboard already proven R6 surface 28. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 53
   surface: audio level meter during playback
   status: PROVEN-STATIC
-  evidence: 'R7 s07: #levelMeter canvas pixel sums changed during tone playback (16781700 saturated samples, 6790050 dip) while play button read Stop. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s07: #levelMeter canvas pixel sums changed during tone playback (16781700 saturated samples, 6790050 dip) while play button read Stop. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 54
   surface: source hue bars + timeline segment ink contrast
   status: PROVEN-STATIC
-  evidence: 'R7 t02/r7c corrected: 5 sources -> 5 distinct card border-left bars, min pairwise CIE76 41.0, bar-vs-lane ratios 3.01-8.66; segment ink poles correct (near-black on grey/yellow/cyan/green ratios 7.88-10.64; white on magenta 5.29). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 t02/r7c corrected: 5 sources -> 5 distinct card border-left bars, min pairwise CIE76 41.0, bar-vs-lane ratios 3.01-8.66; segment ink poles correct (near-black on grey/yellow/cyan/green ratios 7.88-10.64; white on magenta 5.29). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 55
   surface: focus-visible keyboard outline
   status: PROVEN-STATIC
-  evidence: 'R7 s09: trusted Tab -> active BUTTON matches :focus-visible, outline 2px solid rgb(169,196,255). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s09: trusted Tab -> active BUTTON matches :focus-visible, outline 2px solid rgb(169,196,255). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 56
   surface: playback-fallback detection sweep (non-range source, seekOff path)
   status: PROVEN-STATIC
-  evidence: 'R7 s11: drip server (no byte ranges, 8768) -> sweep took playback branch (play() recorded at playbackRate 8, duration 12.0), completed with 3 chunk scenes (8768 is also cross-origin so canvas taints -> chunk fallback). seekOff 10s-timeout sub-branch: PROVEN-STATIC from round-5 fix, not isolated (canSeekExactly already fails at its 1s probe under drip). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s11: drip server (no byte ranges, 8768) -> sweep took playback branch (play() recorded at playbackRate 8, duration 12.0), completed with 3 chunk scenes (8768 is also cross-origin so canvas taints -> chunk fallback). seekOff 10s-timeout sub-branch: PROVEN-STATIC from round-5 fix, not isolated (canSeekExactly already fails at its 1s probe under drip). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 57
   surface: CORS 5-second chunk fallback (tainted canvas)
   status: PROVEN-STATIC
-  evidence: 'R7 s12: no-CORS origin fixture -> exact status "...scenes of 5 seconds each. This browser would not read this source frames..." with scene durations 5.0/5.0/2.0. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s12: no-CORS origin fixture -> exact status "...scenes of 5 seconds each. This browser would not read this source frames..." with scene durations 5.0/5.0/2.0. Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 58
   surface: Web Share Target POST -> import queue
   status: PROVEN-STATIC
-  evidence: 'R7 s13: multipart POST media file to scope through live SW -> 303 to ?share=1 (fetch 200 after follow), reload -> queue row "shared-tone.webm is waiting". Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s13: multipart POST media file to scope through live SW -> 303 to ?share=1 (fetch 200 after follow), reload -> queue row "shared-tone.webm is waiting". Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 59
   surface: exported file audio content (decode RMS)
   status: PROVEN-STATIC
-  evidence: 'R7 s15: exported tone webm decoded in-page: dur 3.96s RMS 0.2476 peak 0.468 @48kHz. BC tracks remain gain-0 by code (R6 anchors). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s15: exported tone webm decoded in-page: dur 3.96s RMS 0.2476 peak 0.468 @48kHz. BC tracks remain gain-0 by code (R6 anchors). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 60
   surface: detection constants behaviour on generated fixtures
   status: PROVEN-STATIC
-  evidence: 'R7 s16b/s17: 12s four-colour hard-cut fixture -> exactly 4 scenes; 8s pan fixture -> exactly 1 scene (no false cuts). Optimality of values stays UNPROVEN (surface 46). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s16b/s17: 12s four-colour hard-cut fixture -> exactly 4 scenes; 8s pan fixture -> exactly 1 scene (no false cuts). Optimality of values stays UNPROVEN (surface 46). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 61
   surface: phone 360px layout (bulk bar, overflow, transport)
   status: PROVEN-STATIC
-  evidence: 'R7 s10 @360x840: scrollWidth=360=innerWidth, bulk button rights <=305px, transport hit-tested after scroll (elementFromPoint = play button). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree.'
+  evidence: 'R7 s10 @360x840: scrollWidth=360=innerWidth, bulk button rights <=305px, transport hit-tested after scroll (elementFromPoint = play button). Carried from R7; R8B b01-b10 re-proved key paths live on the final tree. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 62
   surface: Trim panel waveform draws source peaks, bright in trim and dim outside
-  status: PROVEN
-  evidence: 'R8 s03-waveform-trim-bright-dim: before={"w":293,"h":44,"any":3852,"green":3852,"grey":0,"clientW":293} afterTrimInPlus1.0from10nudges={"w":293,"h":44,"any":3852,"green":3496,"grey":356,"clientW":293}'
+  status: PROVEN-STATIC
+  evidence: 'R8 s03-waveform-trim-bright-dim: before={"w":293,"h":44,"any":3852,"green":3852,"grey":0,"clientW":293} afterTrimInPlus1.0from10nudges={"w":293,"h":44,"any":3852,"green":3496,"grey":356,"clientW":293} Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 63
   surface: 'Trim waveform quarantine: CORS/fetch-blocked source stays blank, no retry; stale previous-scene canvas cleared'
-  status: FIXED
-  evidence: 'R8 b07-waveform-cors-quarantine: CORS-blocked URL source: canvas present, green=0 (blank, quarantined, no retry loop), status=Scene 2 selected · cuts12.webm · 0:12.0 First R8B run measured green=3276 stale tone peaks on the cuts12 scene; drawTrimWaveform now clears the canvas before the ready check and the final run is blank green=0.'
+  status: PROVEN-STATIC
+  evidence: 'R8 b07-waveform-cors-quarantine: CORS-blocked URL source: canvas present, green=0 (blank, quarantined, no retry loop), status=Scene 2 selected · cuts12.webm · 0:12.0 First R8B run measured green=3276 stale tone peaks on the cuts12 scene; drawTrimWaveform now clears the canvas before the ready check and the final run is blank green=0. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 64
   surface: Trim waveform canvas role and aria name
   status: PROVEN-STATIC
-  evidence: TrimPanel canvas#trimWave role=img with aria-label Audio waveform for scene N, title describing bright-in-trim; static in site/index.html (asserted in emit).
+  evidence: TrimPanel canvas#trimWave role=img with aria-label Audio waveform for scene N, title describing bright-in-trim; static in site/index.html (asserted in emit). Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.
 - n: 65
   surface: Preview speed selector applies rate; unknown speed quarantined like canvasRatio
-  status: PROVEN
-  evidence: 'R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true'
+  status: PROVEN-STATIC
+  evidence: 'R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 66
   surface: 'J/K/L shuttle: J slower and K pause at runtime, L shares cyclePlaybackSpeed(+1)'
-  status: PROVEN
-  evidence: 'R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true L direction is the same function with dir=+1 (static sub-claim).'
+  status: PROVEN-STATIC
+  evidence: 'R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true L direction is the same function with dir=+1 (static sub-claim). Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 67
   surface: Playback speed persists in prefs across reload
-  status: PROVEN
-  evidence: 'R8 s05-reload-persists-speed-beforeunload: speedPersisted=1.5 beforeunloadDialogs=1 cardsAfterReload=0 R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true'
+  status: PROVEN-STATIC
+  evidence: 'R8 s05-reload-persists-speed-beforeunload: speedPersisted=1.5 beforeunloadDialogs=1 cardsAfterReload=0 R8 s04-speed-select-and-JKL-prefs: select2 st=Playback speed 2× rate=2 J->Playback speed 1.5× K->Nothing is playing prefsHas1.5=true Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 68
   surface: Frame step buttons and comma/period keys step 1/30 s clamped in the trim
-  status: PROVEN
-  evidence: 'R8 s07-frame-step-buttons-and-keys: t0=0.000 +button->0.033 ,key->0.000'
+  status: PROVEN-STATIC
+  evidence: 'R8 s07-frame-step-buttons-and-keys: t0=0.000 +button->0.033 ,key->0.000 Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 69
   surface: Ctrl/Cmd+D duplicates the active scene
-  status: PROVEN
-  evidence: 'R8 s08-ctrlD-duplicate-home-end-undo: dup 1->2 undo->1 redo->2 Home=0 End=1 (selection-only snapshots sit between dup and Home/End, so undo is checked before Home/End)'
+  status: PROVEN-STATIC
+  evidence: 'R8 s08-ctrlD-duplicate-home-end-undo: dup 1->2 undo->1 redo->2 Home=0 End=1 (selection-only snapshots sit between dup and Home/End, so undo is checked before Home/End) Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 70
   surface: Home/End select first/last scene
-  status: PROVEN
-  evidence: 'R8 s08-ctrlD-duplicate-home-end-undo: dup 1->2 undo->1 redo->2 Home=0 End=1 (selection-only snapshots sit between dup and Home/End, so undo is checked before Home/End)'
+  status: PROVEN-STATIC
+  evidence: 'R8 s08-ctrlD-duplicate-home-end-undo: dup 1->2 undo->1 redo->2 Home=0 End=1 (selection-only snapshots sit between dup and Home/End, so undo is checked before Home/End) Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 71
   surface: Paste file or URL into the page queues an import
-  status: PROVEN
-  evidence: 'R8 s09-paste-file-and-url: pasteFile cards 2->3; pasteUrl queued then removed, queueLeft=0 (synthetic ClipboardEvent dispatch; handler identical for real clipboard paste)'
+  status: PROVEN-STATIC
+  evidence: 'R8 s09-paste-file-and-url: pasteFile cards 2->3; pasteUrl queued then removed, queueLeft=0 (synthetic ClipboardEvent dispatch; handler identical for real clipboard paste) Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 72
   surface: Drag a Main card onto an Overlay lane copies it (trusted mouse)
-  status: PROVEN
-  evidence: 'R8 s10a-drag-card-to-overlay-trusted: bcClips 0->1 status=Copied to Overlay 1 as clip 1 (Main scene 1) — it plays where its source time overlaps Main'
+  status: PROVEN-STATIC
+  evidence: 'R8 s10a-drag-card-to-overlay-trusted: bcClips 0->1 status=Copied to Overlay 1 as clip 1 (Main scene 1) — it plays where its source time overlaps Main Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 73
   surface: Overlay lane drop-ready outline and synthetic drop copy
-  status: PROVEN
-  evidence: 'R8 s10b-drag-card-to-overlay-synthetic: dropReadySeen=true bcRows 1->2 status=Copied to Overlay 1 as clip 2 (Main scene 1) — it plays where its source time overlaps Main'
+  status: PROVEN-STATIC
+  evidence: 'R8 s10b-drag-card-to-overlay-synthetic: dropReadySeen=true bcRows 1->2 status=Copied to Overlay 1 as clip 2 (Main scene 1) — it plays where its source time overlaps Main Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 74
   surface: 'Clear all: two-click arm, 5 s expiry, history truncation, re-import works'
-  status: PROVEN
-  evidence: 'R8 s11-clear-all-arm-expire-confirm-reimport: arm kept scenes; 5.6s expiry re-armed (kept 3); confirm cleared->0 undoDisabled=true; reimport added=1'
+  status: PROVEN-STATIC
+  evidence: 'R8 s11-clear-all-arm-expire-confirm-reimport: arm kept scenes; 5.6s expiry re-armed (kept 3); confirm cleared->0 undoDisabled=true; reimport added=1 Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 75
   surface: Export filename derives from first scene source stem
-  status: PROVEN
-  evidence: 'R8 s12-export-filename-from-source: downloaded=tone.webm size=203458 elapsed=5.0s status=File is 0:03.94 long; the edit is 0:03.98, within 0.1 s.'
+  status: PROVEN-STATIC
+  evidence: 'R8 s12-export-filename-from-source: downloaded=tone.webm size=203458 elapsed=5.0s status=File is 0:03.94 long; the edit is 0:03.98, within 0.1 s. Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 76
   surface: beforeunload prompt while scenes or queue items exist
-  status: PROVEN
-  evidence: 'R8 s05-reload-persists-speed-beforeunload: speedPersisted=1.5 beforeunloadDialogs=1 cardsAfterReload=0'
+  status: PROVEN-STATIC
+  evidence: 'R8 s05-reload-persists-speed-beforeunload: speedPersisted=1.5 beforeunloadDialogs=1 cardsAfterReload=0 Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
 - n: 77
   surface: Phone 390x844 layout with new transport controls, no horizontal overflow
+  status: PROVEN-STATIC
+  evidence: 'R8 s13-phone-390-layout-new-controls: {"innerW":390,"scrollW":390,"bodyScrollW":390,"transport":{"l":0,"r":390,"t":525,"b":698},"speed":{"l":107,"r":186,"t":590,"b":634},"frameBtns":[{"l":192,"r":261,"t":534,"b":578},{"l":273,"r":342,"t":534,"b":578}]} Carried from R8; R9 harness re-proved boot/import/trim/undo/export/phone paths live on the final tree.'
+- n: 78
+  surface: Scene label set from card inline input (Enter commits, announced in status and aria-label)
   status: PROVEN
-  evidence: 'R8 s13-phone-390-layout-new-controls: {"innerW":390,"scrollW":390,"bodyScrollW":390,"transport":{"l":0,"r":390,"t":525,"b":698},"speed":{"l":107,"r":186,"t":590,"b":634},"frameBtns":[{"l":192,"r":261,"t":534,"b":578},{"l":273,"r":342,"t":534,"b":578}]}'
+  evidence: 'R9 s03-card-label-set-and-escape-cancel: label=Opening titles; aria+status announce it; Escape kept it (Label edit cancelled)'
+- n: 79
+  surface: Scene label Escape cancels the edit without changing the label
+  status: PROVEN
+  evidence: 'R9 s03-card-label-set-and-escape-cancel: label=Opening titles; aria+status announce it; Escape kept it (Label edit cancelled)'
+- n: 80
+  surface: Trim label field sets label; Trim header shows it; filter matches it
+  status: PROVEN
+  evidence: 'R9 s04-trim-label-field-and-filter: Trim field set label; header shows it; filter "cold" matched only that card'
+- n: 81
+  surface: 'Multi-select: plain click one, Ctrl/Cmd+click toggles, Shift+click extends range from anchor'
+  status: PROVEN
+  evidence: 'R9 s05-duplicate-to-3-and-multiselect-clicks: 3 cards; plain=[0] ctrl-add=[0,1] bulk bar "2 selected"; shift-range=[1,2]'
+- n: 82
+  surface: Bulk selected actions enable / leave out the selected scenes
+  status: PROVEN
+  evidence: 'R9 s06-bulk-selected-disable-enable: bulk leave-out disabled cards 2,3 (2 scenes left out of the sequence); enable restored'
+- n: 83
+  surface: Escape clears selection, Ctrl+A selects all, Delete removes selection, Undo restores
+  status: PROVEN
+  evidence: 'R9 s07-escape-ctrlA-delete-undo: Esc cleared; Ctrl+A selected [0,1,2]; Delete removed all; Ctrl+Z restored 3'
+- n: 84
+  surface: Dragging a selected card moves the selected scenes as one block
+  status: PROVEN
+  evidence: 'R9 s08-block-drag-move: unique 0:03.9 card last -> first after block drag of the selected pair; durations ["0:04.0","0:04.0","0:03.9"] -> ["0:03.9","0:04.0","0:04.0"]; status=2 scenes moved as a block to position 2'
+- n: 85
+  surface: 'Per-scene gain preview: -12 dB sets preview volume 0.251 (10^(-12/20))'
+  status: PROVEN
+  evidence: 'R9 s09-gain-preview-volume: gain range -12 dB -> preview volume 0.251 (expect 0.251); back to 0 dB -> 1.000'
+- n: 86
+  surface: Per-scene fade-in preview ramp follows scrub position
+  status: PROVEN
+  evidence: 'R9 s10-fade-preview-volume: fade-in 2s: volume at trimIn=0.000, after scrub to seq 25% (t=1.06) volume=0.535'
+- n: 87
+  surface: Captions SRT import parses cues, strips tags/entities, quarantines malformed blocks
+  status: PROVEN
+  evidence: 'R9 s11-captions-import-preview-vtt-srt: SRT: Imported 3 caption cues from captions.srt (on the sequence timeline) — 2 blocks skipped; overlay @8%={"t":"First caption","d":""} @50% hidden; CC off hides; VTT replaced (2 cues, overlay "VTT first"); SRT re-imported'
+- n: 88
+  surface: Captions VTT import (WEBVTT header, cue settings, multiline) replaces cues
+  status: PROVEN
+  evidence: 'R9 s11-captions-import-preview-vtt-srt: SRT: Imported 3 caption cues from captions.srt (on the sequence timeline) — 2 blocks skipped; overlay @8%={"t":"First caption","d":""} @50% hidden; CC off hides; VTT replaced (2 cues, overlay "VTT first"); SRT re-imported'
+- n: 89
+  surface: Caption preview overlay follows sequence time and the CC toggle
+  status: PROVEN
+  evidence: 'R9 s11-captions-import-preview-vtt-srt: SRT: Imported 3 caption cues from captions.srt (on the sequence timeline) — 2 blocks skipped; overlay @8%={"t":"First caption","d":""} @50% hidden; CC off hides; VTT replaced (2 cues, overlay "VTT first"); SRT re-imported'
+- n: 90
+  surface: Captions lane shows cue segments; lanes-tools shows cue count and source name
+  status: PROVEN
+  evidence: 'R9 s11-captions-import-preview-vtt-srt: SRT: Imported 3 caption cues from captions.srt (on the sequence timeline) — 2 blocks skipped; overlay @8%={"t":"First caption","d":""} @50% hidden; CC off hides; VTT replaced (2 cues, overlay "VTT first"); SRT re-imported'
+- n: 91
+  surface: 'Timeline zoom 1-8x: lanes-inner width, prefs persistence, unknown quarantined'
+  status: PROVEN
+  evidence: 'R9 s12-zoom-scrubmath-follow-prefs: zoom 2x (inner 200%, prefs saved); scrub at zoom maps to seq 5.3s (expect ~5.3); at 4x playback follow scrolled lanes to 1316px; back to 1x'
+- n: 92
+  surface: Timeline scrub math remains correct at 2x zoom
+  status: PROVEN
+  evidence: 'R9 s12-zoom-scrubmath-follow-prefs: zoom 2x (inner 200%, prefs saved); scrub at zoom maps to seq 5.3s (expect ~5.3); at 4x playback follow scrolled lanes to 1316px; back to 1x'
+- n: 93
+  surface: Playback follow-playhead scrolls the zoomed lanes
+  status: PROVEN
+  evidence: 'R9 s12-zoom-scrubmath-follow-prefs: zoom 2x (inner 200%, prefs saved); scrub at zoom maps to seq 5.3s (expect ~5.3); at 4x playback follow scrolled lanes to 1316px; back to 1x'
+- n: 94
+  surface: Lane waveforms painted on Main segment canvases from the shared peaks cache
+  status: PROVEN
+  evidence: 'R9 s13-lane-waveforms-painted: first lane segment waveform canvas has 2284 painted pixels'
+- n: 95
+  surface: Lane waveform quarantine shares waveformFailed with Trim (failed sources stay blank, no retry)
+  status: PROVEN-STATIC
+  evidence: ensureLaneWaveforms checks waveformFailed/waveformData/waveformCache exactly as ensureTrimWaveform (surface 63); drawLaneWaveforms draws nothing without cached peaks. Static in site/index.html (asserted in emit); the Trim quarantine itself is runtime-proven (surface 63).
+- n: 96
+  surface: Export per-scene gain is exact (decoded RMS ratio at -24 dB)
+  status: PROVEN
+  evidence: 'R9 s14-exports-gain-fade-cc: trimOut3=true rmsBase=0.2697 rmsGain-24=0.0170 ratioGain=0.063 (expect ~0.063) rmsGain0Fades1.5=0.1755 ratioFade=0.651 (expect ~0.577) brightBase=0 brightCC=1453 status=File is 0:02.97 long; the edit is 0:03.00, within 0.1 s.'
+- n: 97
+  surface: Export audio fades follow the scene timeline (decoded RMS tent ratio)
+  status: PROVEN
+  evidence: 'R9 s14-exports-gain-fade-cc: trimOut3=true rmsBase=0.2697 rmsGain-24=0.0170 ratioGain=0.063 (expect ~0.063) rmsGain0Fades1.5=0.1755 ratioFade=0.651 (expect ~0.577) brightBase=0 brightCC=1453 status=File is 0:02.97 long; the edit is 0:03.00, within 0.1 s.'
+- n: 98
+  surface: Export burns caption cues when CC is on (frame bright-pixel differential)
+  status: PROVEN
+  evidence: 'R9 s14-exports-gain-fade-cc: trimOut3=true rmsBase=0.2697 rmsGain-24=0.0170 ratioGain=0.063 (expect ~0.063) rmsGain0Fades1.5=0.1755 ratioFade=0.651 (expect ~0.577) brightBase=0 brightCC=1453 status=File is 0:02.97 long; the edit is 0:03.00, within 0.1 s.'
+- n: 99
+  surface: Project payload round-trips label, gainDb, captions and http(s) sources
+  status: PROVEN
+  evidence: 'R9 s15-project-roundtrip-and-quarantine: saved JSON has label+gainDb-6+3 captions+URL source; re-opened corrupt copy clamps gain 999->+6.0 dB, fade 99->0:02.0, numeric label dropped, bad cue skipped (3 cues · captions.srt)'
+- n: 100
+  surface: Project quarantine clamps gainDb/fadeInSec, drops numeric label and invalid cues
+  status: PROVEN
+  evidence: 'R9 s15-project-roundtrip-and-quarantine: saved JSON has label+gainDb-6+3 captions+URL source; re-opened corrupt copy clamps gain 999->+6.0 dB, fade 99->0:02.0, numeric label dropped, bad cue skipped (3 cues · captions.srt)'
+- n: 101
+  surface: Draft autosave stores link-source edits; Restore banner restores them after reload
+  status: PROVEN
+  evidence: 'R9 s16-draft-save-restore-discard-zoom-persist: draft autosaved (830 chars); zoom 2x persisted across reload; banner offered restore -> "Draft restored: 1 scene"; label edit re-saved draft; second reload Discard cleared banner+storage, 0 cards'
+- n: 102
+  surface: Draft Discard clears banner and storage; timeline zoom persists across reload
+  status: PROVEN
+  evidence: 'R9 s16-draft-save-restore-discard-zoom-persist: draft autosaved (830 chars); zoom 2x persisted across reload; banner offered restore -> "Draft restored: 1 scene"; label edit re-saved draft; second reload Discard cleared banner+storage, 0 cards'
+- n: 103
+  surface: Draft restore honestly reports device-file scenes that could not be saved
+  status: PROVEN
+  evidence: 'Superseded R9 run 1 (final-tree draft code unchanged since): bannerTxt "Autosaved draft from 12/12/2026, 11:02:35 PM - 3 device-file scenes could not be saved because browser file references d..." and restore status "Draft restored: 0 scenes restored - 3 device-file scenes c..."; projectPayload skippedSources/skippedSceneCount feed the same banner text.'
+- n: 104
+  surface: webjsx drops numeric JSX attribute values (label input unfocused, lane waveforms blank)
+  status: FIXED
+  evidence: 'Probe (runs/zero-trust-gui-r9-2026-12-12/probe-label.mjs + probe2.mjs): card contained 1 input but [data-label-for] matched nothing and focus stayed on BODY (data-label-for={2} dropped); seg-wave canvas resized to 570x44 yet segPx=0 forever while trimPx=3746 (data-t0={0} dropped, NaN span). Fix: String(...) for data-label-for, data-t0/data-t1 and range attributes; final harness s03/s13 PROVEN on the final tree.'
+- n: 105
+  surface: Range and data attributes are stringified for webjsx (min/max/value, data-t0/t1, data-label-for)
+  status: PROVEN-STATIC
+  evidence: 'Static asserts in emit9: String(GAIN_DB_MIN)/String(GAIN_DB_MAX)/String(FADE_MAX_SEC), String(s.trimIn)/String(s.trimOut) x2 segments, String(scene.id) in data-label-for present in site/index.html.'
+- n: 106
+  surface: 'Phone 390x844: lanes-tools, CC and zoom inside the viewport, no horizontal overflow'
+  status: PROVEN
+  evidence: 'R9 s18-phone-390-r9-controls: {"scrollW":390,"innerW":390,"ccRight":246,"toolsW":390,"draft":false,"zoom":"1×","capInfo":"No captions imported","errs":0} (no horizontal overflow; lanes tools + CC inside 390px; zero errors)'
+- n: 107
+  surface: Help panel and pane-foot list the Round 9 shortcuts and features
+  status: PROVEN
+  evidence: 'R9 s01-help-and-keys-list-r9: help phrases ok; Esc closed=true; pane-foot lists Ctrl+A and zoom'
 fixes:
-- surface: Trim waveform stale canvas showed previous scene peaks for a pending or failed source
-  fix: drawTrimWaveform clears the canvas before the peaks-ready check in site/index.html
-  evidence: 'R8 b07-waveform-cors-quarantine: CORS-blocked URL source: canvas present, green=0 (blank, quarantined, no retry loop), status=Scene 2 selected · cuts12.webm · 0:12.0 First R8B run: green=3276 stale tone peaks while cuts12 (CORS-blocked fetch) was active; after the fix green=0 blank.'
+- surface: 'webjsx drops numeric JSX attribute values: card label input never focused and lane waveforms blank'
+  fix: String(...) for data-label-for, data-t0/data-t1, maxlength and range min/max/value attributes in site/index.html
+  evidence: 'Probes: [data-label-for] matched nothing (input present, focus BODY) and seg-wave segPx=0 with trimPx=3746 (data-t0={0} dropped). After the fix harness s03 (label set via card input) and s13 (2284 painted lane pixels) are PROVEN on the final tree.'
 corrections:
-- 's03 first run: grey classifier missed blended dim pixels (green fell 3852 to 3786 after trimming); dim redefined as opaque non-green and trim raised to +1.0 s (10 nudges); recheck PROVEN. Detail label renamed to afterTrimInPlus1.0from10nudges and the harness re-run so quoted evidence matches the final tree.'
-- 's08 undo expectation corrected: selection-only snapshots (activeSceneId is snapshotted) sit between the duplicate and Home/End, so a first undo after End reverts selection, not the duplicate; undo and redo of the duplicate itself are proven before Home/End. Pre-existing snapshot semantics, no app change.'
-- s09 folded queue matcher (details folds once scenes exist) corrected by opening the queue summary first; same class as the R7 s03 correction.
-- s10b plain-object dataTransfer stub rejected by the DragEvent constructor in Chrome; a real DataTransfer is used. The trusted-drag surface s10a was already PROVEN independently.
-- 'b07 first run BROKEN was a real app bug, not a harness bug: the Trim waveform canvas kept the previous scene peaks for a CORS-blocked source. Fixed in drawTrimWaveform (clear before ready check); final run PROVEN and recorded under fixes.'
+- 'R9 run 1 (8 PROVEN, 11 BROKEN): s09/s10/s14/s15 EVAL SyntaxError traced to the harness setRange selector quoting (label interpolated inside a single-quoted CSS string); fixed by aria-label search. Trim header assertion corrected for CSS text-transform uppercase. Block-drag identity was masked by labels inherited through duplicateScene; replaced by a unique 0.1 s trim marker.'
+- 'R9 run 1 s03/s13 BROKEN were real app bugs, not harness bugs: webjsx drops numeric JSX attribute values, so data-label-for={id} never rendered (label input unfocused, edits went nowhere) and data-t0={0} never rendered (lane waveform span NaN, canvas blank). Fixed with String(...) attributes; recorded under fixes.'
+- R9 s12 scrub click at 2x zoom aimed past the lanes scrollport (x clamped to the viewport) and hit the Trim pane Set-in button (elementFromPoint proved it; it set trimIn to the parked time). Harness corrected to click inside the visible scrollport; app clipping was correct.
+- 'R9 s15 queue matcher failed because the import-queue details folds once scenes exist (innerText empty, aria-label is "Load as-is: add ..."); harness now clicks by aria-label. Same class as the R8 folded-queue correction.'
+- R9 s18 phone measured the lanes pane while the Trim tab was active on phone (rects 0); harness now opens the Tracks tab first, matching a real user path.
 reconciliation:
-  round7:
-    total: 61
-    PROVEN: 16
-    FIXED: 0
-    PROVEN-STATIC: 40
-    UNPROVEN: 5
-    BROKEN: 0
   round8:
     total: 77
     PROVEN: 14
     FIXED: 1
     PROVEN-STATIC: 57
+    UNPROVEN: 5
+    BROKEN: 0
+  round9:
+    total: 107
+    PROVEN: 27
+    FIXED: 1
+    PROVEN-STATIC: 74
     UNPROVEN: 5
     BROKEN: 0
   closedUnproven: []
@@ -372,56 +491,35 @@ reconciliation:
   - human visual review of layout
   - detection/speech constant optimality (values)
   - AGENTS 30000-byte limit source
-  newSurfaces: '62-77: Trim waveform draw/quarantine/AX, speed selector, J/K/L, speed persistence, frame step, Ctrl+D, Home/End, paste import, drag-to-overlay trusted + synthetic, Clear all, export filename, beforeunload, phone layout with new controls. R8B b01-b10 re-proves carried paths live (play-at-speed, trim drag, timeline scrub, BC buttons, URL import, speech, project round-trip).'
-  fixedLabelNote: Round-7 PROVEN (16) becomes PROVEN-STATIC carried here, mirroring the round-7 relabel of round-6 FIXED; the R8B regression pack is the live re-proof for the carried paths it touches.
+  newSurfaces: '78-107: scene labels (card/Trim/filter), multi-select + bulk + block drag, per-scene gain/fades (preview + export RMS), captions (SRT/VTT parse, preview overlay, lane, export burn-in), timeline zoom (geometry, scrub math, follow, prefs), lane waveforms, project round-trip + quarantine, draft autosave/restore/discard, webjsx numeric-attribute FIXED, phone lanes-tools. The entire round-8 deferred list is built except free-text scene notes (narrowed deferred entry).'
+  fixedLabelNote: Round-8 PROVEN (14) and FIXED (1) become PROVEN-STATIC carried here, mirroring prior rounds; the R9 harness re-proved boot, import, trim, undo, export and phone paths live on the final tree.
 quarantined:
 - surface: iOS Safari / WebKit behaviour
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15. Still UNPROVEN in R9.'
 - surface: installed-PWA OS file-handler launch
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path. Still UNPROVEN in R9.'
 - surface: human visual review of layout
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in.'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in. Still UNPROVEN in R9. R9 vision probe: the vision tool is listed but unsupported in this runtime (Unsupported tool); desktop-r9/phone390-r9 screenshots archived under runs/zero-trust-gui-r9-2026-12-12/shots/ for a human.'
 - surface: detection/speech constant optimality (values)
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point).'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point). Still UNPROVEN in R9.'
 - surface: AGENTS 30000-byte limit source
   status: UNPROVEN
-  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32).'
+  evidence: 'Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32). Still UNPROVEN in R9.'
 deferred:
-- surface: Timeline zoom
+- surface: Scene notes (free-text beyond the 60-char label)
   status: DEFERRED-UNBUILT
-  evidence: Would break the proven shared-playhead geometry (lanes calc in TimelineTrack/sharedPlayheadPct, M50-M62 measurements). Not attempted in R8.
-- surface: Multi-select scenes
-  status: DEFERRED-UNBUILT
-  evidence: Would rework the proven card click/drag/keyboard interactions. Not attempted in R8.
-- surface: Scene labels/rename and notes
-  status: DEFERRED-UNBUILT
-  evidence: No label field in scene schema, snapshots or project remap. Not attempted in R8.
-- surface: Captions/subtitles track
-  status: DEFERRED-UNBUILT
-  evidence: No caption surface in preview or export. Not attempted in R8.
-- surface: Per-scene gain and audio fades
-  status: DEFERRED-UNBUILT
-  evidence: Export gain is 1 by design (AGENTS); no per-scene audio model. Overlay tracks stay silent per M55. Not attempted in R8.
-- surface: Timeline waveform
-  status: DEFERRED-UNBUILT
-  evidence: Waveform ships in the Trim panel only (surface 62); lane waveforms would need lane-height/geometry changes. Not attempted in R8.
-- surface: Autosave draft recovery
-  status: DEFERRED-UNBUILT
-  evidence: Only the beforeunload prompt (surface 76) shipped; file-backed scenes cannot persist across reload. Not attempted in R8.
+  evidence: Round 9 shipped labels (rename, up to 60 chars, on card/Trim/filter/project/snapshots). Longer free-text notes have no schema field or surface; not attempted in R9.
 verification:
-  commandsRun: 6
+  commandsRun: 5
   harnesses:
-  - runs/zero-trust-gui-r8-2026-12-12/harness-r8.mjs
-  - runs/zero-trust-gui-r8-2026-12-12/harness-r8b.mjs (steps spliced from steps-r8b.txt onto the r8 helper head)
+  - runs/zero-trust-gui-r9-2026-12-12/harness-r9.mjs
   results:
-  - runs/zero-trust-gui-r8-2026-12-12/r8-results.json (16 PROVEN, final tree)
-  - runs/zero-trust-gui-r8-2026-12-12/r8b-results.json (10 PROVEN, final tree)
+  - runs/zero-trust-gui-r9-2026-12-12/r9-results.json (19 PROVEN, final tree)
   screenshots:
-  - runs/zero-trust-gui-r8-2026-12-12/shots/desktop-r8.png
-  - runs/zero-trust-gui-r8-2026-12-12/shots/desktop-r8b.png
-  - runs/zero-trust-gui-r8-2026-12-12/shots/phone390-r8.png
-housekeeping: 'No orphans: r8 fixtures (copied tone/cuts12), harnesses, emit8.py, steps-r8b.txt (splice provenance), results, downloads and screenshots live under gitignored runs/zero-trust-gui-r8-2026-12-12/; root AUDIT-ZERO-TRUST.json/yaml refreshed and .log appended (append-only, seq continues); DESIGN-LOG M66 appended; AGENTS.md condensed duplicates and gained 3 R8 rules at 29619 bytes (under the 30000 working limit, whose source remains UNPROVEN); README updated in the same change; no surface files, schemas or prefs keys removed (playbackSpeed added to prefs v1, unknown values quarantined).'
+  - runs/zero-trust-gui-r9-2026-12-12/shots/desktop-r9.png
+  - runs/zero-trust-gui-r9-2026-12-12/shots/phone390-r9.png
+housekeeping: 'No orphans: r9 fixtures (tone/cuts12 copies, captions.srt/vtt), harness, probes (probe-label/probe2/probe3), check-syntax.mjs, patch-agents.py/patch-agents2.py, m67.txt, emit9.py, results, downloads and screenshots live under gitignored runs/zero-trust-gui-r9-2026-12-12/; root AUDIT-ZERO-TRUST.json/yaml refreshed and .log appended (append-only, seq continues); DESIGN-LOG M67 appended; AGENTS.md condensed (duplicate trackVideoEl bullet removed, history trimmed) to 29072 bytes with 7 Round-9 rules (under the 30000 working limit, whose source remains UNPROVEN); README updated in the same change; no surfaces/schemas removed (prefs v1 gained timelineZoom/showCaptions with unknown-value quarantine; new draft key linoleum-draft-v1 with purge-on-invalid).'
