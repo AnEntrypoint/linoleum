@@ -78,7 +78,7 @@
   .bc-clip .bc-num{font-size:12px;font-weight:700;color:var(--sub);min-width:12px;}
   .bc-clip button{min-height:44px;min-width:44px;padding:0 8px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .timeline-wrap{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;}
-  .timeline{position:relative;height:36px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
+  .timeline{position:relative;height:44px;background:var(--panel2);border-radius:4px;overflow:visible;display:flex;}
   .timeline .seg{height:100%;box-shadow:inset -1px 0 0 var(--bg);box-sizing:border-box;}
   .timeline .seg:last-child{box-shadow:none;}
   .timeline .seg.disabled{opacity:.25;}
@@ -162,7 +162,7 @@
   .tab-main{white-space:nowrap;}
   .tab-sub{font-size:12px;font-weight:600;color:var(--accent-ink);white-space:nowrap;}
   .mode-keys b{color:var(--text);font-weight:600;}
-.mode-help summary{font-size:12px;color:var(--sub);cursor:pointer;padding:4px 0;}
+.mode-help summary{font-size:12px;color:var(--sub);cursor:pointer;padding:12px 0;min-height:44px;box-sizing:border-box;}
 .mode-help[open] .mode-keys{margin-top:6px;}
   .queue-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-size:12px;color:var(--sub);}
   .queue-all{display:flex;flex-wrap:wrap;align-items:center;gap:4px;}
@@ -171,7 +171,7 @@
   .queue-name{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
   .queue-modes{display:flex;flex-wrap:wrap;gap:4px;}
   .queue-files{font-size:12px;}
-  .queue-files summary{font-size:12px;color:var(--sub);cursor:pointer;}
+  .queue-files summary{font-size:12px;color:var(--sub);cursor:pointer;min-height:44px;padding:12px 0;box-sizing:border-box;}
   .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
   .mode-btn:hover{border-color:var(--accent);}
   @media (min-width:720px){
@@ -221,7 +221,7 @@
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
   @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
-@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
+@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.handle,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
 <body>
@@ -276,6 +276,9 @@ const state = {
   sceneFilter: "",
   dragOverId: null,
   clipPreviewSceneId: null,
+  dragOverPage: false,
+  exportCuts: {},
+  exportCancelRequested: false,
 
   tracksBC: {
     B: { scenes: [], order: [] },
@@ -388,6 +391,8 @@ function clipChange(from, to) {
 }
 function undo() {
   if (!canUndo()) return;
+  if (exportEditBlocked()) return;
+
   const left = history[historyIndex];
   historyIndex--;
   applyHistorySnapshot(history[historyIndex]);
@@ -396,6 +401,8 @@ function undo() {
 }
 function redo() {
   if (!canRedo()) return;
+  if (exportEditBlocked()) return;
+
   const before = history[historyIndex];
   historyIndex++;
   applyHistorySnapshot(history[historyIndex]);
@@ -804,6 +811,7 @@ const VIDEO_EXTENSIONS = /[.](mp4|webm|mov|m4v|ogv|ogg|mkv|avi|3gp)$/i;
 function isVideoFile(file) {
   if (!file) return false;
   if (typeof file.type === "string" && file.type.startsWith("video/")) return true;
+  if (file.type) return false;
   return VIDEO_EXTENSIONS.test(file.name || "");
 }
 function isKnownImportMode(mode) {
@@ -883,6 +891,11 @@ function dropImport(itemId) {
 }
 
 function applyImports(mode, itemIds = null) {
+  if (state.exporting) {
+    state.status = "Error: finish the export before adding files";
+    render();
+    return;
+  }
   const ids = itemIds || state.importQueue.map(i => i.id);
   ids.forEach(id => resolvePendingImport(id, mode));
 }
@@ -939,6 +952,7 @@ function enabledOrderedScenes() {
 }
 
 function moveScene(dragId, dropId) {
+  if (exportEditBlocked()) return;
   if (dragId === dropId) return;
   const order = state.order.slice();
   const from = order.indexOf(dragId);
@@ -968,6 +982,7 @@ function getSceneBC(trackId, id) {
 }
 
 function moveSceneBC(trackId, dragId, dropId) {
+  if (exportEditBlocked()) return;
   const t = trackBCState(trackId);
   if (!t || dragId === dropId) return;
   const order = t.order.slice();
@@ -983,6 +998,7 @@ function moveSceneBC(trackId, dragId, dropId) {
 }
 
 function moveSceneBCByOffset(trackId, id, delta) {
+  if (exportEditBlocked()) return;
   const t = trackBCState(trackId);
   if (!t) return;
   const from = t.order.indexOf(id);
@@ -996,6 +1012,7 @@ function moveSceneBCByOffset(trackId, id, delta) {
 }
 
 function toggleSceneBC(trackId, id) {
+  if (exportEditBlocked()) return;
   const s = getSceneBC(trackId, id);
   if (!s) return;
   s.enabled = !s.enabled;
@@ -1006,6 +1023,7 @@ function toggleSceneBC(trackId, id) {
 }
 
 function removeSceneBC(trackId, id) {
+  if (exportEditBlocked()) return;
   const t = trackBCState(trackId);
   if (!t) return;
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
@@ -1018,6 +1036,7 @@ function removeSceneBC(trackId, id) {
 }
 
 function copySceneToTrack(sceneId, trackId) {
+  if (exportEditBlocked()) return;
   const source = getScene(sceneId);
   const t = trackBCState(trackId);
   if (!source || !t) return;
@@ -1041,6 +1060,7 @@ function copySceneToTrack(sceneId, trackId) {
 }
 
 function toggleScene(id) {
+  if (exportEditBlocked()) return;
   const s = getScene(id);
   if (!s) return;
   s.enabled = !s.enabled;
@@ -1050,6 +1070,7 @@ function toggleScene(id) {
 }
 
 function removeScene(id) {
+  if (exportEditBlocked()) return;
   const pos = state.order.indexOf(id) + 1;
   const scene = getScene(id);
   state.scenes = state.scenes.filter(s => s.id !== id);
@@ -1532,6 +1553,7 @@ function speechAndSilenceRanges(regions, rangeStart, rangeEnd) {
 }
 
 async function speechSplitEdit(sceneIds = null) {
+  if (exportEditBlocked()) return;
   const scenesToProcess = sceneIds
     ? orderedScenes().filter(s => sceneIds.includes(s.id) && s.enabled)
     : orderedScenes().filter(s => s.enabled);
@@ -1712,11 +1734,26 @@ function waitForClockToMove(el, from, timeoutMs) {
   });
 }
 
+function exportEditBlocked() {
+  if (!state.exporting) return false;
+  state.status = "Error: finish the export before editing scenes";
+  render();
+  return true;
+}
+
+function cancelExport() {
+  if (!state.exporting || state.exportCancelRequested) return;
+  state.exportCancelRequested = true;
+  state.status = "Cancelling export…";
+  render();
+}
+
 async function exportVideo() {
   const list = enabledOrderedScenes();
   if (!list.length || state.exporting) return;
 
   state.exportCuts = {};
+  state.exportCancelRequested = false;
   state.exporting = true;
   state.exportProgress = 0;
   state.status = `Rendering video: 0%`;
@@ -1804,6 +1841,7 @@ async function exportVideo() {
     let lastDrawAt = -Infinity;
 
     for (const scene of list) {
+      if (state.exportCancelRequested) break;
       const src = sourceFor(scene);
       if (!src) continue;
       if (recording) {
@@ -1830,6 +1868,7 @@ async function exportVideo() {
       const clockBefore = exportVideoEl.currentTime;
       await exportVideoEl.play();
       await waitForClockToMove(exportVideoEl, clockBefore, 5000);
+      if (state.exportCancelRequested) break;
       if (recording) {
         recorder.resume();
       } else {
@@ -1865,6 +1904,7 @@ async function exportVideo() {
         setTimeout(endScene, Math.max(0, sceneDeadline - performance.now()));
         cancelWatch = watchSceneBoundary(exportVideoEl, scene, {
           onFrame: async () => {
+            if (state.exportCancelRequested) { endScene(); return; }
             if (performance.now() - lastDrawAt < EXPORT_DRAW_INTERVAL_MS) return;
             lastDrawAt = performance.now();
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
@@ -1895,6 +1935,14 @@ async function exportVideo() {
     audioCtx.close();
   }
 
+  if (state.exportCancelRequested) {
+    state.exporting = false;
+    state.exportProgress = 0;
+    state.status = "Export cancelled — no file was downloaded";
+    state.exportCuts = cuts;
+    render();
+    return;
+  }
   if (exportError) {
     state.exporting = false;
     state.exportProgress = 0;
@@ -1938,7 +1986,7 @@ async function exportVideo() {
     render();
     return;
   }
-  const tieNumbers = worst ? cutList.filter(s => cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2)).map(s => orderedScenes().indexOf(s) + 1) : [];
+  const tieNumbers = worst ? cutList.filter(s => cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2)).map(s => list.indexOf(s) + 1) : [];
   const tieText = tieNumbers.length > 2 ? `${tieNumbers.length} scenes` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
   state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on ${tieText}.` : edited;
   state.exportCuts = cuts;
@@ -1962,6 +2010,7 @@ function drawScrubPreview() {
 }
 
 function beginTrimDrag(handle, sceneId) {
+  if (exportEditBlocked()) return;
   stopClipPreview();
   state.trimDragHandle = handle;
   const scene = getScene(sceneId);
@@ -2053,6 +2102,7 @@ function parkedOnScene(scene) {
 }
 
 function setTrimPoint(sceneId, edge) {
+  if (exportEditBlocked()) return;
   const s = getScene(sceneId);
   const mainVideo = mainVideoEl();
   if (!s || !mainVideo || !parkedOnScene(s) || state.isPlaying) return;
@@ -2074,6 +2124,7 @@ function trimHandleKeydown(e, sceneId, edge) {
 }
 
 function nudgeTrimPoint(sceneId, edge, delta) {
+  if (exportEditBlocked()) return;
   const s = getScene(sceneId);
   if (!s) return;
   if (edge === "in") s.trimIn = Math.max(s.start, Math.min(s.trimIn + delta, s.trimOut - MIN_TRIM_STEP));
@@ -2085,6 +2136,7 @@ function nudgeTrimPoint(sceneId, edge, delta) {
 }
 
 function resetTrim(sceneId) {
+  if (exportEditBlocked()) return;
   const s = getScene(sceneId);
   if (!s) return;
   s.trimIn = s.start; s.trimOut = s.end;
@@ -2094,6 +2146,7 @@ function resetTrim(sceneId) {
 }
 
 function setSceneFit(sceneId, fit) {
+  if (exportEditBlocked()) return;
   const s = getScene(sceneId);
   if (!s) return;
   if (["cover", "contain", "fill"].indexOf(fit) < 0) {
@@ -2122,6 +2175,7 @@ function parseTimeText(text) {
   return null;
 }
 function setTrimPointFromText(sceneId, edge, text) {
+  if (exportEditBlocked()) return false;
   const s = getScene(sceneId);
   if (!s) return false;
   const value = parseTimeText(text);
@@ -2244,6 +2298,7 @@ async function previewClip(sceneId) {
   render();
 }
 function duplicateScene(id) {
+  if (exportEditBlocked()) return;
   const idx = state.scenes.findIndex(s2 => s2.id === id);
   if (idx < 0) return;
   const copy = { ...state.scenes[idx], id: nextId(), enabled: true };
@@ -2255,6 +2310,7 @@ function duplicateScene(id) {
   render();
 }
 function splitSceneAtPlayhead(id) {
+  if (exportEditBlocked()) return;
   const s = getScene(id);
   const v = mainVideoEl();
   if (!s || !v || !parkedOnScene(s)) {
@@ -2279,6 +2335,7 @@ function splitSceneAtPlayhead(id) {
   render();
 }
 function setAllScenesEnabled(enabled) {
+  if (exportEditBlocked()) return;
   const list = orderedScenes();
   if (!list.length) return;
   for (const s of list) s.enabled = enabled;
@@ -2286,6 +2343,7 @@ function setAllScenesEnabled(enabled) {
   render();
 }
 function removeScenesWhere(predicate, label) {
+  if (exportEditBlocked()) return;
   const removed = state.scenes.filter(predicate);
   if (!removed.length) {
     state.status = "No " + label + " to remove";
@@ -2413,7 +2471,7 @@ function projectPayload() {
   const sourceIdMap = {};
   const sources = [];
   for (const src of state.sources) {
-    if (!/^https?:\/\//i.test(src.url)) { skippedSources.push(src.name || src.url); continue; }
+    if (!validVideoUrl(src.url)) { skippedSources.push(src.name || src.url); continue; }
     const nid = nextId();
     sourceIdMap[src.id] = nid;
     sources.push({ id: nid, url: src.url, name: src.name, width: src.width || null, height: src.height || null });
@@ -2450,6 +2508,11 @@ function projectPayload() {
   };
 }
 function saveProject() {
+  if (!state.scenes.length && !state.sources.length) {
+    state.status = "Nothing to save yet — add a clip first";
+    render();
+    return;
+  }
   const built = projectPayload();
   const blob = new Blob([JSON.stringify(built.payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -2463,6 +2526,7 @@ function saveProject() {
 }
 async function loadProjectFile(file) {
   if (!file) return;
+  if (exportEditBlocked()) return;
   let data;
   try { data = JSON.parse(await file.text()); } catch (e) {
     state.status = "Error: " + file.name + " is not valid JSON — nothing changed";
@@ -2478,7 +2542,7 @@ async function loadProjectFile(file) {
   const sourceIdMap = {};
   const newSources = [];
   for (const src of Array.isArray(data.sources) ? data.sources : []) {
-    if (!src || src.id == null || typeof src.url !== "string" || !/^https?:\/\//i.test(src.url) || sourceIdMap[src.id] != null) { skippedSources++; continue; }
+    if (!src || src.id == null || typeof src.url !== "string" || !validVideoUrl(src.url) || sourceIdMap[src.id] != null) { skippedSources++; continue; }
     const extra = {};
     if (isFinite(src.width)) extra.width = src.width;
     if (isFinite(src.height)) extra.height = src.height;
@@ -2903,7 +2967,7 @@ function ImportQueue() {
             <div class="queue-all">
               <span class="queue-all-label">Add all as</span>
               {IMPORT_MODES.map(m => (
-                <button class="mode-btn" title={m.title} aria-label={"Add all waiting files: " + m.title} onclick={() => applyImports(m.id)}>{m.short}</button>
+                <button class="mode-btn" title={m.title} aria-label={"Add all waiting files: " + m.title} disabled={state.exporting} onclick={() => applyImports(m.id)}>{m.short}</button>
               ))}
             </div>
           </div>)}
@@ -2913,9 +2977,9 @@ function ImportQueue() {
                 <div class="queue-name" title={item.name}>{item.name}</div>
                 <div class="queue-modes">
                   {IMPORT_MODES.map(m => (
-                    <button class="mode-btn" title={m.desc} aria-label={m.title + ": add " + item.name} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
+                    <button class="mode-btn" title={m.desc} aria-label={m.title + ": add " + item.name} disabled={state.exporting} onclick={() => applyImports(m.id, [item.id])}>{m.short}</button>
                   ))}
-                  <button class="mode-btn remove" title="Remove this file from the queue" aria-label={"Remove " + item.name + " from the waiting list"} onclick={() => dropImport(item.id)}>Remove</button>
+                  <button class="mode-btn remove" title="Remove this file from the queue" aria-label={"Remove " + item.name + " from the waiting list"} disabled={state.exporting} onclick={() => dropImport(item.id)}>Remove</button>
                 </div>
               </div>
             ))}
@@ -2975,6 +3039,7 @@ function App() {
           <button class="btn export" disabled={!exportReady} title={enabledCount ? "Download the edited sequence as a WebM video" : "Add and enable at least one scene to export"} aria-label={state.exporting ? "Rendering video" : "Download video"} onclick={exportVideo}>
             {state.exporting ? `Rendering… ${state.exportProgress}%` : "Download video"}
           </button>
+          {state.exporting && <button class="btn outline cancel-export" title="Stop the export and discard the partial file" aria-label="Cancel export" onclick={cancelExport}>Cancel export</button>}
         </div>
       </header>
       {state.showHelp && (
@@ -2985,6 +3050,7 @@ function App() {
             <li><kbd>Alt</kbd> + <kbd>Up</kbd> <kbd>Down</kbd> move the selected scene · <kbd>I</kbd> / <kbd>O</kbd> set in or out point at the preview</li>
             <li><kbd>M</kbd> mute or unmute · <kbd>F</kbd> fullscreen preview · <kbd>?</kbd> this help · <kbd>Esc</kbd> closes help</li>
             <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</li>
+            <li><kbd>Delete</kbd> remove the selected scene, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>S</kbd> save project (Undo restores a removed scene). The Cancel export button appears while a render is running and discards it.</li>
             <li>Timelines: focus one, then <kbd>Left</kbd> <kbd>Right</kbd> step 1 second (<kbd>Shift</kbd> 5), <kbd>Home</kbd>/<kbd>End</kbd> jump to the ends, <kbd>PgUp</kbd>/<kbd>PgDn</kbd> jump 10 seconds. Click, drag, or tap to scrub.</li>
             <li>Trim: type a time like <kbd>12.5</kbd> or <kbd>1:02.5</kbd> in the In or Out field and press <kbd>Enter</kbd>. Arrow keys on a trim handle nudge 0.1 seconds (<kbd>Shift</kbd> 1 second).</li>
             <li>How it works: drop a video or paste a URL, then choose As is, Split, or Split + speech. Drag scene cards to reorder, copy scenes onto Overlay 1 or 2, and overlays play where their source time overlaps Main.</li>
@@ -3063,6 +3129,8 @@ function render() {
   captureHistoryIfChanged();
   const tree = App();
   applyDiff(root, tree);
+  const pb = document.querySelector(".progress-bar");
+  if (pb) pb.setAttribute("aria-valuenow", String(Math.round(state.progress || 0)));
   syncActiveVideo();
   drawOverlayCanvas();
   syncScrollCues();
@@ -3103,7 +3171,7 @@ function drawOverlayCanvas() {
 
 function updateSweepProgressDOM() {
   const bar = document.querySelector(".progress-bar");
-  if (bar) bar.style.width = state.progress + "%";
+  if (bar) { bar.style.width = state.progress + "%"; bar.setAttribute("aria-valuenow", String(Math.round(state.progress || 0))); }
   const statusEl = document.querySelector(".status");
   if (statusEl) statusEl.textContent = state.status;
 }
@@ -3121,9 +3189,12 @@ function syncActiveVideo() {
 window.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
   const key = e.key.toLowerCase();
-  if (key === "z" && e.shiftKey) {
+  if (key === "s") {
+    e.preventDefault();
+    saveProject();
+  } else if (key === "z" && e.shiftKey) {
     e.preventDefault();
     redo();
   } else if (key === "z") {
@@ -3169,6 +3240,10 @@ window.addEventListener("keydown", (e) => {
     const i = list.findIndex(s => s.id === state.activeSceneId);
     const next = list[i + (e.key === "ArrowRight" ? 1 : -1)];
     if (next) selectScene(next.id);
+  } else if (e.key === "Delete") {
+    if (!current) return;
+    e.preventDefault();
+    removeScene(current.id);
   } else if (/^[ioIO]$/.test(e.key)) {
     if (!current) return;
     if (!parkedOnScene(current)) {
@@ -3206,7 +3281,7 @@ function enqueueImports(items) {
     const ok = item.file ? loadFile(item.file) : loadURL(item.url);
     if (ok) added++; else skipped++;
   }
-  if (skipped && added) {
+  if (skipped) {
     state.status = state.status + " · " + plural(skipped, "item") + " skipped";
     render();
   }
@@ -3239,11 +3314,25 @@ async function readSharedPayload() {
 
 if ("launchQueue" in window) {
   launchQueue.setConsumer(async (launchParams) => {
-    const items = [];
-    for (const handle of launchParams.files || []) {
-      items.push({ file: await handle.getFile() });
+    if (state.exporting) {
+      state.status = "Error: finish the export before adding files";
+      render();
+      return;
     }
-    enqueueImports(items);
+    const items = [];
+    let failed = 0;
+    for (const handle of launchParams.files || []) {
+      try {
+        items.push({ file: await handle.getFile() });
+      } catch (e) {
+        failed++;
+      }
+    }
+    if (items.length) enqueueImports(items);
+    if (failed) {
+      state.status = state.status + " · " + plural(failed, "launched file") + " could not be read and was skipped";
+      render();
+    }
   });
 }
 

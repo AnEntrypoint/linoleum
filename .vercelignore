@@ -5,3 +5,8 @@
 /runs/
 /.vscode/
 /.gitignore
+/AUDIT-ZERO-TRUST.json
+/AUDIT-ZERO-TRUST.log
+/GUI-AUDIT.json
+/audit-log.jsonl
+/audit-report.json
