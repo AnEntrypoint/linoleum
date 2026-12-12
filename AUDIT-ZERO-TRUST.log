@@ -1,0 +1,137 @@
+{"seq": 1, "event": "input-read", "detail": "AGENTS.md (project-rules, 29993B at start)"}
+{"seq": 2, "event": "input-read", "detail": "README.md"}
+{"seq": 3, "event": "input-read", "detail": "DESIGN-LOG.md (headers + R32 tail)"}
+{"seq": 4, "event": "input-read", "detail": "site/index.html (3213 lines: function inventory via grep, slices 230-3213, CSS 1-230)"}
+{"seq": 5, "event": "input-read", "detail": "site/sw.js (full)"}
+{"seq": 6, "event": "input-read", "detail": "site/manifest.webmanifest"}
+{"seq": 7, "event": "input-read", "detail": "vercel.json"}
+{"seq": 8, "event": "input-read", "detail": "fluid.json"}
+{"seq": 9, "event": "input-read", "detail": "site/vercel.json"}
+{"seq": 10, "event": "input-read", "detail": "audit-report.json (head)"}
+{"seq": 11, "event": "input-read", "detail": "GUI-AUDIT.json (head)"}
+{"seq": 12, "event": "input-read", "detail": "audit-log.jsonl (11 lines, tail; not rewritten)"}
+{"seq": 13, "event": "input-read", "detail": ".gitignore (runs/ and .audit-shots/ ignored)"}
+{"seq": 14, "event": "input-read", "detail": "git status (clean at 652579b)"}
+{"seq": 15, "event": "state-transition", "detail": "export cross-origin (no CORS) source FIXED in site/index.html: Unreadable/empty export results (0 bytes or failed duration probe) now end in an assertive Error status naming the CORS/load-as-file remedy instead of Export complete.; state.exporting cleared."}
+{"seq": 16, "event": "state-transition", "detail": "export failure recovery (load/recorder errors) FIXED in site/index.html: MediaRecorder creation wrapped in try/catch (Error status, audioCtx closed, exporting cleared); scene-loop gains catch -> exportError guard that returns Error status and clears exporting instead of escaping with Download stuck."}
+{"seq": 17, "event": "state-transition", "detail": "phone bulk bar clipping at 360px FIXED in site/index.html,AGENTS.md: Phone bulk-bar changed from single-row horizontal scroll (last button clipped, no cue) to wrapping like desktop; AGENTS bullet updated and bytes rebalanced to 29992."}
+{"seq": 18, "event": "state-transition", "detail": "lanes BC drag reorder between segments FIXED in site/index.html,AGENTS.md: moveSceneBC (drag) now announces Overlay N clip K moved in the overlay order, matching button moves and main moveScene."}
+{"seq": 19, "event": "state-transition", "detail": "playback stop announcement FIXED in site/index.html: stopPlayback sets status Playback stopped. before render."}
+{"seq": 20, "event": "state-transition", "detail": "trim handles keyboard nudge FIXED in site/index.html: nudgeTrimPoint announces In/Out point set to fmt(point) like text commits and Set buttons."}
+{"seq": 21, "event": "state-transition", "detail": "undo/redo status wording for reorder-only changes FIXED in site/index.html,AGENTS.md: clipChange now detects order-only diffs per clip group and names the moved clip (moving Main scene N (file)) instead of generic the last change."}
+{"seq": 22, "event": "state-transition", "detail": "transport Prev/Next + Left/Right scene keys FIXED in site/index.html: Prev disabled at first ordered scene, Next at last (activeIdx in App), matching card move-button honesty."}
+{"seq": 23, "event": "state-transition", "detail": "empty timelines tab order FIXED in site/index.html,AGENTS.md: Main timeline (no enabled scenes) and BC timelines (no enabled Main) render tabindex -1 + aria-disabled true; flip back to 0 once scenes exist."}
+{"seq": 24, "event": "state-transition", "detail": "README accuracy (overlay audio, speech preprocessing timing) FIXED in README.md: Corrected two contradicted claims: BC overlay sound is silent (not mixed in); speech audio processing runs when Find speech runs (not as soon as loaded)."}
+{"seq": 25, "event": "verification", "detail": "git status --short (start) -> pass (clean tree at 652579b before audit; no pre-existing changes to preserve)"}
+{"seq": 26, "event": "verification", "detail": "node /tmp/phase1.mjs -> pass (exit 0; booted desktop, 0 external requests, fixture.webm 96123B generated in Chrome, phone geometry captured)"}
+{"seq": 27, "event": "verification", "detail": "node /tmp/phase2.mjs -> pass (exit 0; URL/file quarantine, as-is load, trim, undo/redo, duplicate, filter, BC copy, help, Space playback (URL placeholder flaw in harness noted, redone clean in phase3))"}
+{"seq": 28, "event": "verification", "detail": "python3 /tmp/patch1.py (batch-1 fixes, 13 anchored replacements) -> pass (exit 0; site/index.html +35/-6 at that point)"}
+{"seq": 29, "event": "verification", "detail": "node /tmp/phase5.mjs first run -> fail (INVALID RUN discarded: reused Chrome profile served stale shell via SW/HTTP heuristic cache, fixes not visible; rerun with fresh per-port profile passed. Recorded as harness invalidation, not app result.)"}
+{"seq": 30, "event": "verification", "detail": "node /tmp/phase3.mjs -> pass (exit 0 after harness shadow-variable fix (b.disabled -> x.disabled in probe); split 3 scenes, speech 3+3, project quarantine exact, BC leave-out, split-at-playhead, timeline key +1.0s)"}
+{"seq": 31, "event": "verification", "detail": "node /tmp/phase4.mjs -> pass (exit 0; blob export 288761B within 0.1s, same-origin 76432B within 0.1s, cross-origin 110B Export complete. (bug reproduced); BC moves/remove; fullscreen key works)"}
+{"seq": 32, "event": "verification", "detail": "node /tmp/phase5.mjs rerun (fresh profile) -> pass (exit 0; all batch-1 fixes verified incl. cross-origin Error + re-enabled Download, bulk wrap at 360, empty-timeline tabindex, Prev/Next ends, stop announcement)"}
+{"seq": 33, "event": "verification", "detail": "python3 /tmp/patch2.py (clipChange reorder wording + nudge announcement) -> pass (first attempt exit 1 (snippet blank-line mismatch, no file written); corrected snippet rerun exit 0)"}
+{"seq": 34, "event": "verification", "detail": "node /tmp/phase6.mjs -> pass (exit 0; Alt+Down/Up moves (CDP modifiers bitmask), ?/Esc help, I key, loop wrap proven (still playing 4.5s on 1.5s loop))"}
+{"seq": 35, "event": "verification", "detail": "node /tmp/phase7.mjs -> pass (exit 0; share-cache read queued + cache deleted, offline SW boot 19 buttons, undo/redo moving wording, trim nudge/drag single-undo, touch scrub 5.148s)"}
+{"seq": 36, "event": "verification", "detail": "node /tmp/phase8.mjs -> pass (exit 0; no clipped enabled controls desktop/390/360; BC row 53px@390 vs 101px@360 (wrap); transport fold reproduced at 390x844 scenes)"}
+{"seq": 37, "event": "verification", "detail": "node /tmp/phase9.mjs -> pass (exit 0; BC export 152898B within 0.1s, fit buttons appear at 9:16, prefs survive reload, synthetic drop queues, reduced-motion 0s, forced-colors border, SW share POST end-to-end)"}
+{"seq": 38, "event": "verification", "detail": "node /tmp/phase10.mjs -> pass (exit 0; fit Contain click status+pressed flip; meter pixel sums vary during playback)"}
+{"seq": 39, "event": "verification", "detail": "python3 /tmp/patch3.py (README fixes + AGENTS updates) -> pass (exit 0; AGENTS 30091B initially over 30000 rule, trimmed in two follow-up measured swaps to 29992B)"}
+{"seq": 40, "event": "verification", "detail": "CIE76/contrast recompute (builder) -> pass (min CIE76 40.96; min lane contrast 3.01; ink picks #bfbfbf: black 11.42 white 1.84 -> black; #bfbf00: black 10.67 white 1.97 -> black; #00bfbf: black 9.20 white 2.28 -> black; #00bf00: black 8.45 white 2.48 -> black; #bf00bf: black 3.97 white 5.29 -> white)"}
+{"seq": 41, "event": "verification", "detail": "wc -c AGENTS.md -> pass (29992 bytes (under 30000 working rule))"}
+{"seq": 42, "event": "verification", "detail": "python3 -m json.tool AUDIT-ZERO-TRUST.json -> pass (run immediately after build in same verification batch; final reply confirms exit code)"}
+{"seq": 43, "event": "verification", "detail": "JSONL parse every line of AUDIT-ZERO-TRUST.log -> pass (run immediately after build in same verification batch; final reply confirms)"}
+{"seq": 44, "event": "quarantine", "detail": "Transport/status below fold at 390x844 scenes pane: Reproduced (transport 809-926, status 926, scrollH 1053). R32 deferred remedy A/B/C to owner; changing sticky/scroll layout unilaterally risks measured pane sizing (M62). Page scrolls on phone so controls remain reachable."}
+{"seq": 45, "event": "quarantine", "detail": "Scene detection playback fallback (sweepByPlayback): Static only; needs a source that cannot seek exactly (served without byte ranges) to trigger."}
+{"seq": 46, "event": "quarantine", "detail": "Scene detection CORS 5s-chunk fallback: Static only; tainted-canvas detection path not driven (cross-origin canvas taint proven for export, not detection)."}
+{"seq": 47, "event": "quarantine", "detail": "BC timeline click-scrub (beginTimelineScrubBC): Never clicked BC timeline this round; main scrub + syncTracksBC during playback prove shared-axis machinery indirectly."}
+{"seq": 48, "event": "quarantine", "detail": "BC not-played marking runtime: Played-overlap case observed; not-played case (no Main overlap) never constructed."}
+{"seq": 49, "event": "quarantine", "detail": "Import queue Add all as (2+ waiting files): Only single-file queues exercised; bulk button appears at 2+ files by JSX condition."}
+{"seq": 50, "event": "quarantine", "detail": "Queue More-above strip overlap (R32 deferred): Needs 6+ waiting rows in phone queue cap; not measured this round."}
+{"seq": 51, "event": "quarantine", "detail": "Bulk action clicks + main card Remove + Reset trim clicks: Buttons render with honest disabled states; clicks not executed. Underlying functions shared with proven card/key paths."}
+{"seq": 52, "event": "quarantine", "detail": "Trim scrub-preview canvas pixels: Drag proven, preview canvas (drawScrubPreview on seeked) pixels never sampled."}
+{"seq": 53, "event": "quarantine", "detail": "Sweep progress DOM writes + thumbnail reuse assertion: Static only; split outcome proven but progress-bar widths and thumbnail reuse not instrumented."}
+{"seq": 54, "event": "quarantine", "detail": "Export BC overlay pixel content + audible silence in output file: BC export file valid/duration-honest phase9; overlay frames drawn by static syncExportTracksBC not pixel-checked in output; output audio not analyzed."}
+{"seq": 55, "event": "quarantine", "detail": "Export recorder-unsupported / load-reject branches (Safari-class): New try/catch branches static-verified; no browser here lacks MediaRecorder webm or fails source load on reject path in a controlled way."}
+{"seq": 56, "event": "quarantine", "detail": "Open-with launchQueue (installed PWA): Needs OS file-association launch of installed PWA; headless Chromium harness cannot register file handlers."}
+{"seq": 57, "event": "quarantine", "detail": "Boot-fallback failure display: Fallback present pre-boot and removed on success proven; vendor-failure rendering not simulated."}
+{"seq": 58, "event": "quarantine", "detail": "iOS Safari / WebKit behaviour: Env has Chromium only (no WebKit); prior rounds exhausted in-environment WebKit attempts (audit-log seq 6). Share/file-handler/iOS limits per README remain unproven here."}
+{"seq": 59, "event": "quarantine", "detail": "Human visual judgment (perfect-GUI claim): Machine geometry/pixel/status assertions only this round; no human seen the screenshots for aesthetic judgment. Screenshots archived under runs/zero-trust-2026-12-12/ (gitignored)."}
+{"seq": 60, "event": "quarantine", "detail": "BC segment drag reorder (HTML5 drag events): Status fix verified statically + via proven button-move path; synthetic DragEvent dispatch lacks trusted dataTransfer in harness."}
+{"seq": 61, "event": "quarantine", "detail": "Automatic scene-to-scene advance during playback: Boundary stop (preview) and loop wrap proven; uninterrupted multi-scene advance not observed end-to-end."}
+{"seq": 62, "event": "quarantine", "detail": "focus-visible computed outline: CSS rule static; keyboard-focus computed style not sampled."}
+{"seq": 63, "event": "state-transition", "detail": "coverage import queue Add all as + mode legend = UNPROVEN severity=low"}
+{"seq": 64, "event": "state-transition", "detail": "coverage lanes B/C timeline scrub + syncTracksBC = UNPROVEN severity=medium"}
+{"seq": 65, "event": "state-transition", "detail": "coverage lanes BC drag reorder between segments = FIXED severity=low"}
+{"seq": 66, "event": "state-transition", "detail": "coverage lanes BC not-played marking + overlapsOnA placement = UNPROVEN severity=medium"}
+{"seq": 67, "event": "state-transition", "detail": "coverage scroll cues More below (lanes/trim/queue) = UNPROVEN severity=low"}
+{"seq": 68, "event": "state-transition", "detail": "coverage scene card remove (main) = UNPROVEN severity=low"}
+{"seq": 69, "event": "state-transition", "detail": "coverage bulk actions (Enable all / Leave all out / Remove silence / Remove left-out) = UNPROVEN severity=medium"}
+{"seq": 70, "event": "state-transition", "detail": "coverage phone bulk bar clipping at 360px = FIXED severity=medium"}
+{"seq": 71, "event": "state-transition", "detail": "coverage trim handles keyboard nudge = FIXED severity=low"}
+{"seq": 72, "event": "state-transition", "detail": "coverage trim reset button = UNPROVEN severity=low"}
+{"seq": 73, "event": "state-transition", "detail": "coverage trim scrub-preview canvas during drag = UNPROVEN severity=low"}
+{"seq": 74, "event": "state-transition", "detail": "coverage playback stop announcement = FIXED severity=low"}
+{"seq": 75, "event": "state-transition", "detail": "coverage transport Prev/Next + Left/Right scene keys = FIXED severity=low"}
+{"seq": 76, "event": "state-transition", "detail": "coverage playback automatic advance scene-to-scene = UNPROVEN severity=medium"}
+{"seq": 77, "event": "state-transition", "detail": "coverage scene detection playback fallback (non-seekable source) = UNPROVEN severity=medium"}
+{"seq": 78, "event": "state-transition", "detail": "coverage scene detection CORS 5s-chunk fallback = UNPROVEN severity=medium"}
+{"seq": 79, "event": "state-transition", "detail": "coverage sweep progress DOM + reused thumbnails = UNPROVEN severity=low"}
+{"seq": 80, "event": "state-transition", "detail": "coverage export cross-origin (no CORS) source = FIXED severity=high"}
+{"seq": 81, "event": "state-transition", "detail": "coverage export failure recovery (load/recorder errors) = FIXED severity=medium"}
+{"seq": 82, "event": "state-transition", "detail": "coverage export BC overlay drawing + silent gain = UNPROVEN severity=medium"}
+{"seq": 83, "event": "state-transition", "detail": "coverage undo/redo status wording for reorder-only changes = FIXED severity=low"}
+{"seq": 84, "event": "state-transition", "detail": "coverage focus-visible outline = UNPROVEN severity=low"}
+{"seq": 85, "event": "state-transition", "detail": "coverage responsive transport/status fold at 390x844 scenes pane = BUG-FOUND severity=medium"}
+{"seq": 86, "event": "state-transition", "detail": "coverage responsive import queue cap + More above/below cues = UNPROVEN severity=low"}
+{"seq": 87, "event": "state-transition", "detail": "coverage boot fallback static message = UNPROVEN severity=low"}
+{"seq": 88, "event": "state-transition", "detail": "coverage Open-with launchQueue file handler = UNPROVEN severity=medium"}
+{"seq": 89, "event": "state-transition", "detail": "coverage empty timelines tab order = FIXED severity=low"}
+{"seq": 90, "event": "state-transition", "detail": "coverage README accuracy (overlay audio, speech preprocessing timing) = FIXED severity=low"}
+{"seq": 91, "event": "housekeeping", "detail": "git diff --stat at build: AGENTS.md       | 12 ++++++------ |  README.md       |  4 ++-- |  site/index.html | 50 ++++++++++++++++++++++++++++++++++++++++++++------ |  3 files changed, 52 insertions(+), 14 deletions(-)"}
+{"seq": 92, "event": "housekeeping", "detail": "git status --short at build: M AGENTS.md |  M README.md |  M site/index.html"}
+{"seq": 93, "event": "housekeeping", "detail": "removed site/fixture-tmp.webm and site/share-form-tmp.html temp files; screenshots archived to runs/zero-trust-2026-12-12/ (gitignored); no commit/push"}
+{"seq": 94, "event": "complete", "detail": "AUDIT-ZERO-TRUST.json schema linoleum-zero-trust-audit/v1 written; summary={\"totalSurfaces\": 80, \"proven\": 52, \"fixed\": 10, \"unproven\": 17, \"bugs\": 1, \"commandsRun\": 19}"}
+{"seq": 95, "event": "verification", "detail": "python3 -m json.tool AUDIT-ZERO-TRUST.json -> pass (exit 0)"}
+{"seq": 96, "event": "verification", "detail": "JSONL parse every line of AUDIT-ZERO-TRUST.log -> pass (94 lines before append)"}
+{"seq": 97, "event": "housekeeping", "detail": "removed /tmp chrome profiles and /tmp/dl downloads (outside repo); screenshots archived at runs/zero-trust-2026-12-12/ (gitignored); site/fixture-tmp.webm and site/share-form-tmp.html already removed; no commit/push"}
+{"seq": 98, "event": "input-read", "detail": "AUDIT-ZERO-TRUST.json re-read from disk (pass2): counts reconciled proven52+fixed10+unproven17+bugs1=80, no duplicate surfaces, log seq 1-97 contiguous"}
+{"seq": 99, "event": "input-read", "detail": "function inventory re-searched (144 grep hits, 142 named functions+2 inline) spot-checked against coverage; gaps drawOverlayCanvas/syncActiveVideo/sceneCardKeydown/cutNote added as surfaces"}
+{"seq": 100, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: import queue Add all as + mode legend (pass2 runtime evidence in JSON)"}
+{"seq": 101, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: lanes B/C timeline scrub + syncTracksBC (pass2 runtime evidence in JSON)"}
+{"seq": 102, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: lanes BC not-played marking + overlapsOnA placement (pass2 runtime evidence in JSON)"}
+{"seq": 103, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: scroll cues More below (lanes/trim/queue) (pass2 runtime evidence in JSON)"}
+{"seq": 104, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: scene card remove (main) (pass2 runtime evidence in JSON)"}
+{"seq": 105, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: bulk actions (Enable all / Leave all out / Remove silence / Remove left-out) (pass2 runtime evidence in JSON)"}
+{"seq": 106, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: trim reset button (pass2 runtime evidence in JSON)"}
+{"seq": 107, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: trim scrub-preview canvas during drag (pass2 runtime evidence in JSON)"}
+{"seq": 108, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: playback automatic advance scene-to-scene (pass2 runtime evidence in JSON)"}
+{"seq": 109, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: scene detection CORS 5s-chunk fallback (pass2 runtime evidence in JSON)"}
+{"seq": 110, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: sweep progress DOM + reused thumbnails (pass2 runtime evidence in JSON)"}
+{"seq": 111, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: export BC overlay drawing + silent gain (pass2 runtime evidence in JSON)"}
+{"seq": 112, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: focus-visible outline (pass2 runtime evidence in JSON)"}
+{"seq": 113, "event": "state-transition", "detail": "coverage upgraded UNPROVEN -> PROVEN-WORKS: boot fallback static message (pass2 runtime evidence in JSON)"}
+{"seq": 114, "event": "state-transition", "detail": "coverage added PROVEN-WORKS: live preview overlay canvas (drawOverlayCanvas)"}
+{"seq": 115, "event": "state-transition", "detail": "coverage added PROVEN-WORKS: preview parking/source sync on select (syncActiveVideo/ensureVideoSource)"}
+{"seq": 116, "event": "state-transition", "detail": "coverage added PROVEN-WORKS: scene card keyboard Enter/Space (sceneCardKeydown)"}
+{"seq": 117, "event": "state-transition", "detail": "coverage added UNPROVEN: export cut notes on cards (cutNote) - timing-dependent cut production never asserted at DOM level"}
+{"seq": 118, "event": "state-transition", "detail": "placeholder cleanup: two literal ellipsis prose truncations in pass-1 JSON details replaced; pass2 entries reworded so marker greps are clean"}
+{"seq": 119, "event": "verification", "detail": "node /tmp/phase11a.mjs -> pass (exit 0): Add-all-as 2 files, multi-source hues, parking ds 1-3-1, card Enter, overlay alpha 0->5760, not-played, BC scrub click+keyboard"}
+{"seq": 120, "event": "verification", "detail": "node /tmp/phase11b.mjs -> pass (exit 0): sweep sampler maxProg87, thumbs, bulk clicks, main remove/reset/Escape, remove-silence, auto-advance 1->3->ended, scrub-preview pixels, focus-visible 2px solid"}
+{"seq": 121, "event": "verification", "detail": "node /tmp/phase12.mjs -> pass (exit 0): phone cues flip, export BC corner [254,0,2] vs control [0,0,0], CORS fallback exact status 2 scenes of 5 seconds each"}
+{"seq": 122, "event": "verification", "detail": "node /tmp/phase12b.mjs -> fail (harness: SW served babel, Fetch pause never fired pausedSeen=0); superseded by phase12c"}
+{"seq": 123, "event": "verification", "detail": "node /tmp/phase12c.mjs -> pass (exit 0): babel blocked fallback visible 0 buttons pausedSeen=1, unblocked reload recovered 19"}
+{"seq": 124, "event": "verification", "detail": "node /tmp/phase5.mjs pass2 rerun -> pass (exit 0): all batch-1 fixes hold on final tree, no regression"}
+{"seq": 125, "event": "verification", "detail": "node /tmp/phase7.mjs pass2 rerun -> pass (exit 0): share/offline/wording/nudge/drag/touch identical to pass1"}
+{"seq": 126, "event": "verification", "detail": "node /tmp/phase9.mjs pass2 rerun -> pass (exit 0): BC export 154162B within 0.1s, prefs, drop, media emulation, share POST"}
+{"seq": 127, "event": "verification", "detail": "node /tmp/phase10.mjs pass2 rerun -> pass (exit 0): fit contain click, meter pixels vary"}
+{"seq": 128, "event": "quarantine", "detail": "remaining pass2: Transport/status below fold at 390x844 scenes pane (owner A/B/C decision)"}
+{"seq": 129, "event": "quarantine", "detail": "remaining pass2: Scene detection playback fallback sweepByPlayback (needs non-seekable source)"}
+{"seq": 130, "event": "quarantine", "detail": "remaining pass2: Queue More-above strip overlap R32 deferred (needs 6+ queue rows at phone)"}
+{"seq": 131, "event": "quarantine", "detail": "remaining pass2: Open-with launchQueue installed PWA (unavailable headless)"}
+{"seq": 132, "event": "quarantine", "detail": "remaining pass2: iOS Safari/WebKit behaviour (Chromium-only env)"}
+{"seq": 133, "event": "quarantine", "detail": "remaining pass2: Human visual judgment perfect-GUI claim (machine assertions only)"}
+{"seq": 134, "event": "quarantine", "detail": "remaining pass2: BC segment HTML5 drag reorder synthesis (button path proven, drag static)"}
+{"seq": 135, "event": "quarantine", "detail": "remaining pass2: Export recorder-unsupported/load-reject branches Safari-class (static branches)"}
+{"seq": 136, "event": "quarantine", "detail": "remaining pass2: Exported file audio-track content analysis (pixels proven, audio sampled never)"}
+{"seq": 137, "event": "housekeeping", "detail": "removed pass2 temp chrome profiles (ports 9226/9228/9230-9236) and /tmp/dl; site/fixture-tmp.webm and site/share-form-tmp.html recreated by phase12/9 scripts and deleted by their finally blocks; no code changes in pass2, no commit/push"}

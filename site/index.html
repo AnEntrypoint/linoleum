@@ -220,7 +220,7 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar>*{flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -374,6 +374,14 @@ function clipChange(from, to) {
       const noun = !a ? "adding" : !b ? "removing" : "a change to";
       const pos = (b ? gt[g][2] : gf[g][2]).indexOf(id) + 1;
       return `${noun} ${gt[g][0]} ${pos} (${sceneFileName(b || a)})`;
+    }
+  }
+  for (let g = 0; g < gf.length; g++) {
+    if (JSON.stringify(gf[g][2]) === JSON.stringify(gt[g][2])) continue;
+    for (let p = 0; p < gt[g][2].length; p++) {
+      if (gf[g][2][p] === gt[g][2][p]) continue;
+      const moved = gt[g][1].find((s) => s.id === gt[g][2][p]);
+      return "moving " + gt[g][0] + " " + (p + 1) + " (" + sceneFileName(moved) + ")";
     }
   }
   return "the last change";
@@ -957,6 +965,8 @@ function moveSceneBC(trackId, dragId, dropId) {
   order.splice(from, 1);
   order.splice(to, 0, dragId);
   t.order = order;
+  const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
+  state.status = label + " clip " + (order.indexOf(dragId) + 1) + " — moved in the overlay order";
   render();
 }
 
@@ -1342,6 +1352,7 @@ function stopPlayback() {
   stopClipPreview();
   state.isPlaying = false;
   state.playingIndex = -1;
+  state.status = "Playback stopped.";
   if (cancelBoundaryWatch) { cancelBoundaryWatch(); cancelBoundaryWatch = null; }
   const mainVideo = mainVideoEl();
   if (mainVideo) mainVideo.pause();
@@ -1752,7 +1763,16 @@ async function exportVideo() {
     "video/webm",
   ].find(t => MediaRecorder.isTypeSupported(t)) || "video/webm";
 
-  const recorder = new MediaRecorder(mixedStream, { mimeType, videoBitsPerSecond: 6_000_000 });
+  let recorder;
+  try {
+    recorder = new MediaRecorder(mixedStream, { mimeType, videoBitsPerSecond: 6_000_000 });
+  } catch (e) {
+    audioCtx.close();
+    state.exporting = false;
+    state.status = "Error: this browser cannot record the export — " + e.message;
+    render();
+    return;
+  }
   const chunks = [];
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
 
@@ -1763,6 +1783,7 @@ async function exportVideo() {
   let lastSceneTarget = 0;
   const cuts = {};
   let recording = false;
+  let exportError = null;
 
   try {
     let totalDur = 0;
@@ -1851,6 +1872,8 @@ async function exportVideo() {
 
       elapsed += sceneDur;
     }
+  } catch (err) {
+    exportError = err;
   } finally {
     if (recording) {
       recorder.stop();
@@ -1860,6 +1883,13 @@ async function exportVideo() {
     audioCtx.close();
   }
 
+  if (exportError) {
+    state.exporting = false;
+    state.exportProgress = 0;
+    state.status = "Error: export stopped — " + exportError.message;
+    render();
+    return;
+  }
   const blob = new Blob(chunks, { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -1890,6 +1920,12 @@ async function exportVideo() {
   const edited = fileSeconds != null
     ? `File is ${fmtLong(fileSeconds)} long; the edit is ${fmtLong(editSeconds)}, ${Math.abs(fileSeconds - editSeconds) <= 0.1 ? "within 0.1 s" : `${(fileSeconds - editSeconds).toFixed(2)} s off`}.`
     : "Export complete.";
+  if (!blob.size || fileSeconds == null) {
+    state.status = "Error: the exported file is unreadable (" + blob.size + " bytes) — a link source served without CORS access cannot be recorded; load it as a file instead";
+    state.exportCuts = cuts;
+    render();
+    return;
+  }
   const tieNumbers = worst ? cutList.filter(s => cuts[s.id].toFixed(2) === cuts[worst.id].toFixed(2)).map(s => orderedScenes().indexOf(s) + 1) : [];
   const tieText = tieNumbers.length > 2 ? `${tieNumbers.length} scenes` : tieNumbers.length === 2 ? `scenes ${tieNumbers[0]} and ${tieNumbers[1]}` : `scene ${tieNumbers[0]}`;
   state.status = worst ? `${edited} ${cutList.length} shortened; largest planned cut ${cuts[worst.id].toFixed(2)} s on ${tieText}.` : edited;
@@ -2032,6 +2068,7 @@ function nudgeTrimPoint(sceneId, edge, delta) {
   else s.trimOut = Math.min(s.end, Math.max(s.trimOut + delta, s.trimIn + MIN_TRIM_STEP));
   const mainVideo = mainVideoEl();
   if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = edge === "in" ? s.trimIn : s.trimOut;
+  state.status = (edge === "in" ? "In" : "Out") + " point set to " + fmt(edge === "in" ? s.trimIn : s.trimOut);
   render();
 }
 
@@ -2548,7 +2585,7 @@ function Timeline() {
 
   return (
     <div class="timeline-wrap">
-      <div class="timeline" role="slider" tabindex="0" aria-label="Main timeline" aria-valuemin="0" aria-valuemax={total.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(total)} title="Click or drag to scrub. Focus, then arrow keys step 1 second (Shift 5), Home and End jump to the ends" onmousedown={beginTimelineScrub} ontouchstart={(e) => beginTimelineScrub(e)} onkeydown={timelineKeydown}>
+      <div class="timeline" role="slider" tabindex={list.some(s => s.enabled) ? "0" : "-1"} aria-disabled={list.some(s => s.enabled) ? "false" : "true"} aria-label="Main timeline" aria-valuemin="0" aria-valuemax={total.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(total)} title="Click or drag to scrub. Focus, then arrow keys step 1 second (Shift 5), Home and End jump to the ends" onmousedown={beginTimelineScrub} ontouchstart={(e) => beginTimelineScrub(e)} onkeydown={timelineKeydown}>
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
@@ -2617,7 +2654,7 @@ function TimelineTrack(trackId) {
     <div class="track-row">
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}<span class="track-note">silent</span>{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
       <div class="timeline-wrap">
-        <div class="timeline timeline-bc" role="slider" tabindex="0" aria-label={(trackId === "B" ? "Overlay 1" : "Overlay 2") + " timeline, shared sequence position"} aria-valuemin="0" aria-valuemax={totalA.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(totalA)} title="Click or drag to preview overlays at that point. Focus, then arrow keys step" onmousedown={(e) => beginTimelineScrubBC(e, trackId)} ontouchstart={(e) => beginTimelineScrubBC(e, trackId)} onkeydown={timelineBCKeydown}>
+        <div class="timeline timeline-bc" role="slider" tabindex={enabledOrderedScenes().length ? "0" : "-1"} aria-disabled={enabledOrderedScenes().length ? "false" : "true"} aria-label={(trackId === "B" ? "Overlay 1" : "Overlay 2") + " timeline, shared sequence position"} aria-valuemin="0" aria-valuemax={totalA.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(totalA)} title="Click or drag to preview overlays at that point. Focus, then arrow keys step" onmousedown={(e) => beginTimelineScrubBC(e, trackId)} ontouchstart={(e) => beginTimelineScrubBC(e, trackId)} onkeydown={timelineBCKeydown}>
           {placed.flatMap(({ s, spans }) => spans.map((p) => (
             <div
               class="seg seg-bc"
@@ -2886,6 +2923,7 @@ function ImportQueue() {
 function App() {
   const list = orderedScenes();
   const enabledCount = list.filter(s => s.enabled).length;
+  const activeIdx = list.findIndex(s => s.id === state.activeSceneId);
   const exportReady = enabledCount > 0 && !state.exporting && !state.speechScanning;
 
   return (
@@ -2973,11 +3011,11 @@ function App() {
             {!state.scenes.length && <div class="empty-hint">Load a video to begin. Each import asks how to add it, and the scenes appear in the stack.<br /><button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>Choose files</button></div>}
           </div>
           <div class="transport">
-            <button class="transport-btn" disabled={!list.length} title="Previous scene (Left arrow)" aria-label="Previous scene" onclick={() => selectAdjacentScene(-1)}>Prev</button>
+            <button class="transport-btn" disabled={!list.length || activeIdx === 0} title="Previous scene (Left arrow)" aria-label="Previous scene" onclick={() => selectAdjacentScene(-1)}>Prev</button>
             <button class={`play-btn ${state.isPlaying ? "" : "play"}`} disabled={!enabledCount && !state.isPlaying} onclick={togglePlay} title={state.isPlaying ? "Stop (Space)" : enabledCount ? "Play sequence (Space)" : "Add and enable a scene to play"} aria-label={state.isPlaying ? "Stop" : "Play sequence"}>
               {state.isPlaying ? "■" : "▶"}
             </button>
-            <button class="transport-btn" disabled={!list.length} title="Next scene (Right arrow)" aria-label="Next scene" onclick={() => selectAdjacentScene(1)}>Next</button>
+            <button class="transport-btn" disabled={!list.length || activeIdx === list.length - 1} title="Next scene (Right arrow)" aria-label="Next scene" onclick={() => selectAdjacentScene(1)}>Next</button>
             <span class="transport-time">{fmt(sequenceTimeNow().now)} / {fmt(sequenceTimeNow().total)}</span>
             <button class="transport-btn" aria-pressed={state.muted ? "true" : "false"} title="Mute or unmute the preview (M)" aria-label={state.muted ? "Unmute preview sound" : "Mute preview sound"} onclick={toggleMute}>{state.muted ? "Unmute" : "Mute"}</button>
             <button class="transport-btn" aria-pressed={state.loopPlay ? "true" : "false"} title="Repeat the sequence when it ends" aria-label="Loop playback" onclick={toggleLoop}>Loop</button>

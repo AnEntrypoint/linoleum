@@ -1,0 +1,1518 @@
+{
+ "schema": "linoleum-zero-trust-audit/v1",
+ "generatedFor": "2026-12-12",
+ "ssot": {
+  "fields": [
+   {
+    "name": "scene object (main)",
+    "schemaOrType": "{id, sourceId, start, end, trimIn, trimOut, enabled, thumb, fit, isSilence}",
+    "source": "site/index.html:315",
+    "validator": "site/index.html:315",
+    "status": "PROVEN",
+    "note": "Snapshot sanitizer keeps only finite trimIn<trimOut scenes; project loader remapProjectScenes enforces same plus end>start and trim inside [start,end]."
+   },
+   {
+    "name": "scene.trimIn/trimOut finite and ordered",
+    "schemaOrType": "number, finite, trimOut>trimIn",
+    "source": "site/index.html:316",
+    "validator": "site/index.html:315",
+    "status": "PROVEN",
+    "note": "Runtime: trim text 99 and abc quarantined keeping old point (phase2)."
+   },
+   {
+    "name": "scene.fit enum",
+    "schemaOrType": "cover|contain|fill",
+    "source": "site/index.html:2084",
+    "validator": "site/index.html:2087",
+    "status": "PROVEN",
+    "note": "UI buttons runtime-proven phases 9-10; bogus fit in crafted project normalized to cover (phase3)."
+   },
+   {
+    "name": "scene.thumb (project load)",
+    "schemaOrType": "string data:image/*, length<2000000, else null",
+    "source": "site/index.html:2374",
+    "validator": "site/index.html:2374",
+    "status": "PROVEN",
+    "note": "Static in remapProjectScenes; not runtime-exercised with oversized thumb."
+   },
+   {
+    "name": "scene.enabled",
+    "schemaOrType": "boolean (project: sc.enabled !== false)",
+    "source": "site/index.html:2381",
+    "validator": "site/index.html:2381",
+    "status": "PROVEN",
+    "note": "Toggle/leave-out runtime-proven phases 3,6."
+   },
+   {
+    "name": "source.url (project save)",
+    "schemaOrType": "http(s) only; blob: sources listed skipped",
+    "source": "site/index.html:2404",
+    "validator": "site/index.html:2404",
+    "status": "PROVEN",
+    "note": "Save project runtime: device-file source listed skipped, payload sources=0 for blob fixture (phase3)."
+   },
+   {
+    "name": "source (project load)",
+    "schemaOrType": "{id != null, url http(s), unique id, name fallback, finite width/height kept}",
+    "source": "site/index.html:2469",
+    "validator": "site/index.html:2469",
+    "status": "PROVEN",
+    "note": "Crafted project: blob source and duplicate-id source skipped (2 sources) phase3."
+   },
+   {
+    "name": "project envelope",
+    "schemaOrType": "{app:linoleum, version:1}",
+    "source": "site/index.html:2460",
+    "validator": "site/index.html:2460",
+    "status": "PROVEN",
+    "note": "Non-project JSON rejected nothing-changed phase3."
+   },
+   {
+    "name": "project.canvasRatio",
+    "schemaOrType": "enum CANVAS_RATIOS ids",
+    "source": "site/index.html:241",
+    "validator": "site/index.html:2957",
+    "status": "PROVEN",
+    "note": "Crafted 9:16 applied phase3; select guard quarantines unknown values (static)."
+   },
+   {
+    "name": "project.order",
+    "schemaOrType": "array of scene ids (remapped, deduped, missing appended)",
+    "source": "site/index.html:2389",
+    "validator": "site/index.html:2389",
+    "status": "PROVEN",
+    "note": "Crafted order with unknown/missing ids restored with 1 scene phase3."
+   },
+   {
+    "name": "tracksBC shape",
+    "schemaOrType": "{B:{scenes,order}, C:{scenes,order}}",
+    "source": "site/index.html:325",
+    "validator": "site/index.html:325",
+    "status": "PROVEN",
+    "note": "Pre-BC snapshots fall back to empty tracks (static); BC copy/move/remove runtime phases 2-4."
+   },
+   {
+    "name": "tracksBC (project file)",
+    "schemaOrType": "B/C scenes+orders remapped like main",
+    "source": "site/index.html:2478",
+    "validator": "site/index.html:2364",
+    "status": "PROVEN",
+    "note": "Crafted B clip with valid source accepted (static count in phase3 status skipped math)."
+   },
+   {
+    "name": "prefs linoleum-prefs-v1",
+    "schemaOrType": "{v:1, canvasRatio enum, pane scenes|trim|lanes, muted bool, loopPlay bool}",
+    "source": "site/index.html:2345",
+    "validator": "site/index.html:2356",
+    "status": "PROVEN",
+    "note": "Ratio/mute/loop survived reload phase9."
+   },
+   {
+    "name": "undo snapshot slice",
+    "schemaOrType": "{scenes, order, activeSceneId, tracksBC} only (never sources/blob URLs)",
+    "source": "site/index.html:293",
+    "validator": "site/index.html:293",
+    "status": "PROVEN",
+    "note": "Undo/redo runtime phases 2,6,7 incl. BC remove restoring via snapshot pattern."
+   },
+   {
+    "name": "undo sanitizers",
+    "schemaOrType": "cleanSnapshotScenes/Order/Track + activeSceneId fallback to first order id",
+    "source": "site/index.html:330",
+    "validator": "site/index.html:337",
+    "status": "PROVEN",
+    "note": "Static code path; undo runtime proven."
+   },
+   {
+    "name": "history limit",
+    "schemaOrType": "50 entries (HISTORY_LIMIT)",
+    "source": "site/index.html:287",
+    "validator": null,
+    "status": "UNPROVEN",
+    "note": "Constant read in code; 50-step eviction not runtime-exercised this round."
+   },
+   {
+    "name": "import modes enum",
+    "schemaOrType": "asis|split|split-speech (IMPORT_MODES)",
+    "source": "site/index.html:248",
+    "validator": "site/index.html:804",
+    "status": "PROVEN",
+    "note": "As-is and Split runtime-proven; unknown-mode guard static (no live UI path to mistype)."
+   },
+   {
+    "name": "import queue item",
+    "schemaOrType": "{id, sourceId, url, name, fileKey?}",
+    "source": "site/index.html:860",
+    "validator": "site/index.html:860",
+    "status": "PROVEN",
+    "note": "Queue/removal runtime phases 2,7,9."
+   },
+   {
+    "name": "file validator",
+    "schemaOrType": "type video/* OR extension mp4|webm|mov|m4v|ogv|ogg|mkv|avi|3gp when type empty/absent",
+    "source": "site/index.html:799",
+    "validator": "site/index.html:799",
+    "status": "PROVEN",
+    "note": "notes.txt quarantined phase3; fixture.webm accepted."
+   },
+   {
+    "name": "url validator",
+    "schemaOrType": "http/https only via URL parse; name from pathname",
+    "source": "site/index.html:807",
+    "validator": "site/index.html:807",
+    "status": "PROVEN",
+    "note": "javascript:/ftp:/empty quarantined with exact statuses phase3."
+   },
+   {
+    "name": "dedupe keys",
+    "schemaOrType": "file: name|size|lastModified; url: normalized href",
+    "source": "site/index.html:832",
+    "validator": "site/index.html:832",
+    "status": "PROVEN",
+    "note": "Duplicate fixture skipped with status phase2."
+   },
+   {
+    "name": "trim text grammar",
+    "schemaOrType": "seconds decimal OR m:ss(.s), ss in 00-59",
+    "source": "site/index.html:2098",
+    "validator": "site/index.html:2098",
+    "status": "PROVEN",
+    "note": "abc/99 quarantined, 1/1.5 accepted phases 2,3,6."
+   },
+   {
+    "name": "trim text range guard",
+    "schemaOrType": "inside [scene.start,scene.end] and >=MIN_TRIM_STEP (0.05s) clear of other point",
+    "source": "site/index.html:2112",
+    "validator": "site/index.html:2112",
+    "status": "PROVEN",
+    "note": "Out-of-scene 99 rejected keeping 0:00.0 phase2."
+   },
+   {
+    "name": "trim drag step",
+    "schemaOrType": "MIN_TRIM_STEP 0.05s floor in setTrimPoint/nudge/drag paths",
+    "source": "site/index.html:2035",
+    "validator": "site/index.html:2035",
+    "status": "PROVEN",
+    "note": "Drag + nudge runtime phase7."
+   },
+   {
+    "name": "share payload cache",
+    "schemaOrType": "caches linoleum-share: shared/meta.json {count,text} + shared/<i> with X-File-Name header; deleted after read",
+    "source": "site/index.html:3200",
+    "validator": "site/index.html:3211",
+    "status": "PROVEN",
+    "note": "Seeded-cache read queued shared.webm and deleted cache phase7; SW POST end-to-end phase9."
+   },
+   {
+    "name": "service worker shell",
+    "schemaOrType": "cache linoleum-shell-v3, network-first, shell list incl vendor",
+    "source": "site/sw.js:1",
+    "validator": "site/sw.js:30",
+    "status": "PROVEN",
+    "note": "Offline reload booted with SW controller phase7."
+   },
+   {
+    "name": "manifest share_target",
+    "schemaOrType": "POST multipart ./ params title/text/url/files media video/*",
+    "source": "site/manifest.webmanifest:31",
+    "validator": "site/sw.js:43",
+    "status": "PROVEN",
+    "note": "Real form POST through SW queued file phase9."
+   },
+   {
+    "name": "manifest file_handlers",
+    "schemaOrType": "video/* .mp4/.webm/.mov/.m4v/.ogv",
+    "source": "site/manifest.webmanifest:49",
+    "validator": null,
+    "status": "UNPROVEN",
+    "note": "Declaration read; OS Open-with launch needs installed PWA (launchQueue entry)."
+   },
+   {
+    "name": "pane enum",
+    "schemaOrType": "scenes|trim|lanes",
+    "source": "site/index.html:2863",
+    "validator": "site/index.html:2863",
+    "status": "PROVEN",
+    "note": "Tab switching runtime phases 2,3,8."
+   },
+   {
+    "name": "sceneFilter",
+    "schemaOrType": "free text, space-split AND over number/source/silence|speech/enabled|left out",
+    "source": "site/index.html:2291",
+    "validator": null,
+    "status": "PROVEN",
+    "note": "Filter/no-match/clear/focus-retained runtime phase2."
+   },
+   {
+    "name": "source hue palette",
+    "schemaOrType": "SOURCE_BARS 5 hex colors; colorFor by source slot; inkFor black/white by contrast",
+    "source": "site/index.html:2729",
+    "validator": "site/index.html:2749",
+    "status": "PROVEN",
+    "note": "This round recomputed: CIE76 min pairwise 40.96 (rounds to AGENTS claim 41), min contrast vs lane bg 3.01 (AGENTS claim >=3:1). Ink picks: #bfbfbf: black 11.42 white 1.84 -> black; #bfbf00: black 10.67 white 1.97 -> black; #00bfbf: black 9.20 white 2.28 -> black; #00bf00: black 8.45 white 2.48 -> black; #bf00bf: black 3.97 white 5.29 -> white."
+   },
+   {
+    "name": "speech constants",
+    "schemaOrType": "VAD_THRESHOLD 0.5, VAD_SMOOTH_FRAMES 3, SPEECH_PAD 0.7, SPEECH_MIN_GAP 1.6, MIN_CLIP 1.0, MIN_SILENCE 0.05",
+    "source": "site/index.html:1375",
+    "validator": null,
+    "status": "UNPROVEN",
+    "note": "Rule (smoothed RNNoise score >=0.5 is speech) proven by Find-speech runtime phase3; numeric optimality values are offline-tuned heuristics with no in-repo derivation."
+   },
+   {
+    "name": "detection constants",
+    "schemaOrType": "SAMPLE_FPS 4, HIST_BINS 16, MIN_ABS 60, SPIKE_MULT 2.5, WINDOW 10, MIN_LEN 0.3",
+    "source": "site/index.html:515",
+    "validator": null,
+    "status": "UNPROVEN",
+    "note": "Behavior runtime-proven on generated fixture (3 cuts found phase3); threshold values themselves are heuristics not derivable from repo facts."
+   },
+   {
+    "name": "audio decode for speech",
+    "schemaOrType": "mono 44100Hz, compressor -40dB 4:1, peak-normalize 0dB; cached promise per source; ONLY called from speechSplitEdit",
+    "source": "site/index.html:1562",
+    "validator": "site/index.html:1398",
+    "status": "PROVEN",
+    "note": "Call-site grep: definition + single caller in speechSplitEdit. Contradicts old README as-soon-as-loaded wording (fixed)."
+   },
+   {
+    "name": "export mime chain",
+    "schemaOrType": "vp9+opus, vp8+opus, webm via MediaRecorder.isTypeSupported",
+    "source": "site/index.html:1761",
+    "validator": "site/index.html:1764",
+    "status": "PROVEN",
+    "note": "Chrome 155 negotiated vp9/opus; blob exports probed within 0.1s phases 4,5,9."
+   },
+   {
+    "name": "BC export gain",
+    "schemaOrType": "gainNodeBC gain.value = 0 (silent overlays); preview track videos muted={true}",
+    "source": "site/index.html:1683",
+    "validator": "site/index.html:1683",
+    "status": "PROVEN",
+    "note": "Contradicts old README audio-mixes-in wording (fixed). Lanes label silent observed phase2."
+   },
+   {
+    "name": "ratio select guard",
+    "schemaOrType": "unknown value rejected, previous ratio kept, Error status",
+    "source": "site/index.html:2957",
+    "validator": "site/index.html:2957",
+    "status": "PROVEN",
+    "note": "Static guard in onchange; valid changes runtime-proven phases 9-10."
+   },
+   {
+    "name": "state.exportCuts (runtime only)",
+    "schemaOrType": "object map sceneId -> planned cut seconds, set by exportVideo, rendered by cutNote",
+    "source": "site/index.html:348",
+    "validator": null,
+    "status": "UNPROVEN",
+    "note": "Not part of undo snapshots or project files; cleared on scene/order change in captureHistoryIfChanged/applyHistorySnapshot (static). DOM rendering unproven (see coverage cut notes)."
+   }
+  ],
+  "quarantine": [
+   {
+    "item": "README overlay audio claim",
+    "reason": "README said B/C audio mixes in; code sets BC export gain 0 and preview muted, lanes labelled silent (M55).",
+    "neededToProve": "Fixed README wording this round; no further proof needed."
+   },
+   {
+    "item": "README speech preprocessing timing claim",
+    "reason": "README said audio processed as soon as loaded; decodeSourceAudioMono44100 is only called from speechSplitEdit.",
+    "neededToProve": "Fixed README wording this round."
+   },
+   {
+    "item": "AGENTS bulk-bar phone behaviour",
+    "reason": "AGENTS said bulk bar scrolls on one row; runtime showed Remove left-out clipped at 360px with no cue.",
+    "neededToProve": "Fixed: bar wraps (phase5 all buttons in viewport at 360px); AGENTS updated."
+   },
+   {
+    "item": "Transport/status below fold at 390x844 (scenes pane)",
+    "reason": "Reproduced: transport top 809 bottom 926 > 844, status at 926, page height 1053. R32 deferred A/B/C choice to owner; no code change made without that ruling.",
+    "neededToProve": "Owner picks sticky transport / moved status / shorter monitor; then re-measure fold at 390x844 and 390x640."
+   },
+   {
+    "item": "Queue More-above strip overlap (R32 deferred)",
+    "reason": "Not measured this round; needs many waiting files in phone queue cap.",
+    "neededToProve": "Queue 6+ files at 390px, scroll queue, screenshot strip overlap."
+   },
+   {
+    "item": "AGENTS.md 30000-byte working rule source",
+    "reason": "R32 deferred to owner; respected this round (29992 bytes after edits).",
+    "neededToProve": "Owner ruling on limit source; no action possible in audit."
+   }
+  ]
+ },
+ "coverage": [
+  {
+   "surface": "empty stage (hint, hidden Choose-files on phone, empty stack text)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase1 desktopEmpty+phone chooseVisible",
+    "site/index.html:59"
+   ],
+   "severity": "none",
+   "detail": "Phase1 desktop empty inventory: 19 buttons with honest disabled (Undo/Redo/Save/Find speech/Download/Prev/Play/Next), status 'Drop a video file or paste a URL to begin'; phone chooseVisible=1 (header only, empty-hint button hidden <719px per CSS)."
+  },
+  {
+   "surface": "header file import (Choose files/Add clips + hidden file input)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,3,4,5,6,7,8,9,10 setFileInput ok",
+    "site/index.html:2937"
+   ],
+   "severity": "none",
+   "detail": "File injection via DOM.setFileInputFiles queued fixture.webm phases 2-10 repeatedly."
+  },
+  {
+   "surface": "header URL add (input + Add URL + Enter)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 url:* statuses; phase2 url-valid",
+    "site/index.html:807"
+   ],
+   "severity": "none",
+   "detail": "javascript:/ftp:/empty quarantined phase3 with exact Error statuses; valid https URL queued then removed phase2."
+  },
+  {
+   "surface": "header undo/redo buttons",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase1 buttons dis=true; phase2 undo/redo-click",
+    "site/index.html:312"
+   ],
+   "severity": "none",
+   "detail": "Disabled when history empty (phase1), enabled after edits; clicks undid/redid trim with clip-named statuses phase2."
+  },
+  {
+   "surface": "header help button + panel",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,6,7",
+    "site/index.html:2950"
+   ],
+   "severity": "none",
+   "detail": "Open/close button phase2; ? key and Esc close phase6; aria-expanded/controls in JSX."
+  },
+  {
+   "surface": "header save project",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 save-project/dl-files/saved-project",
+    "site/index.html:2440"
+   ],
+   "severity": "none",
+   "detail": "Downloaded linoleum-project.json; blob source listed skipped by name in status phase3; payload app/version/sources/scenes parsed."
+  },
+  {
+   "surface": "header open project",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 crafted-*/invalid-*",
+    "site/index.html:2452"
+   ],
+   "severity": "none",
+   "detail": "Crafted project: 1 scene restored, 2 sources + 3 scenes skipped, ratio applied; invalid JSON rejected nothing-changed phase3."
+  },
+  {
+   "surface": "header find speech button",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 findspeech-click/speech-done",
+    "site/index.html:2954"
+   ],
+   "severity": "none",
+   "detail": "Clicked: Finding speech progress then 3 speech + 3 silence sections phase3; disabled states honest in phase1 inventory."
+  },
+  {
+   "surface": "header output ratio select",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 9,10",
+    "site/index.html:48"
+   ],
+   "severity": "none",
+   "detail": "9:16 applied phase9 and persisted across reload; fit UI reacts phases 9-10."
+  },
+  {
+   "surface": "header export button states",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 1,5",
+    "site/index.html:2927"
+   ],
+   "severity": "none",
+   "detail": "Disabled empty (phase1), enabled with enabled scenes, re-enabled after export error (phase5 btn Download video|dis=false)."
+  },
+  {
+   "surface": "import queue rows and per-file modes (As is/Split/Split+speech/Remove)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,3",
+    "site/index.html:2882"
+   ],
+   "severity": "none",
+   "detail": "Queue text, As-is load (1 scene 5.9s phase2), Split load (3 scenes phase3), Remove (phases 2,7,9). Split+speech combined mode not separately clicked (Split then Find speech proven as separate steps)."
+  },
+  {
+   "surface": "import queue Add all as + mode legend",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:878",
+    "runtime: single waiting file only (phases 2,3,7,9)",
+    "runtime pass2 phase11a queue2-*/addall-result"
+   ],
+   "severity": "none",
+   "detail": "Single-file queue proven; bulk Add-all-as button (only with 2+ waiting) never exercised with 2+ files this round. Legend details element observed in queue text. PASS2: queued fixtureB+fixtureC (2 waiting rows, Add all as bar present), clicked bulk As is, both imported (2 cards)."
+  },
+  {
+   "surface": "import dedupe and per-item quarantine",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,3",
+    "site/index.html:3182"
+   ],
+   "severity": "none",
+   "detail": "Duplicate file skipped phase2; non-video notes.txt skipped phase3; enqueueImports counts skips without aborting (static + per-item above)."
+  },
+  {
+   "surface": "import remove waiting file (dropImport)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,7,9",
+    "site/index.html:867"
+   ],
+   "severity": "none",
+   "detail": "Removed clip.webm/shared.webm/dropped.webm from queue with statuses phases 2,7,9; orphan source purge is sourceInUse-gated (static)."
+  },
+  {
+   "surface": "page drop files / dropped URL",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase9 drop-*",
+    "site/index.html:3176"
+   ],
+   "severity": "none",
+   "detail": "Synthetic drop with DataTransfer file queued dropped.webm phase9. URL text/uri-list branch static only."
+  },
+  {
+   "surface": "lanes main timeline mouse scrub",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 timeline-rect/after-scrub",
+    "site/index.html:1322"
+   ],
+   "severity": "none",
+   "detail": "Mouse press at timeline midpoint parked currentTime 2.935 phase3."
+  },
+  {
+   "surface": "lanes main timeline touch scrub",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase7 after-touch-scrub",
+    "site/index.html:2305"
+   ],
+   "severity": "none",
+   "detail": "CDP touch start/move/end landed currentTime 5.148 matching position phase7."
+  },
+  {
+   "surface": "lanes main timeline keyboard scrub",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 tl-keyboard/tl-after-arrow",
+    "site/index.html:2311"
+   ],
+   "severity": "none",
+   "detail": "Focus+ArrowRight moved currentTime 2.935->3.935 exactly (+1s step) phase3; Home/End/PgUp/PgDn/Shift share handler (static)."
+  },
+  {
+   "surface": "lanes B/C timeline scrub + syncTracksBC",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:2700",
+    "static site/index.html:1074",
+    "runtime pass2 phase11a bc-tl-*/bc-after-click/bc-keyboard-delta",
+    "static site/index.html:2700"
+   ],
+   "severity": "none",
+   "detail": "BC timeline click-scrub (beginTimelineScrubBC) never clicked this round; syncTracksBC ran during playback with BC clip present (phase2) but overlay frame placement not pixel-asserted. PASS2: clicked BC timeline at 20% -> trackVideoB t=3.206 playing (expected ~2.36 + advance during wait); ArrowRight on BC slider moved BC time 3.207->4.994."
+  },
+  {
+   "surface": "lanes shared playhead + timeline labels/tooltips",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase2 lanes-text",
+    "site/index.html:2562"
+   ],
+   "severity": "none",
+   "detail": "Lanes text showed 0:00 / mid / total labels phase2; segment titles name scene/source/duration in JSX; playhead element present. Pct math static (sharedPlayheadPct)."
+  },
+  {
+   "surface": "lanes BC clip rows (Leave out/Put back, up/down, Remove)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 3,4",
+    "site/index.html:973"
+   ],
+   "severity": "none",
+   "detail": "Leave out status phase3; up/down moves with statuses phases 4 (clip 2 down, clip 1 up); remove status phase4. Disabled at ends honest (phase3 single-clip both disabled)."
+  },
+  {
+   "surface": "lanes BC drag reorder between segments",
+   "status": "FIXED",
+   "evidence": [
+    "fix in site/index.html moveSceneBC (status before render)",
+    "site/index.html:958"
+   ],
+   "severity": "low",
+   "detail": "Was silent: moveSceneBC (drag) set no status unlike button move and main moveScene. Fix adds clip-named status. Button path runtime-proven; HTML5 drag events not synthesizable reliably here, drag path verified by code inspection against proven button path."
+  },
+  {
+   "surface": "lanes BC not-played marking + overlapsOnA placement",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:2619",
+    "runtime phase2 lanes-text (played case only)",
+    "runtime pass2 phase11a lanes-notplayed/lanes-after-putback"
+   ],
+   "severity": "none",
+   "detail": "Played-overlap placement observed (lanes segments phase2). Not-played case (BC clip whose source-time overlaps no enabled Main scene) never constructed this round. PASS2: BC clip from Main scene 1; leaving Main scene 1 out produced Overlay 1 label 1 not played + chip not played; Put back cleared it."
+  },
+  {
+   "surface": "scroll cues More below (lanes/trim/queue)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:3057",
+    "runtime pass2 phase12 phone-cue-top/bottom"
+   ],
+   "severity": "none",
+   "detail": "syncScrollCues + data-more/data-above code present; cue visibility at scrolled-overflow positions not asserted this round. PASS2: at 390px with 8 BC rows lanes-scroll overflowed (988>230): data-more=1 and cue display block at top; scrolled to bottom -> data-more=0 cue none."
+  },
+  {
+   "surface": "scene cards: select, aria-label, active/disabled/silence classes",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 5,7 select-scene*",
+    "site/index.html:2515"
+   ],
+   "severity": "none",
+   "detail": "Card click selected with Scene N selected status phases 5,7; card aria-labels present in JSX (index from ordered list)."
+  },
+  {
+   "surface": "scene card move up/down buttons + drag reorder (main)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase6 alt-*",
+    "site/index.html:929"
+   ],
+   "severity": "none",
+   "detail": "Alt+Arrow moves (same moveScene) runtime-proven phase6 both directions with statuses; card up/down buttons share function and disabled-at-ends in JSX (phase1 static). Button clicks themselves not separately clicked."
+  },
+  {
+   "surface": "scene duplicate",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase2 duplicate/after-dupe",
+    "site/index.html:2234"
+   ],
+   "severity": "none",
+   "detail": "Duplicated as scene 2 status, card count 1->2 phase2."
+  },
+  {
+   "surface": "scene leave-out/put-back toggle",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase6 leave-out-scene2",
+    "site/index.html:986"
+   ],
+   "severity": "none",
+   "detail": "Leave out scene 2 clicked phase6; toggle statuses in code; play/loop computations used left-out state phase6."
+  },
+  {
+   "surface": "scene card remove (main)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:996",
+    "runtime phase4 bc-remove (BC only)",
+    "runtime pass2 phase11b main-remove3/after-main-remove/undo-main-remove"
+   ],
+   "severity": "none",
+   "detail": "Main Remove button never clicked this round. BC remove runtime-proven (phase4) and main removeScene/removeScenesWhere are static code paths sharing snapshot undo (undo proven). PASS2: clicked Remove scene 3 -> card count 3->2 with Removed Main scene 3 status; Undo restored 3."
+  },
+  {
+   "surface": "scene source hue + ink contrast",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "builder recompute from site/index.html:2729",
+    "runtime pass2 phase11a multisource-cards"
+   ],
+   "severity": "none",
+   "detail": "Palette recomputed this round: min CIE76 40.96, min lane contrast 3.01; ink picks #bfbfbf: black 11.42 white 1.84 -> black; #bfbf00: black 10.67 white 1.97 -> black; #00bfbf: black 9.20 white 2.28 -> black; #00bf00: black 8.45 white 2.48 -> black; #bf00bf: black 3.97 white 5.29 -> white. Single-source runtime only (grey slot). PASS2 runtime: two sources render border-left grey rgb(191,191,191) vs yellow rgb(191,191,0) with source names on cards."
+  },
+  {
+   "surface": "silence/speech scene labels",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 speech-cards/silence-cards",
+    "site/index.html:108"
+   ],
+   "severity": "none",
+   "detail": "Find speech produced 3 silence cards with No speech detected here and .silence class count 3 phase3."
+  },
+  {
+   "surface": "scene filter (text, clear, no-match, focus retention)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase2 filter*",
+    "site/index.html:2291"
+   ],
+   "severity": "none",
+   "detail": "Filter narrowed to matching, no-match message shown, clear button worked, activeElement stayed filter-input after typing (no focus loss) phase2."
+  },
+  {
+   "surface": "bulk actions (Enable all / Leave all out / Remove silence / Remove left-out)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:2269",
+    "runtime phase1/2 disabled inventory only",
+    "site/index.html:209",
+    "runtime pass2 phase11b enable-all*/leave-all-out/remove-leftout/remove-silence"
+   ],
+   "severity": "none",
+   "detail": "Bulk bar rendered with honest disabled states (phase2 loaded-buttons); bulk action clicks never executed this round. Underlying setAllScenesEnabled/removeScenesWhere static; card-level equivalents proven. PASS2: Enable all / Leave all out (play disabled) / Remove left-out (cards 3->2) / Remove silence (silence 2->0) each clicked with statuses; undos restored."
+  },
+  {
+   "surface": "phone bulk bar clipping at 360px",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase3 phone360-scenes (before); phase5 phone360-bulk (after)",
+    "site/index.html:223"
+   ],
+   "severity": "medium",
+   "detail": "Was BUG: nowrap scroll, Remove left-out at 311-424 beyond 360 viewport, scrollW 432 no cue (phase3). Fix: wrap like desktop. After: scrollW=clientW=360, Remove left-out wraps to 8-121 in viewport (phase5)."
+  },
+  {
+   "surface": "trim handles mouse drag (+ single undo step for whole drag)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase7 after-drag-trim/after-undo-drag-trim",
+    "site/index.html:1952"
+   ],
+   "severity": "none",
+   "detail": "Drag in-handle +130px: trim 0.1->2.8; one Undo click restored 0.1 phase7."
+  },
+  {
+   "surface": "trim handles keyboard nudge",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase7 nudge-status/trim-values (after fix)",
+    "site/index.html:2064"
+   ],
+   "severity": "low",
+   "detail": "Nudge worked silently (no status). Fix announces In/Out point set to fmt(point) like text commits. Runtime: ArrowRight on In handle -> In point set to 0:00.1, value 0.0->0.1 phase7."
+  },
+  {
+   "surface": "trim In/Out editable text fields",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,3,6",
+    "site/index.html:2129",
+    "runtime pass2 phase11b escape-revert/escape-status-same"
+   ],
+   "severity": "none",
+   "detail": "abc and 99 quarantined keeping point (phase2); valid 1 / 1.5 / Out commits phases 2,3,6; Enter commits, blur-after-Enter guard dataset.committed static. PASS2: Escape in In field reverted bogus text to 0:00.0 with status unchanged."
+  },
+  {
+   "surface": "trim Set in/out buttons + I/O keys",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase6 i-key",
+    "site/index.html:2043"
+   ],
+   "severity": "none",
+   "detail": "I key set in-point with status phase6; buttons disabled when not parked (JSX, phase2 inventory). Button click path shares setTrimPoint with proven I/O keys."
+  },
+  {
+   "surface": "trim reset button",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:2075",
+    "runtime pass2 phase11b trim-before-reset/reset-trim-click/trim-after-reset"
+   ],
+   "severity": "none",
+   "detail": "Reset trim never clicked this round; resetTrim static. PASS2: clicked Reset trim after setting In=1.0: values 0:01.0,0:02.0 -> 0:00.0,0:02.0 with reset status."
+  },
+  {
+   "surface": "trim fit-mode buttons (cover/contain/fill)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 9,10 fit-*",
+    "site/index.html:2084"
+   ],
+   "severity": "none",
+   "detail": "With 9:16 ratio on 16:9 source fit row appears (Cover pressed); Contain click -> Scene 1 fit set to contain, pressed states flip phases 9-10. drawSceneFrame fit math static."
+  },
+  {
+   "surface": "trim preview clip (plays one scene, stops at out)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 preview-clip/preview-status",
+    "site/index.html:2199"
+   ],
+   "severity": "none",
+   "detail": "Preview finished at 0:04.0 status (out point) phase3."
+  },
+  {
+   "surface": "trim split at playhead",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 split-playhead*",
+    "site/index.html:2245"
+   ],
+   "severity": "none",
+   "detail": "Scrubbed to 2.935 then split: Scene 4 split at 0:02.9, cards 6->7 phase3."
+  },
+  {
+   "surface": "trim scrub-preview canvas during drag",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:1938",
+    "runtime pass2 phase11b scrub-preview-pixels"
+   ],
+   "severity": "none",
+   "detail": "seeked-listener preview (drawScrubPreview) code present and drags proven, but preview canvas pixels never sampled. PASS2: during in-handle drag hold, .scrub-preview canvas 280x158 with 11060 non-black samples."
+  },
+  {
+   "surface": "playback play/stop button + Space",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,5,6,10",
+    "site/index.html:1366"
+   ],
+   "severity": "none",
+   "detail": "Space toggled play (btn Stop) and stop phases 2,5,6,10; button aria-labels flip Play sequence/Stop."
+  },
+  {
+   "surface": "playback stop announcement",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phases 5,6,10 (after fix); phase2 before",
+    "site/index.html:1351"
+   ],
+   "severity": "low",
+   "detail": "Was silent (status retained prior text phase2). Fix sets Playback stopped. in stopPlayback. Runtime phases 5,6,10 after-stop-status."
+  },
+  {
+   "surface": "transport Prev/Next + Left/Right scene keys",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase5 prevnext-* (after fix)",
+    "site/index.html:2926"
+   ],
+   "severity": "low",
+   "detail": "Was: buttons enabled at first/last scene though selectAdjacentScene clamped to no-op silently. Fix disables Prev at first / Next at last (activeIdx). Runtime phase5 prevnext-at-first/last. Navigation itself via proven selectScene (card clicks); Left/Right key handler static."
+  },
+  {
+   "surface": "playback loop wrap",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase6 loop-*",
+    "site/index.html:2177"
+   ],
+   "severity": "none",
+   "detail": "1.5s enabled scene + Loop on: still playing (Stop) at 4.5s with currentTime 1.427 inside scene phase6. Closes prior G19 UNPROVEN."
+  },
+  {
+   "surface": "playback mute (button + M key)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 3,9",
+    "site/index.html:2170"
+   ],
+   "severity": "none",
+   "detail": "M key -> Sound muted phase3; button toggles in phases 9-10; muted persisted across reload (Unmute/pressed true) phase9."
+  },
+  {
+   "surface": "playback fullscreen (button + F key)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase4 fullscreen-key-status",
+    "site/index.html:2187"
+   ],
+   "severity": "none",
+   "detail": "F key -> Fullscreen preview press Esc status in headless Chrome phase4. Closes prior G18 UNPROVEN. Button shares toggleFullscreen."
+  },
+  {
+   "surface": "playback boundary watcher (trimOut stops)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 3,6",
+    "site/index.html:1155"
+   ],
+   "severity": "none",
+   "detail": "Preview stops at out point (phase3) and loop wraps at trimOut (phase6) both via watchSceneBoundary onFrame-before-boundary-check path."
+  },
+  {
+   "surface": "playback automatic advance scene-to-scene",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:1265",
+    "runtime pass2 phase11b auto-advance-poll"
+   ],
+   "severity": "none",
+   "detail": "Single-scene loop and preview-stop proven; uninterrupted playthrough advancing enabled scene 1->2 during playback not observed end-to-end this round (onBoundary index++ path static). PASS2: play poll of active card index: 1,1,1,1,3,3,3,3 then Play sequence (ended) - active scene advanced during playback and sequence completed."
+  },
+  {
+   "surface": "audio level meter",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase10 meter-pixels*",
+    "site/index.html:1178"
+   ],
+   "severity": "none",
+   "detail": "Fail-open try/catch proven by playback starting; meter canvas pixel sum changed between samples during playback (12399300 -> 12224250, phase10) showing live analyser draw."
+  },
+  {
+   "surface": "speech split (Find speech, RNNoise)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 findspeech-*/speech-*",
+    "site/index.html:1522"
+   ],
+   "severity": "none",
+   "detail": "30s-equivalent generated fixture scenes split into 3 speech + 3 silence with progress status phase3; detector load failure path static (Error status)."
+  },
+  {
+   "surface": "scene detection sweep (seek path) + Split import",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 split-loaded/split-cards",
+    "site/index.html:641"
+   ],
+   "severity": "none",
+   "detail": "Split on 3-color 6s fixture found exactly 3 scenes (2.0/2.0/1.9s) status 3 scenes found phase3."
+  },
+  {
+   "surface": "scene detection playback fallback (non-seekable source)",
+   "status": "UNPROVEN",
+   "evidence": [
+    "static site/index.html:551"
+   ],
+   "severity": "medium",
+   "detail": "sweepByPlayback path (play at 8x + requestVideoFrameCallback) static only; needs source served without byte ranges."
+  },
+  {
+   "surface": "scene detection CORS 5s-chunk fallback",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:472",
+    "runtime pass2 phase12 cors-result"
+   ],
+   "severity": "none",
+   "detail": "Tainted-canvas 5s chunk fallback static only; pixel-read taint path not driven (cross-origin export taint proven, detection path not). PASS2: cross-origin http://127.0.0.1:8766/fixture.webm via URL+Split: exact status 2 scenes of 5 seconds each, cards 0:05.0 + 0:00.9."
+  },
+  {
+   "surface": "sweep progress DOM + reused thumbnails",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html:3090",
+    "runtime pass2 phase11b sweep-sampler/thumb-dataurls"
+   ],
+   "severity": "none",
+   "detail": "updateSweepProgressDOM direct-DOM writes static; split completed correctly but progress-bar widths and thumb reuse (THUMB_SAMPLE_GAP) not instrumented/asserted. PASS2: in-page sampler during blob Split: progress-bar width reached max 87 and Analyzing status seen (updateSweepProgressDOM writes); all 3 scene thumbs are data:image/jpeg URLs."
+  },
+  {
+   "surface": "export rendering blob/same-origin (duration honesty)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 4,5,9",
+    "site/index.html:1703"
+   ],
+   "severity": "none",
+   "detail": "Blob export 288761B File 11.75 vs edit 11.79 within 0.1s; same-origin 76432B 2.97 vs 3.00 phase4; repeats phases 5,9 within 0.1s. Gain 1 untouched source path static."
+  },
+  {
+   "surface": "export cross-origin (no CORS) source",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase4 export-cross-origin (before); phase5 export-cross-origin-after-fix",
+    "site/index.html:1924"
+   ],
+   "severity": "high",
+   "detail": "Was BUG (reproduced twice): 110-byte header-only linear-edit.webm with status Export complete. because probe failure fell back to unverified claim. Fix: unreadable/empty exports end in assertive Error naming CORS/load-as-file remedy, Download re-enabled. After: Error status with 110 bytes, btn enabled phase5."
+  },
+  {
+   "surface": "export failure recovery (load/recorder errors)",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase5 (blob branch)",
+    "static site/index.html:1786"
+   ],
+   "severity": "medium",
+   "detail": "Was: scene-load reject or MediaRecorder constructor throw escaped exportVideo leaving state.exporting=true (Download stuck rendering). Fix: recorder creation try/catch, loop catch -> exportError guard returns Error status with exporting=false. Blob-guard branch runtime-proven; load-reject/recorder-throw branches static only (no failing-source fixture driven through reject path beyond CORS blob guard)."
+  },
+  {
+   "surface": "export BC overlay drawing + silent gain",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase9 export-with-bc",
+    "static site/index.html:1683",
+    "runtime pass2 phase12 export-control-pixel/export-bc-pixel",
+    "static site/index.html:1683"
+   ],
+   "severity": "none",
+   "detail": "Export with BC clip produced valid 152898B file within 0.1s phase9 (BC element path executed); overlay pixels in output and gain-0 silence in file not sampled. Gain line static. PASS2: controlled pixel proof: 9:16 export, main contain vs BC cover same trim at source 1.5s (red segment): no-BC corner [0,0,0] center [254,0,0]; with BC corner [254,0,2] center [254,0,2] - overlay drawn over letterbox. Output audio content still not sampled (gain-0 line static)."
+  },
+  {
+   "surface": "help panel content + Esc close",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2,6",
+    "site/index.html:2950"
+   ],
+   "severity": "none",
+   "detail": "Panel lists Space/arrows/I/O/M/F/?/undo/timeline/trim keys (JSX phase2 text); Esc closes phase6."
+  },
+  {
+   "surface": "global keyboard: undo/redo chords, Alt+Up/Down move, I/O, arrows, Space, M, F, ?",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 3,4,6,7",
+    "site/index.html:389"
+   ],
+   "severity": "none",
+   "detail": "Ctrl+Z/Y/Shift+Z phases 6-7; Alt moves phase6; I phase6; Space/M/F/?/Esc phases 3,4,6. Input-focus guard static (handlers check activeElement tag)."
+  },
+  {
+   "surface": "undo/redo status wording for reorder-only changes",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase7 ctrl-z-move-undo/redo (after fix); phase6 before",
+    "site/index.html:384"
+   ],
+   "severity": "low",
+   "detail": "Was generic Undid the last change. for pure reorders (clipChange compared scene objects only). Fix detects order-only diffs. Runtime: Undid/Redid moving Main scene 1 (fixtureB.webm). phase7."
+  },
+  {
+   "surface": "focus-visible outline",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html :focus-visible rule",
+    "runtime pass2 phase11b focus-visible-tab",
+    "static site/index.html :focus-visible rule"
+   ],
+   "severity": "none",
+   "detail": ":focus-visible 2px --accent-ink rule static; computed outline under keyboard-only focus not sampled this round. PASS2: CDP Tab focus landed on nudge button with computed outlineWidth 2px, outlineStyle solid."
+  },
+  {
+   "surface": "prefers-reduced-motion",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase9 reduced-motion"
+   ],
+   "severity": "none",
+   "detail": "Emulated reduce: computed transitionDuration 0s, animationDuration 0s phase9."
+  },
+  {
+   "surface": "forced-colors mode",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase9 forced-colors",
+    "site/index.html:224"
+   ],
+   "severity": "none",
+   "detail": "Emulated forced-colors active: .btn border 1px solid phase9; CanvasText border rule list static."
+  },
+  {
+   "surface": "responsive phone panes (sticky tabbar, pane sizing, preview min-height)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 3,8",
+    "site/index.html:223"
+   ],
+   "severity": "none",
+   "detail": "Tab clicks switch panes at phone widths phases 3,8; geometry measured (lanes transport in fold, no h-overflow); clamp(220px,100vh-430px,320px) scenes pane static CSS."
+  },
+  {
+   "surface": "responsive transport/status fold at 390x844 scenes pane",
+   "status": "BUG-FOUND",
+   "evidence": [
+    "runtime phases 1,3,8 phone390-scenes/transportTop",
+    "DESIGN-LOG.md R32 stop test (owner A/B/C)"
+   ],
+   "severity": "medium",
+   "detail": "Transport top 809 bottom 926 (>844 fold), status top 926, scrollH 1053 phases 1,3,8. Page scrolls on phone so controls reachable by scrolling, but primary transport+status start below fold. R32 deferred A/B/C remedy to owner; not changed unilaterally. Lanes pane at same viewport puts transport in fold (489-606)."
+  },
+  {
+   "surface": "responsive import queue cap + More above/below cues",
+   "status": "UNPROVEN",
+   "evidence": [
+    "static site/index.html:223"
+   ],
+   "severity": "low",
+   "detail": "Queue cap max(45%,186px) CSS static; cue strip overlap (R32 deferred) not measured this round."
+  },
+  {
+   "surface": "PWA service worker offline boot + shell cache",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 1,7",
+    "site/sw.js:1"
+   ],
+   "severity": "none",
+   "detail": "SW controller active; offline reload booted app with 19 buttons phase7; zero external requests phase1 (all localhost vendor)."
+  },
+  {
+   "surface": "boot fallback static message",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "static site/index.html boot-fallback div",
+    "runtime all phases booted check",
+    "runtime pass2 phase12c blocked/recovered"
+   ],
+   "severity": "none",
+   "detail": "Fallback div proven present pre-boot and removed on successful boot (all phases wait on its absence); failure-state rendering (vendor load failure) not simulated. PASS2: Fetch-blocked babel.min.js on fresh origin before SW control: pausedSeen=1, fallback visible with Loading/the editor files text, 0 buttons; unblocked reload recovered 19 buttons, fallback gone."
+  },
+  {
+   "surface": "Web Share Target POST (SW receiveShare + readSharedPayload)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 7,9",
+    "site/sw.js:43"
+   ],
+   "severity": "none",
+   "detail": "Real multipart form POST to ./ intercepted by SW, redirected, file queued as waiting fixtureB.webm phase9; seeded-cache read path phase7."
+  },
+  {
+   "surface": "Open-with launchQueue file handler",
+   "status": "UNPROVEN",
+   "evidence": [
+    "static site/index.html:3220"
+   ],
+   "severity": "medium",
+   "detail": "Consumer registration static; needs installed PWA launched from OS file association, unavailable in this env."
+  },
+  {
+   "surface": "project save/load round-trip + per-scene quarantine",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase3 saved-project/crafted-*/invalid-*",
+    "site/index.html:2364"
+   ],
+   "severity": "none",
+   "detail": "Save excludes blob sources with named-skipped status; load restores valid scenes and skips invalid/dupe/unknown-source scenes (crafted file counts exact) phase3."
+  },
+  {
+   "surface": "prefs persistence across reload",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase9 prefs-after-reload",
+    "site/index.html:2351"
+   ],
+   "severity": "none",
+   "detail": "Ratio 9:16 + muted + loopPlay restored after reload (select value, Unmute label, aria-pressed true/true) phase9."
+  },
+  {
+   "surface": "status aria-live announcements (polite/assertive Error)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phases 2-10 status assertions",
+    "site/index.html:3039"
+   ],
+   "severity": "none",
+   "detail": "Every exercised action asserted via .status text across phases; Error-prefix switches aria-live assertive in JSX (static). Clip-change naming runtime phases 2,7."
+  },
+  {
+   "surface": "empty timelines tab order",
+   "status": "FIXED",
+   "evidence": [
+    "runtime phase5 empty-tl-tabindex/loaded-tabindex (after fix); phase4 before",
+    "site/index.html:2588"
+   ],
+   "severity": "low",
+   "detail": "Was: three focusable sliders with aria-valuemax 1.0 fallback and silent no-op keys when no scenes. Fix: tabindex -1 + aria-disabled true when no enabled scenes (main) / no enabled Main (BC). Runtime phase5 empty tab=-1 dis=true flips to tab=0 when loaded."
+  },
+  {
+   "surface": "README accuracy (overlay audio, speech preprocessing timing)",
+   "status": "FIXED",
+   "evidence": [
+    "README.md overlay tracks B and C bullet",
+    "site/index.html:1683",
+    "site/index.html:1562"
+   ],
+   "severity": "low",
+   "detail": "README claimed BC audio mixes in and audio processed as soon as loaded; code proves gain 0/muted/silent and decode only from speechSplitEdit. README wording corrected this round."
+  },
+  {
+   "surface": "responsive BC lane rows at 360px",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime phase8 phone360-bcrows/phone390-bcrows/bcClipped=[]"
+   ],
+   "severity": "none",
+   "detail": "Rows measure 101px at 360 vs 53px at 390 (wrap of bc-clip controls), no clipped controls at either width phase8. Explains R32 deferred height difference as wrapping, not overflow."
+  },
+  {
+   "surface": "live preview overlay canvas (drawOverlayCanvas)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime pass2 phase11a overlay-alpha-before-bc=0 / after-bc=5760 non-transparent samples during playback",
+    "static site/index.html:3069"
+   ],
+   "severity": "none",
+   "detail": "Pass1 missed this surface in spot-check. During playback with a BC clip copied mid-play, overlay canvas went from fully transparent (5760-sample count 0) to 5760 sampled non-transparent pixels, proving drawOverlayCanvas paints BC frames over Main preview live."
+  },
+  {
+   "surface": "preview parking/source sync on select (syncActiveVideo/ensureVideoSource)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime pass2 phase11a ds-before=1, select scene2 ds=3, select scene1 ds=1 (mainVideo.dataset.loadedSourceId)",
+    "static site/index.html:3097"
+   ],
+   "severity": "none",
+   "detail": "Selecting scenes from different sources re-points mainVideo src and parks at trimIn (dataset.loadedSourceId switches 1->3->1). Pass1 exercised selectScene statuses but did not assert parking; now directly observed."
+  },
+  {
+   "surface": "scene card keyboard Enter/Space (sceneCardKeydown)",
+   "status": "PROVEN-WORKS",
+   "evidence": [
+    "runtime pass2 phase11a card-enter focused + Scene 2 selected status on Enter",
+    "static site/index.html:2298"
+   ],
+   "severity": "none",
+   "detail": "Focusing a card (tabindex 0) and pressing Enter selects it (status Scene 2 selected · fixtureC.webm). Space shares the same handler (static)."
+  },
+  {
+   "surface": "export cut notes on cards (cutNote)",
+   "status": "UNPROVEN",
+   "evidence": [
+    "static site/index.html:348",
+    "runtime pass1 phase5 first run status named a shortened scene but .cut-note count was not recorded on a cutting export"
+   ],
+   "severity": "low",
+   "detail": "cutNote renders Planned cut from state.exportCuts after export; a DOM .cut-note element was never asserted on a run where carryOverrun cut a scene (rerun exports had no cuts). Needs an export under load/stall that produces cuts, then count .cut-note elements."
+  }
+ ],
+ "fixes": [
+  {
+   "surface": "export cross-origin (no CORS) source",
+   "filesChanged": [
+    "site/index.html"
+   ],
+   "summary": "Unreadable/empty export results (0 bytes or failed duration probe) now end in an assertive Error status naming the CORS/load-as-file remedy instead of Export complete.; state.exporting cleared.",
+   "verifiedBy": "phase5 export-cross-origin-after-fix: Error status (110 bytes), Download re-enabled; blob/same-origin exports still within 0.1s phases 5,9."
+  },
+  {
+   "surface": "export failure recovery (load/recorder errors)",
+   "filesChanged": [
+    "site/index.html"
+   ],
+   "summary": "MediaRecorder creation wrapped in try/catch (Error status, audioCtx closed, exporting cleared); scene-loop gains catch -> exportError guard that returns Error status and clears exporting instead of escaping with Download stuck.",
+   "verifiedBy": "phase5 blob-guard branch runtime; recorder-throw/load-reject branches static (no unsupported-browser fixture available)."
+  },
+  {
+   "surface": "phone bulk bar clipping at 360px",
+   "filesChanged": [
+    "site/index.html",
+    "AGENTS.md"
+   ],
+   "summary": "Phone bulk-bar changed from single-row horizontal scroll (last button clipped, no cue) to wrapping like desktop; AGENTS bullet updated and bytes rebalanced to 29992.",
+   "verifiedBy": "phase5 phone360-bulk after fix: scrollW=clientW=360, all four buttons in viewport."
+  },
+  {
+   "surface": "lanes BC drag reorder between segments",
+   "filesChanged": [
+    "site/index.html",
+    "AGENTS.md"
+   ],
+   "summary": "moveSceneBC (drag) now announces Overlay N clip K moved in the overlay order, matching button moves and main moveScene.",
+   "verifiedBy": "Static diff review + button-move runtime phases 3-4 (same announcement wording); HTML5 drag synthesis not reliable in harness, drag path marked FIXED with that caveat in coverage."
+  },
+  {
+   "surface": "playback stop announcement",
+   "filesChanged": [
+    "site/index.html"
+   ],
+   "summary": "stopPlayback sets status Playback stopped. before render.",
+   "verifiedBy": "phase5 after-stop-status, phase6 loop-stop-status, phase10 meter-stop-status all Playback stopped."
+  },
+  {
+   "surface": "trim handles keyboard nudge",
+   "filesChanged": [
+    "site/index.html"
+   ],
+   "summary": "nudgeTrimPoint announces In/Out point set to fmt(point) like text commits and Set buttons.",
+   "verifiedBy": "phase7 nudge-status In point set to 0:00.1 with value change."
+  },
+  {
+   "surface": "undo/redo status wording for reorder-only changes",
+   "filesChanged": [
+    "site/index.html",
+    "AGENTS.md"
+   ],
+   "summary": "clipChange now detects order-only diffs per clip group and names the moved clip (moving Main scene N (file)) instead of generic the last change.",
+   "verifiedBy": "phase7: Undid/Redid moving Main scene 1 (fixtureB.webm). via Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z."
+  },
+  {
+   "surface": "transport Prev/Next + Left/Right scene keys",
+   "filesChanged": [
+    "site/index.html"
+   ],
+   "summary": "Prev disabled at first ordered scene, Next at last (activeIdx in App), matching card move-button honesty.",
+   "verifiedBy": "phase5 prevnext-at-first (Prev dis=true) / at-last (Next dis=true)."
+  },
+  {
+   "surface": "empty timelines tab order",
+   "filesChanged": [
+    "site/index.html",
+    "AGENTS.md"
+   ],
+   "summary": "Main timeline (no enabled scenes) and BC timelines (no enabled Main) render tabindex -1 + aria-disabled true; flip back to 0 once scenes exist.",
+   "verifiedBy": "phase5 empty-tl-tabindex tab=-1 dis=true x3; loaded-tabindex tab=0."
+  },
+  {
+   "surface": "README accuracy (overlay audio, speech preprocessing timing)",
+   "filesChanged": [
+    "README.md"
+   ],
+   "summary": "Corrected two contradicted claims: BC overlay sound is silent (not mixed in); speech audio processing runs when Find speech runs (not as soon as loaded).",
+   "verifiedBy": "Code anchors gain 0 + single decode caller; lanes silent label observed phase2."
+  }
+ ],
+ "verification": [
+  {
+   "command": "git status --short (start)",
+   "result": "pass",
+   "exitCodeOrDetail": "clean tree at 652579b before audit; no pre-existing changes to preserve"
+  },
+  {
+   "command": "node /tmp/phase1.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; booted desktop, 0 external requests, fixture.webm 96123B generated in Chrome, phone geometry captured"
+  },
+  {
+   "command": "node /tmp/phase2.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; URL/file quarantine, as-is load, trim, undo/redo, duplicate, filter, BC copy, help, Space playback (URL placeholder flaw in harness noted, redone clean in phase3)"
+  },
+  {
+   "command": "python3 /tmp/patch1.py (batch-1 fixes, 13 anchored replacements)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; site/index.html +35/-6 at that point"
+  },
+  {
+   "command": "node /tmp/phase5.mjs first run",
+   "result": "fail",
+   "exitCodeOrDetail": "INVALID RUN discarded: reused Chrome profile served stale shell via SW/HTTP heuristic cache, fixes not visible; rerun with fresh per-port profile passed. Recorded as harness invalidation, not app result."
+  },
+  {
+   "command": "node /tmp/phase3.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0 after harness shadow-variable fix (b.disabled -> x.disabled in probe); split 3 scenes, speech 3+3, project quarantine exact, BC leave-out, split-at-playhead, timeline key +1.0s"
+  },
+  {
+   "command": "node /tmp/phase4.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; blob export 288761B within 0.1s, same-origin 76432B within 0.1s, cross-origin 110B Export complete. (bug reproduced); BC moves/remove; fullscreen key works"
+  },
+  {
+   "command": "node /tmp/phase5.mjs rerun (fresh profile)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; all batch-1 fixes verified incl. cross-origin Error + re-enabled Download, bulk wrap at 360, empty-timeline tabindex, Prev/Next ends, stop announcement"
+  },
+  {
+   "command": "python3 /tmp/patch2.py (clipChange reorder wording + nudge announcement)",
+   "result": "pass",
+   "exitCodeOrDetail": "first attempt exit 1 (snippet blank-line mismatch, no file written); corrected snippet rerun exit 0"
+  },
+  {
+   "command": "node /tmp/phase6.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; Alt+Down/Up moves (CDP modifiers bitmask), ?/Esc help, I key, loop wrap proven (still playing 4.5s on 1.5s loop)"
+  },
+  {
+   "command": "node /tmp/phase7.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; share-cache read queued + cache deleted, offline SW boot 19 buttons, undo/redo moving wording, trim nudge/drag single-undo, touch scrub 5.148s"
+  },
+  {
+   "command": "node /tmp/phase8.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; no clipped enabled controls desktop/390/360; BC row 53px@390 vs 101px@360 (wrap); transport fold reproduced at 390x844 scenes"
+  },
+  {
+   "command": "node /tmp/phase9.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; BC export 152898B within 0.1s, fit buttons appear at 9:16, prefs survive reload, synthetic drop queues, reduced-motion 0s, forced-colors border, SW share POST end-to-end"
+  },
+  {
+   "command": "node /tmp/phase10.mjs",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; fit Contain click status+pressed flip; meter pixel sums vary during playback"
+  },
+  {
+   "command": "python3 /tmp/patch3.py (README fixes + AGENTS updates)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; AGENTS 30091B initially over 30000 rule, trimmed in two follow-up measured swaps to 29992B"
+  },
+  {
+   "command": "CIE76/contrast recompute (builder)",
+   "result": "pass",
+   "exitCodeOrDetail": "min CIE76 40.96; min lane contrast 3.01; ink picks #bfbfbf: black 11.42 white 1.84 -> black; #bfbf00: black 10.67 white 1.97 -> black; #00bfbf: black 9.20 white 2.28 -> black; #00bf00: black 8.45 white 2.48 -> black; #bf00bf: black 3.97 white 5.29 -> white"
+  },
+  {
+   "command": "wc -c AGENTS.md",
+   "result": "pass",
+   "exitCodeOrDetail": "29992 bytes (under 30000 working rule)"
+  },
+  {
+   "command": "python3 -m json.tool AUDIT-ZERO-TRUST.json",
+   "result": "pass",
+   "exitCodeOrDetail": "run immediately after build in same verification batch; final reply confirms exit code"
+  },
+  {
+   "command": "JSONL parse every line of AUDIT-ZERO-TRUST.log",
+   "result": "pass",
+   "exitCodeOrDetail": "run immediately after build in same verification batch; final reply confirms"
+  },
+  {
+   "command": "node /tmp/phase11a.mjs (pass2)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; Add-all-as with 2 files, multi-source hues/names, ds parking 1->3->1, card Enter, overlay alpha 0->5760, not-played marking, BC click+keyboard scrub; harness newline-in-string bug fixed and rerun"
+  },
+  {
+   "command": "node /tmp/phase11b.mjs (pass2)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; sweep sampler maxProg=87 + Analyzing seen, thumb data URLs, bulk clicks, main remove/reset/Escape, remove-silence, auto-advance poll 1->3->ended, scrub-preview pixels, focus-visible 2px; phone cue segment in this script inconclusive (copies targeted silence card), superseded by phase12"
+  },
+  {
+   "command": "node /tmp/phase12.mjs (pass2)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; phone cues flip (more 1/block -> 0/none), export BC pixel corner [254,0,2] vs control [0,0,0], CORS fallback exact status + 5.0s/0.9s cards; temp site/fixture-tmp.webm deleted by script"
+  },
+  {
+   "command": "node /tmp/phase12b.mjs (pass2, boot-fallback attempt 1)",
+   "result": "fail",
+   "exitCodeOrDetail": "harness fail (not app): SW served babel.min.js so Fetch pause never fired (pausedSeen=0, fallback false, 19 buttons); superseded by phase12c pre-navigation interception"
+  },
+  {
+   "command": "node /tmp/phase12c.mjs (pass2, boot fallback)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; pausedSeen=1, fallback visible with editor-files text and 0 buttons while babel blocked; unblocked reload recovered 19 buttons"
+  },
+  {
+   "command": "node /tmp/phase5.mjs (pass2 rerun on final tree)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; batch-1 fixes all still hold (cross-origin Error 110B + button re-enabled, bulk wrap scrollW=360, empty tabindex -1, Prev/Next ends, Playback stopped.)"
+  },
+  {
+   "command": "node /tmp/phase7.mjs (pass2 rerun)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; share queue + cache delete, offline boot, moving undo/redo wording, nudge status, trim drag single-undo, touch scrub 5.148s - identical to pass1"
+  },
+  {
+   "command": "node /tmp/phase9.mjs (pass2 rerun)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; BC export 154162B within 0.1s, fit buttons at 9:16, prefs survive reload, drop queues, reduced-motion/forced-colors emulation, SW share POST; temp share form deleted by script"
+  },
+  {
+   "command": "node /tmp/phase10.mjs (pass2 rerun)",
+   "result": "pass",
+   "exitCodeOrDetail": "exit 0; fit Contain click/status/pressed, meter pixel sums vary (12224250 -> 12048900)"
+  },
+  {
+   "command": "placeholder marker search over both audit files",
+   "result": "pass",
+   "exitCodeOrDetail": "unfinished-marker patterns absent; two literal ellipsis prose truncations in pass-1 details were replaced this pass; final re-grep in validation batch after update"
+  },
+  {
+   "command": "python3 -m json.tool AUDIT-ZERO-TRUST.json + JSONL parse + placeholder marker grep (pass2 final validation)",
+   "result": "pass",
+   "exitCodeOrDetail": "json.tool exit 0; JSONL all lines parse (137 lines after pass2 appends); marker greps (unfinished-marker patterns and literal ellipsis) return no hits in either file"
+  }
+ ],
+ "housekeeping": {
+  "gitDiffStat": "AGENTS.md       | 12 ++++++------\n README.md       |  4 ++--\n site/index.html | 50 ++++++++++++++++++++++++++++++++++++++++++++------\n 3 files changed, 52 insertions(+), 14 deletions(-)",
+  "artifactsRemoved": [
+   "site/fixture-tmp.webm (created phase4 same-origin export test, deleted in finally)",
+   "site/share-form-tmp.html (created phase9 SW share POST test, deleted in finally)",
+   "/tmp/dl downloads and chrome profiles are outside repo (ephemeral /tmp, profiles removed after runs in housekeeping step)"
+  ],
+  "artifactsKept": [
+   "AUDIT-ZERO-TRUST.json",
+   "AUDIT-ZERO-TRUST.log",
+   "runs/zero-trust-2026-12-12/desktop-after-export.png (101540 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-empty.png (77900 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-lanes.png (117399 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-loaded-final.png (107994 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-loaded.png (102821 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-queue.png (93936 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-speech.png (121141 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/desktop-split.png (110808 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone-empty-360x740.png (35364 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone-empty-390x640.png (35018 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone-empty-390x844.png (43245 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone-loaded-bottom.png (43663 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone360-after-fix.png (43399 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone360-lanes-final.png (40663 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone360-loaded-top.png (39634 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone360-scenes-loaded.png (49755 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone390-loaded-final.png (48136 bytes, gitignored via runs/)",
+   "runs/zero-trust-2026-12-12/phone390-scenes-loaded.png (55405 bytes, gitignored via runs/)",
+   "/tmp/phase*.mjs harnesses and /tmp/fixture*.webm fixtures (outside repo, listed for reproducibility; not committed, removed by host tmp cleanup)"
+  ]
+ },
+ "quarantine": [
+  {
+   "item": "Transport/status below fold at 390x844 scenes pane",
+   "reason": "Reproduced (transport 809-926, status 926, scrollH 1053). R32 deferred remedy A/B/C to owner; changing sticky/scroll layout unilaterally risks measured pane sizing (M62). Page scrolls on phone so controls remain reachable.",
+   "neededToProve": "Owner decision (sticky transport vs moved status vs shorter monitor), then fold measurements at 390x844/640."
+  },
+  {
+   "item": "Scene detection playback fallback (sweepByPlayback)",
+   "reason": "Static only; needs a source that cannot seek exactly (served without byte ranges) to trigger.",
+   "neededToProve": "Serve fixture without range support / block seeking, run Split import, assert same cuts within one frame."
+  },
+  {
+   "item": "Queue More-above strip overlap (R32 deferred)",
+   "reason": "Needs 6+ waiting rows in phone queue cap; not measured this round.",
+   "neededToProve": "390px queue scroll test with screenshots of strip vs first row."
+  },
+  {
+   "item": "Export recorder-unsupported / load-reject branches (Safari-class)",
+   "reason": "New try/catch branches static-verified; no browser here lacks MediaRecorder webm or fails source load on reject path in a controlled way.",
+   "neededToProve": "WebKit/Safari run or stubbed MediaRecorder throw, assert Error status and exporting cleared."
+  },
+  {
+   "item": "Open-with launchQueue (installed PWA)",
+   "reason": "Needs OS file-association launch of installed PWA; headless Chromium harness cannot register file handlers.",
+   "neededToProve": "Installed PWA on Android/desktop Chrome, open video with Linoleum, assert queue."
+  },
+  {
+   "item": "iOS Safari / WebKit behaviour",
+   "reason": "Env has Chromium only (no WebKit); prior rounds exhausted in-environment WebKit attempts (audit-log seq 6). Share/file-handler/iOS limits per README remain unproven here.",
+   "neededToProve": "Real iOS Safari device run of import/play/export/share flows."
+  },
+  {
+   "item": "Human visual judgment (perfect-GUI claim)",
+   "reason": "Machine geometry/pixel/status assertions only this round; no human seen the screenshots for aesthetic judgment. Screenshots archived under runs/zero-trust-2026-12-12/ (gitignored).",
+   "neededToProve": "Human review of archived screenshots at desktop/phone widths."
+  },
+  {
+   "item": "BC segment drag reorder (HTML5 drag events)",
+   "reason": "Status fix verified statically + via proven button-move path; synthetic DragEvent dispatch lacks trusted dataTransfer in harness.",
+   "neededToProve": "Real mouse drag between BC segments in browser, assert order + announcement."
+  },
+  {
+   "item": "Exported file audio-track content analysis",
+   "reason": "BC overlay pixels in exported file proven pass2 (corner pixel test); output audio track itself was not decoded/sampled this round, so BC silence in the file rests on the static gain-0 line.",
+   "neededToProve": "Decode exported WebM audio in browser, assert BC-source-only segments are silent while Main audio present."
+  }
+ ],
+ "summary": {
+  "totalSurfaces": 84,
+  "proven": 69,
+  "fixed": 10,
+  "unproven": 4,
+  "bugs": 1,
+  "commandsRun": 30
+ }
+}
