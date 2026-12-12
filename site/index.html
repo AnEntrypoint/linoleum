@@ -869,7 +869,9 @@ function dropImport(itemId) {
   if (!item) return;
   state.importQueue = state.importQueue.filter(i => i.id !== itemId);
   if (!sourceInUse(item.sourceId)) {
+    const droppedSource = state.sources.find(s => s.id === item.sourceId);
     state.sources = state.sources.filter(s => s.id !== item.sourceId);
+    if (droppedSource && droppedSource.url.startsWith("blob:")) URL.revokeObjectURL(droppedSource.url);
   }
   state.status = `Removed ${item.name} from the waiting list`;
   render();
@@ -910,6 +912,11 @@ async function runImport(pending, mode) {
     }
   } catch (err) {
     state.busy = false;
+    if (!sourceInUse(pending.sourceId)) {
+      const orphan = state.sources.find(s => s.id === pending.sourceId);
+      state.sources = state.sources.filter(s => s.id !== pending.sourceId);
+      if (orphan && orphan.url.startsWith("blob:")) URL.revokeObjectURL(orphan.url);
+    }
     state.status = "Error: " + err.message;
     render();
   }
@@ -2581,11 +2588,12 @@ function sharedPlayheadPct() {
 
 function Timeline() {
   const list = orderedScenes();
-  const total = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0) || 1;
+  const totalReal = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0);
+  const total = totalReal || 1;
 
   return (
     <div class="timeline-wrap">
-      <div class="timeline" role="slider" tabindex={list.some(s => s.enabled) ? "0" : "-1"} aria-disabled={list.some(s => s.enabled) ? "false" : "true"} aria-label="Main timeline" aria-valuemin="0" aria-valuemax={total.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(total)} title="Click or drag to scrub. Focus, then arrow keys step 1 second (Shift 5), Home and End jump to the ends" onmousedown={beginTimelineScrub} ontouchstart={(e) => beginTimelineScrub(e)} onkeydown={timelineKeydown}>
+      <div class="timeline" role="slider" tabindex={list.some(s => s.enabled) ? "0" : "-1"} aria-disabled={list.some(s => s.enabled) ? "false" : "true"} aria-label="Main timeline" aria-valuemin="0" aria-valuemax={totalReal.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(totalReal)} title="Click or drag to scrub. Focus, then arrow keys step 1 second (Shift 5), Home and End jump to the ends" onmousedown={beginTimelineScrub} ontouchstart={(e) => beginTimelineScrub(e)} onkeydown={timelineKeydown}>
         {list.filter(s => s.enabled).map((s, i) => {
           const w = ((s.trimOut - s.trimIn) / total) * 100;
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
@@ -2596,8 +2604,8 @@ function Timeline() {
       </div>
       <div class="timeline-labels">
         <span>0:00</span>
-        <span>{fmt(total / 2)}</span>
-        <span>{fmt(total)} total</span>
+        <span>{fmt(totalReal / 2)}</span>
+        <span>{fmt(totalReal)} total</span>
       </div>
     </div>
   );
@@ -2933,15 +2941,15 @@ function App() {
         <div class="brand"><h1>Linoleum</h1></div>
         <div class="import-bar">
           <div class={`dropzone ${state.dragOverPage ? "drag" : ""}`} ondragover={(e) => { e.preventDefault(); }}>
-            <button class="btn primary" onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clips" : "Choose files"}</button>
+            <button class="btn primary" disabled={state.exporting} onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clips" : "Choose files"}</button>
             <input id="fileInput" class="hidden-file-input" type="file" accept="video/*" multiple aria-label="Choose video files"  onchange={(e) => {
               const files = Array.from(e.target.files || []);
               e.target.value = "";
               files.forEach(f => loadFile(f));
             }} />
-            <input class="url-input" placeholder="Video URL (https://…)" type="url" inputmode="url" autocomplete="off" aria-label="Video URL" title="Paste an http(s) video URL, then press Enter or Add URL"
+            <input class="url-input" disabled={state.exporting} placeholder="Video URL (https://…)" type="url" inputmode="url" autocomplete="off" aria-label="Video URL" title="Paste an http(s) video URL, then press Enter or Add URL"
               onkeydown={(e) => { if (e.key === "Enter") { if (loadURL(e.target.value.trim())) e.target.value = ""; } }} />
-            <button class="btn url-add" title="Add the URL above" aria-label="Add video from URL" onclick={(e) => { const inp = e.currentTarget.parentElement.querySelector(".url-input"); if (inp && loadURL(inp.value.trim())) inp.value = ""; }}>Add URL</button>
+            <button class="btn url-add" disabled={state.exporting} title="Add the URL above" aria-label="Add video from URL" onclick={(e) => { const inp = e.currentTarget.parentElement.querySelector(".url-input"); if (inp && loadURL(inp.value.trim())) inp.value = ""; }}>Add URL</button>
           </div>
         </div>
         <div class="toolbar">
@@ -2950,7 +2958,7 @@ function App() {
           <button class="btn" title="Keyboard shortcuts and help ( ? )" aria-expanded={state.showHelp ? "true" : "false"} aria-controls="helpPanel" onclick={() => toggleHelp()}>Help</button>
           <button class="btn outline" title="Download the scene stack as a Linoleum project file. Links are saved; files from this device are listed as skipped because browser file references cannot be saved." disabled={!list.length && !state.sources.length} onclick={saveProject}>Save project</button>
           <input id="projectInput" class="hidden-file-input" type="file" accept="application/json,.json" aria-label="Open a Linoleum project JSON file" onchange={(e) => { const f = (e.target.files || [])[0]; e.target.value = ""; if (f) loadProjectFile(f); }} />
-          <button class="btn outline" title="Open a project file saved with Save project" onclick={() => document.getElementById("projectInput").click()}>Open project</button>
+          <button class="btn outline" disabled={state.exporting} title="Open a project file saved with Save project" onclick={() => document.getElementById("projectInput").click()}>Open project</button>
           <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a bundled voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
             {state.speechScanning ? `Finding speech… ${state.speechScanProgress}%` : "Find speech"}
           </button>
@@ -2999,6 +3007,7 @@ function App() {
             {list.map((s, i) => ({ s: s, i: i })).filter(({ s, i }) => sceneMatchesFilter(s, i)).map(({ s, i }) => SceneCard(s, i))}
             {list.length > 0 && !!state.sceneFilter && !list.some((s, i) => sceneMatchesFilter(s, i)) && <div class="trim-empty">No scenes match your filter.</div>}
           </div>
+          <div class="scroll-cue" aria-hidden="true">More below ↓</div>
           <div class="pane-foot">{list.length ? "Overlay clips play over Main scenes of their own source. Drag cards or use ↑ ↓ to\u00a0reorder. " : ""}<span class="keys">Keys: Space play · ← → scenes · Alt+↑↓ move scene · I / O set in or out · Ctrl/Cmd+Z undo, Ctrl/Cmd+Y redo</span></div>
         </section>
 
@@ -3055,7 +3064,7 @@ function render() {
 }
 
 function syncScrollCues() {
-  for (const [paneSel, scrollSel] of [[".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".queue-scroll"]]) {
+  for (const [paneSel, scrollSel] of [[".pane-scenes", ".stack-list"], [".pane-lanes", ".lanes-scroll"], [".pane-trim", ".trim-panel"], [".import-queue", ".queue-scroll"]]) {
     const pane = document.querySelector(paneSel);
     const sc = document.querySelector(scrollSel);
     if (pane && sc) pane.dataset.more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 2 ? "1" : "0";
@@ -3064,7 +3073,7 @@ function syncScrollCues() {
   const queueScroll = document.querySelector(".queue-scroll");
   if (queueBox && queueScroll) queueBox.dataset.above = queueScroll.scrollTop > 2 ? "1" : "0";
 }
-document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("queue-scroll")) syncScrollCues(); }, true);
+document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("stack-list") || e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("queue-scroll")) syncScrollCues(); }, true);
 
 function drawOverlayCanvas() {
   const canvas = document.getElementById("overlayCanvas");
@@ -3136,7 +3145,8 @@ window.addEventListener("keydown", (e) => {
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "BUTTON") return;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (tag === "BUTTON" && e.key === " ") return;
   const current = getScene(state.activeSceneId);
   if (e.key === "?") {
     e.preventDefault();
@@ -3170,6 +3180,11 @@ window.addEventListener("dragleave", () => { state.dragOverPage = false; });
 window.addEventListener("drop", (e) => {
   e.preventDefault();
   state.dragOverPage = false;
+  if (state.exporting) {
+    state.status = "Error: finish the export before adding files";
+    render();
+    return;
+  }
   const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
   if (files.length) { enqueueImports(files.map(file => ({ file }))); return; }
   const dt = e.dataTransfer;
