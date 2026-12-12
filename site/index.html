@@ -220,7 +220,7 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -1768,7 +1768,7 @@ async function exportVideo() {
     "video/webm;codecs=vp9,opus",
     "video/webm;codecs=vp8,opus",
     "video/webm",
-  ].find(t => MediaRecorder.isTypeSupported(t)) || "video/webm";
+  ].find(t => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t)) || "video/webm";
 
   let recorder;
   try {
@@ -2942,7 +2942,7 @@ function App() {
         <div class="import-bar">
           <div class={`dropzone ${state.dragOverPage ? "drag" : ""}`} ondragover={(e) => { e.preventDefault(); }}>
             <button class="btn primary" disabled={state.exporting} onclick={() => document.getElementById("fileInput").click()}>{state.sources.length ? "Add clips" : "Choose files"}</button>
-            <input id="fileInput" class="hidden-file-input" type="file" accept="video/*" multiple aria-label="Choose video files"  onchange={(e) => {
+            <input id="fileInput" class="hidden-file-input" type="file" accept="video/*" multiple aria-label="Choose video files" disabled={state.exporting} onchange={(e) => {
               const files = Array.from(e.target.files || []);
               e.target.value = "";
               files.forEach(f => loadFile(f));
@@ -2957,7 +2957,7 @@ function App() {
           <button class="btn" title="Redo (Ctrl+Y)" disabled={!canRedo()} onclick={() => redo()}>Redo</button>
           <button class="btn" title="Keyboard shortcuts and help ( ? )" aria-expanded={state.showHelp ? "true" : "false"} aria-controls="helpPanel" onclick={() => toggleHelp()}>Help</button>
           <button class="btn outline" title="Download the scene stack as a Linoleum project file. Links are saved; files from this device are listed as skipped because browser file references cannot be saved." disabled={!list.length && !state.sources.length} onclick={saveProject}>Save project</button>
-          <input id="projectInput" class="hidden-file-input" type="file" accept="application/json,.json" aria-label="Open a Linoleum project JSON file" onchange={(e) => { const f = (e.target.files || [])[0]; e.target.value = ""; if (f) loadProjectFile(f); }} />
+          <input id="projectInput" class="hidden-file-input" type="file" accept="application/json,.json" aria-label="Open a Linoleum project JSON file" disabled={state.exporting} onchange={(e) => { const f = (e.target.files || [])[0]; e.target.value = ""; if (f) loadProjectFile(f); }} />
           <button class="btn outline" disabled={state.exporting} title="Open a project file saved with Save project" onclick={() => document.getElementById("projectInput").click()}>Open project</button>
           <button class="btn outline" title="Find speech: split every enabled scene into speech and silence, using a bundled voice detector (RNNoise)" disabled={!enabledCount || state.speechScanning || state.exporting} onclick={() => speechSplitEdit()}>
             {state.speechScanning ? `Finding speech… ${state.speechScanProgress}%` : "Find speech"}
