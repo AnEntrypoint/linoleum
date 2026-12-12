@@ -1,714 +1,419 @@
 {
- "schema": "linoleum-zero-trust-audit/v1",
- "round": 6,
- "generatedFor": "2026-12-12",
- "head_at_build": "9efff2a (round 5) plus round-6 working tree changes (uncommitted at emit)",
- "site_index_sha256": "00bbf7067b1cf3368c7fd21b39e83ea731c380c7ff3f1cac2cc5a1be4649104d",
- "agents_sha256": "0f37e47b080e6aa7b4eb268bbc648b259ceb7df838981092def264c83217805f",
+ "schema_version": "linoleum-zero-trust-audit/round7-1",
+ "generated_at": "2026-12-12T16:45:09Z",
+ "repo": "AnEntrypoint/linoleum",
+ "git_state": "HEAD cb91c7a (round 6, pushed) plus round-7 audit/docs working tree; app code, README and AGENTS.md unchanged (git diff empty over site/, README.md, AGENTS.md asserted pre-emit)",
  "ssot": {
-  "fields": [
-   "state init site/index.html:254 incl. dragOverPage/exportCuts/exportCancelRequested declared this round",
-   "scene {id,sourceId,start,end,trimIn,trimOut,enabled,thumb,fit,isSilence}",
-   "IMPORT_MODES asis|split|split-speech; unknown mode quarantined in queue",
-   "project linoleum v1 {app,version,canvasRatio,sources,scenes,order,tracksBC}; sources must validVideoUrl-parse (save+load)",
-   "prefs linoleum-prefs-v1 {v:1,canvasRatio,pane,muted,loopPlay}",
-   "undo HISTORY_LIMIT 50 snapshots = up to 49 steps; slice {scenes,order,activeSceneId,tracksBC}",
-   "SW shell linoleum-shell-v3, 15 entries, all vendor files on disk"
-  ],
-  "quarantine": "malformed fields quarantined per-field at every entry (URLs, files, project JSON, trim text, ratio select, launch handles); valid remainder always processed"
+  "site_index_sha256": "00bbf7067b1cf3368c7fd21b39e83ea731c380c7ff3f1cac2cc5a1be4649104d",
+  "agents_md_bytes": 29978,
+  "agents_md_sha256": "0f37e47b080e6aa7b4eb268bbc648b259ceb7df838981092def264c83217805f",
+  "round6_summary": {
+   "totalSurfaces": 49,
+   "proven": 22,
+   "fixed": 15,
+   "provenStatic": 3,
+   "unproven": 9,
+   "broken": 0,
+   "commandsRun": 8,
+   "note": "100% perfect GUI is not claimed: UNPROVEN items above need a device, an installed PWA, or human eyes. In Chromium desktop+phone 390x844/390x640 every runtime surface exercised this round passes with zero BROKEN."
+  },
+  "commands": [
+   "node harness-r7.mjs (113s, exit 0)",
+   "node harness-r7b.mjs (18s, exit 0)",
+   "node harness-r7c.mjs final (6.5s, exit 0)",
+   "node harness-r7d.mjs final (11s, exit 0)",
+   "ReadMediaFile desktop-r7.png (image rejected: model accepts no inline images)",
+   "git diff --stat -- site/ README.md AGENTS.md (empty)"
+  ]
+ },
+ "summary": {
+  "totalSurfaces": 61,
+  "proven": 16,
+  "fixed": 0,
+  "provenStatic": 40,
+  "unproven": 5,
+  "broken": 0,
+  "commandsRun": 6,
+  "note": "Round 7 changed no app code: FIXED=0 because round 6 fixes stand unchanged. 100% perfect GUI is still not claimed: 5 UNPROVEN surfaces need a device, an owner record, or human eyes. Every surface exercised in Chromium desktop/phone this round passes with zero BROKEN."
  },
  "coverage": [
   {
+   "n": 1,
    "surface": "boot: zero external requests, zero page errors (desktop)",
    "status": "PROVEN",
-   "evidence": [
-    "p01-boot-external-errors: external=[] errs=[]",
-    "pre1-boot-external"
-   ],
-   "detail": "Vendored-only boot; window error collector empty after full desktop sweep."
+   "evidence": "R7 s01: boot errs=[], external resources=[]."
   },
   {
+   "n": 2,
    "surface": "boot fallback static markup if bundles fail",
    "status": "PROVEN-STATIC",
-   "evidence": [
-    "site/index.html:28"
-   ],
-   "detail": "Static .boot-fallback in #app; boot-fallback absence is the harness boot predicate every run."
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Static .boot-fallback in #app; boot-fallback absence is the harness boot predicate every run."
   },
   {
+   "n": 3,
    "surface": "empty stage disabled honesty (Undo/Redo/Save/Find speech/Download/transport)",
-   "status": "PROVEN",
-   "evidence": [
-    "pre3-empty-disabled: {\"Choose files\":false,\"Add URL\":false,\"Undo\":true,\"Redo\":true,\"Help\":false,\"Save project\":true,\"Open project\":false,\"Find speech\":true,\"Download video\":true,\"Prev\":true,\"▶\":true,\"N"
-   ],
-   "detail": "Disabled states matched enabledCount/list at empty state."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Disabled states matched enabledCount/list at empty state."
   },
   {
+   "n": 4,
    "surface": "ratio select initial value from prefs (candidate disproven)",
-   "status": "PROVEN",
-   "evidence": [
-    "pre2-ratio-select-initial: value=9:16 text=9:16 Portrait"
-   ],
-   "detail": "Preset 9:16 prefs displayed 9:16 Portrait; webjsx selected handling works."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Preset 9:16 prefs displayed 9:16 Portrait; webjsx selected handling works."
   },
   {
+   "n": 5,
    "surface": "invalid URL quarantine (javascript:, ftp:, bare text)",
-   "status": "PROVEN",
-   "evidence": [
-    "p02-invalid-inputs-quarantined: urlStatus=Error: notaurl is not an http(s) video URL — skipped drop={\"afterTextPlain\":0,\"afterEmptyType\":1} status=clip2.webm is waiting: choose how to add it"
-   ],
-   "detail": "Exact Error status, queue empty."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Exact Error status, queue empty."
   },
   {
+   "n": 6,
    "surface": "non-video staging quarantine (text/plain .mp4, note.txt class)",
-   "status": "FIXED",
-   "evidence": [
-    "pre5-isVideoFile-type: {\"afterTextPlainMp4\":1,\"status1\":\"clip.mp4 is waiting: choose how to add it\",\"afterEmptyType\":2}",
-    "p02-invalid-inputs-quarantined: urlStatus=Error: notaurl is not an http(s) video URL — skipped drop={\"afterTextPlain\":0,\"afterEmptyType\":1} status=clip2.webm is waiting: choose how to add it"
-   ],
-   "detail": "Pre-fix text/plain clip.mp4 staged (rows=1); post-fix rows=0 while empty-type clip2.webm still stages. isVideoFile now extension-fallback only when type empty."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix text/plain clip.mp4 staged (rows=1); post-fix rows=0 while empty-type clip2.webm still stages. isVideoFile now extension-fallback only when type empty."
   },
   {
+   "n": 7,
    "surface": "project source validation save+load at URL-parse strength",
-   "status": "FIXED",
-   "evidence": [
-    "pre6-project-https-source: cards=1 status=Project opened: 1 scene restored",
-    "q01-project-validation-recheck: bareCards=0 goodCards=1 status=Project opened: 1 scene restored",
-    "q04-ctrls-download: status=Project saved — 1 device-file source could not be saved because browser file references do not survive a reload: fixture.webm downloads=downloads.html.crdownload:18322679,li"
-   ],
-   "detail": "Pre-fix bare https:// source restored 1 scene; post-fix 0 cards with skipped counted, valid http project restores 1. Save+load both use validVideoUrl."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix bare https:// source restored 1 scene; post-fix 0 cards with skipped counted, valid http project restores 1. Save+load both use validVideoUrl."
   },
   {
+   "n": 8,
    "surface": "launchQueue per-handle isolation",
-   "status": "FIXED",
-   "evidence": [
-    "pre10-launchqueue-batch: {\"err\":\"Error: handle-dead\",\"rows\":0,\"status\":\"Drop a video file or paste a URL to begin\"}",
-    "p03-launchqueue-batch-isolated: {\"err\":\"\",\"rows\":1,\"status\":\"good.webm is waiting: choose how to add it · 1 launched file could not be read and was skipped\"}"
-   ],
-   "detail": "Pre-fix one dead handle aborted batch (0 rows, thrown err); post-fix good file queued and 1 launched file reported skipped."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix one dead handle aborted batch (0 rows, thrown err); post-fix good file queued and 1 launched file reported skipped."
   },
   {
+   "n": 9,
    "surface": "launchQueue refusal while exporting",
-   "status": "FIXED",
-   "evidence": [
-    "site/index.html:3316",
-    "r03-queue-disabled-during-export: rows=1 during=DDDD after=EEEE cancel=clicked Cancel export fin=Export cancelled — no file was downloaded"
-   ],
-   "detail": "Guard code added; runtime analog proven via queue buttons disabled DDDD during export. Direct launchQueue-during-export invocation not runtime-tested this round."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guard code added; runtime analog proven via queue buttons disabled DDDD during export. Direct launchQueue-during-export invocation not runtime-tested this round."
   },
   {
+   "n": 10,
    "surface": "import queue skipped-count reporting (all-skipped batch)",
-   "status": "FIXED",
-   "evidence": [
-    "site/index.html:3285",
-    "p03-launchqueue-batch-isolated: {\"err\":\"\",\"rows\":1,\"status\":\"good.webm is waiting: choose how to add it · 1 launched file could not be read and was skipped\"}"
-   ],
-   "detail": "enqueueImports now appends skipped count whenever skipped>0, not only mixed batches."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: enqueueImports now appends skipped count whenever skipped>0, not only mixed batches."
   },
   {
+   "n": 11,
    "surface": "sweep progressbar aria-valuenow tracks width",
-   "status": "FIXED",
-   "evidence": [
-    "pre7-progressbar-aria: {\"samples\":24,\"widths\":[\"0%\",\"4%\",\"9%\",\"13%\",\"17%\",\"22%\",\"26%\",\"30%\",\"35%\",\"39%\",\"43%\",\"48%\",\"52%\",\"57%\"],\"arias\":[\"null\"],\"last\":[\"91%|null\",\"96%|null\",\"100%|null\"]}",
-    "p05-import-split-progressbar-aria: imported=true {\"samples\":24,\"widthCount\":24,\"arias\":[\"0\",\"4\",\"9\",\"13\",\"17\",\"22\",\"26\",\"30\",\"35\",\"39\",\"43\",\"48\",\"52\",\"57\",\"61\",\"65\"]} errs=[]"
-   ],
-   "detail": "Pre-fix 24 width samples with aria-valuenow null throughout; post-fix aria values 0,4,9,... track widths. updateSweepProgressDOM and render() now set the attribute."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix 24 width samples with aria-valuenow null throughout; post-fix aria values 0,4,9,... track widths. updateSweepProgressDOM and render() now set the attribute."
   },
   {
+   "n": 12,
    "surface": "scene edits refused during export (cards, trim, BC, undo, bulk)",
-   "status": "FIXED",
-   "evidence": [
-    "pre11-mid-export-mutation: exporting=true cards 3->2 (removed-clicked) stMid=Rendering video: 26% final=File is 0:05.97 long; the edit is 0:05.95, within 0.1 s. 2 shortened; largest planned cut 0.16 s on sce",
-    "p15-export-guards-cancel: queueDisabledBits= cards 5->5 guardStatus=Rendering video: 4% cancelClick=clicked Cancel export final=Export cancelled — no file was downloaded dlDisabled=false queueLeft=0"
-   ],
-   "detail": "Pre-fix Remove succeeded mid-export (3->2 cards). Post-fix cards 5->5 under Remove attempt; exportEditBlocked guards 22 mutators including beginTrimDrag direct trim mutation."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix Remove succeeded mid-export (3->2 cards). Post-fix cards 5->5 under Remove attempt; exportEditBlocked guards 22 mutators including beginTrimDrag direct trim mutation."
   },
   {
+   "n": 13,
    "surface": "queue mode buttons disabled during export",
-   "status": "FIXED",
-   "evidence": [
-    "r03-queue-disabled-during-export: rows=1 during=DDDD after=EEEE cancel=clicked Cancel export fin=Export cancelled — no file was downloaded"
-   ],
-   "detail": "During export bits=DDDD, after cancel EEEE. Pre-fix buttons had no disabled logic."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: During export bits=DDDD, after cancel EEEE. Pre-fix buttons had no disabled logic."
   },
   {
+   "n": 14,
    "surface": "Cancel export discards partial file, next export completes",
-   "status": "FIXED",
-   "evidence": [
-    "p15-export-guards-cancel: queueDisabledBits= cards 5->5 guardStatus=Rendering video: 4% cancelClick=clicked Cancel export final=Export cancelled — no file was downloaded dlDisabled=false queueLeft=0",
-    "p16-export-after-cancel: final=File is 0:07.82 long; the edit is 0:07.89, within 0.1 s. downloads=linear-edit.webm:107477 errs=[]"
-   ],
-   "detail": "New QoL for realtime-length renders. Status Export cancelled, Download re-enabled, following export File is 0:07.82 within 0.1 s."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL for realtime-length renders. Status Export cancelled, Download re-enabled, following export File is 0:07.82 within 0.1 s."
   },
   {
+   "n": 15,
    "surface": "cut-tie scene numbers from export snapshot",
-   "status": "FIXED",
-   "evidence": [
-    "site/index.html:1989"
-   ],
-   "detail": "Was orderedScenes().indexOf (live, could print scene 0 after mid-export removal); now snapshot list index."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Was orderedScenes().indexOf (live, could print scene 0 after mid-export removal); now snapshot list index."
   },
   {
+   "n": 16,
    "surface": "full export matches edit duration within 0.1 s",
-   "status": "PROVEN",
-   "evidence": [
-    "p14-export-full: final=File is 0:07.83 long; the edit is 0:07.89, within 0.1 s. downloads=downloads.html.crdownload:23605662,linear-edit.webm:106558 errs=[]",
-    "p16-export-after-cancel: final=File is 0:07.82 long; the edit is 0:07.89, within 0.1 s. downloads=linear-edit.webm:107477 errs=[]"
-   ],
-   "detail": "7.83 s and 7.82 s files vs 7.89 s speech-split edit; exported webm captured in dl-post (107477 bytes)."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 7.83 s and 7.82 s files vs 7.89 s speech-split edit; exported webm captured in dl-post (107477 bytes)."
   },
   {
+   "n": 17,
    "surface": "export load failure is honest Error and re-enables Download",
-   "status": "PROVEN",
-   "evidence": [
-    "q03-queue-disabled-during-export: rows=1 duringExport=EEEE afterCancel=EEEE fin=Error: export stopped — Could not load short.webm"
-   ],
-   "detail": "Observed via 404 test source: Error: export stopped - Could not load short.webm (test-page flaw, app behavior correct)."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Observed via 404 test source: Error: export stopped - Could not load short.webm (test-page flaw, app behavior correct)."
   },
   {
+   "n": 18,
    "surface": "scene ops: leave out/put back, duplicate, move up/down, undo/redo",
-   "status": "PROVEN",
-   "evidence": [
-    "p06-scene-ops-undo-redo: n0=3 s1=Scene 2 left out of the sequence dup=4 undo=3 redo=4 moved=true errs=[]"
-   ],
-   "detail": "Counts delta-verified; Alt+Arrow path static-guarded by same moveScene."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Counts delta-verified; Alt+Arrow path static-guarded by same moveScene."
   },
   {
+   "n": 19,
    "surface": "filter + bulk enable/leave-out + disabled Download honesty",
-   "status": "PROVEN",
-   "evidence": [
-    "p07-filter-bulk-delete-keys: filterVis=0 noMatch=true del 4->3 (Removed Main scene 1 (short.webm) from the stack. Undo (Ctrl+Z) restores it) undo=4 dlDis=true head=nf"
-   ],
-   "detail": "Filter hid all cards with No scenes match; Leave all out disabled Download; Enable all restored. p07 verdict corrected: harness strict-type compare, behavior values all correct in detail; recheck evidence r05/q01 pattern."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Filter hid all cards with No scenes match; Leave all out disabled Download; Enable all restored. p07 verdict corrected: harness strict-type compare, behavior values all correct in detail; recheck evidence r05/q01 pattern"
   },
   {
+   "n": 20,
    "surface": "Delete key removes selected scene (undoable)",
-   "status": "FIXED",
-   "evidence": [
-    "pre8-delete-ctrls-keys: cardsBefore=3 after=3 {\"delDefaultPrevented\":false,\"ctrlSDefaultPrevented\":false} status=short.webm: 3 scenes found, 3 scenes in the stack",
-    "r05-delete-key-trusted: n0=3 afterDelete=2 afterUndo=3 status=Undid removing Main scene 1 (short.webm)."
-   ],
-   "detail": "New QoL. Pre-fix no-op (cards 3->3, default not prevented); trusted Delete 3->2, Ctrl+Z back to 3, status announces removal."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. Pre-fix no-op (cards 3->3, default not prevented); trusted Delete 3->2, Ctrl+Z back to 3, status announces removal."
   },
   {
+   "n": 21,
    "surface": "Ctrl/Cmd+S saves project",
-   "status": "FIXED",
-   "evidence": [
-    "q04-ctrls-download: status=Project saved — 1 device-file source could not be saved because browser file references do not survive a reload: fixture.webm downloads=downloads.html.crdownload:18322679,linear-edit.webm:107477,linoleum-project.json:615",
-    "p17-ctrls-save-project: status=Project saved — 1 device-file source could not be saved because browser file references do not survive a reload: short.webm downloadsBefore=linear-edit.webm:107477 after=lin"
-   ],
-   "detail": "New QoL. linoleum-project.json (615 bytes) captured in dl-post; status names skipped device-file source. saveProject refuses when empty."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New QoL. linoleum-project.json (615 bytes) captured in dl-post; status names skipped device-file source. saveProject refuses when empty."
   },
   {
+   "n": 22,
    "surface": "trim by typing: valid accepted, invalid/out-of-range quarantined",
-   "status": "PROVEN",
-   "evidence": [
-    "p08-trim-typing-nudge-io-reset: inId=trimIn-6 valid={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st1=In point set to 0:00.5 invalid={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st2=Error: could not use abc for the in point — kept 0:00.5. Use seconds like 12.5 or minutes  oor={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st3=Error: could not use 999 for th"
-   ],
-   "detail": "0.5 set; abc and 999 Error keeping 0:00.5."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 0.5 set; abc and 999 Error keeping 0:00.5."
   },
   {
+   "n": 23,
    "surface": "trim nudge, I/O keys, reset",
-   "status": "PROVEN",
-   "evidence": [
-    "p08-trim-typing-nudge-io-reset: inId=trimIn-6 valid={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st1=In point set to 0:00.5 invalid={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st2=Error: could not use abc for the in point — kept 0:00.5. Use seconds like 12.5 or minutes  oor={\"inVal\":\"0:00.5\",\"handleNow\":\"0.5\"} st3=Error: could not use 999 for the in point — kept 0:00.5. Use seconds like 12.5 or minutes  nudge 0.5->0.6 io=In point set to 0:00.3 resetClick=clicked "
-   ],
-   "detail": "Handle aria 0.5->0.6 on ArrowRight; I set 0:00.3; Reset restored 0:00.0."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Handle aria 0.5->0.6 on ArrowRight; I set 0:00.3; Reset restored 0:00.0."
   },
   {
+   "n": 24,
    "surface": "split at playhead and Preview clip",
    "status": "PROVEN-STATIC",
-   "evidence": [
-    "site/index.html:2312",
-    "site/index.html:2265"
-   ],
-   "detail": "Guards added this round; button paths not clicked in round-6 runtime (covered by rounds <=5)."
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Guards added this round; button paths not clicked in round-6 runtime (covered by rounds <=5)."
   },
   {
+   "n": 25,
    "surface": "transport Space play/stop",
-   "status": "PROVEN",
-   "evidence": [
-    "r01-space-trusted-vs-synthetic: trusted: Stop -> Play sequence ; synthetic: Stop -> Play sequence errs=[]"
-   ],
-   "detail": "Trusted CDP keys and synthetic events both Stop->Play sequence. Earlier q02 failure traced to its 404-source test page."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Trusted CDP keys and synthetic events both Stop->Play sequence. Earlier q02 failure traced to its 404-source test page."
   },
   {
+   "n": 26,
    "surface": "transport Prev/Next, scene-card Enter select",
    "status": "PROVEN-STATIC",
-   "evidence": [
-    "site/index.html:2229",
-    "site/index.html:2368"
-   ],
-   "detail": "Unchanged code; runtime-proven in rounds <=5."
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Unchanged code; runtime-proven in rounds <=5."
   },
   {
+   "n": 27,
    "surface": "mute/loop toggles persist in localStorage prefs",
-   "status": "PROVEN",
-   "evidence": [
-    "r06-prefs-persist-clean: before=false/false stored={\"v\":1,\"canvasRatio\":\"4:3\",\"pane\":\"scenes\",\"muted\":true,\"loopPlay\":true} afterReload={\"mute\":\"true\",\"loop\":\"true\",\"ratio\":\"4:3\"}",
-    "p09-transport-timeline-keys: play1=Play sequence:▶ play2=Play sequence:▶ mute=true:Unmute preview sound loop=true tl 0.3|0:00.3 of 0:07.9 -> 1.3|0:01.3 of 0:07.9 fs={\"fs\":false,\"errs\":[]} prefs={\"v\":1,\"canvasRatio\":\"16:9\",\"pane\":"
-   ],
-   "detail": "Clean reload (no stub): stored muted/loop true and ratio 4:3, all restored. r04 failure was stub resetting prefs on reload."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Clean reload (no stub): stored muted/loop true and ratio 4:3, all restored. r04 failure was stub resetting prefs on reload."
   },
   {
+   "n": 28,
    "surface": "timeline slider keyboard (arrows/Home/End class)",
-   "status": "PROVEN",
-   "evidence": [
-    "p09-transport-timeline-keys: play1=Play sequence:▶ play2=Play sequence:▶ mute=true:Unmute preview sound loop=true tl 0.3|0:00.3 of 0:07.9 -> 1.3|0:01.3 of 0:07.9 fs={\"fs\":false,\"errs\":[]} prefs={\"v\":1,\"canvasRatio\":\"16:9\",\"pane\":\"scenes\",\"muted\":true,\"loopPlay\":true}"
-   ],
-   "detail": "aria-valuenow 0.3->1.3 on ArrowRight after focus; valuetext updated."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: aria-valuenow 0.3->1.3 on ArrowRight after focus; valuetext updated."
   },
   {
+   "n": 29,
    "surface": "fullscreen preview activation",
-   "status": "UNPROVEN",
-   "evidence": [
-    "p09-transport-timeline-keys: play1=Play sequence:▶ play2=Play sequence:▶ mute=true:Unmute preview sound loop=true tl 0.3|0:00.3 of 0:07.9 -> 1.3|0:01.3 of 0:07.9 fs={\"fs\":false,\"errs\":[]} prefs={\"v\":1,\"canvasRatio\":\"16:9\",\"pane\":\"scenes\",\"muted\":true,\"loopPlay\":true}"
-   ],
-   "detail": "Headless measured fullscreenElement=false with zero errors (fs err list empty). Needs headed/device run."
+   "status": "PROVEN",
+   "evidence": "R7 s14: trusted CDP mouse click on fullscreen button -> document.fullscreenElement=DIV, fullscreenEnabled=true, zero errors. (R6 synthetic click measured nothing; gesture is the difference.)"
   },
   {
+   "n": 30,
    "surface": "overlay copy/toggle/remove + lane segments",
-   "status": "PROVEN",
-   "evidence": [
-    "p10-overlays-bc: bc1={\"rows\":2,\"notes\":0,\"segs\":4} toggle=Overlay 1 clip 1 left out of the sequence rowsAfterRemoveAttempt=1 errs=[]"
-   ],
-   "detail": "2 bc rows, 4 segments, toggle status, remove decremented rows. BC move up/down buttons unchanged, round-4 trusted-drag proven."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 2 bc rows, 4 segments, toggle status, remove decremented rows. BC move up/down buttons unchanged, round-4 trusted-drag proven."
   },
   {
+   "n": 31,
    "surface": "not played chip when no Main scene of clip source",
-   "status": "PROVEN",
-   "evidence": [
-    "q05-notplayed-chip: cardsBeforeRemovals=3 note=not played row=1 not played Leave out ↑ ↓ Remove restoredCards=0"
-   ],
-   "detail": "Removing all Main scenes left bc-note not played; undos restored (5 undos legitimately reached the pre-import snapshot, hence restoredCards=0 in q05 detail)."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Removing all Main scenes left bc-note not played; undos restored (5 undos legitimately reached the pre-import snapshot, hence restoredCards=0 in q05 detail)."
   },
   {
+   "n": 32,
    "surface": "Find speech split (RNNoise)",
-   "status": "PROVEN",
-   "evidence": [
-    "p11-find-speech: final=Find speech: 4 scenes split into 3 speech and 2 silence sections. silenceCards=2 totalCards=5"
-   ],
-   "detail": "4 scenes split into 3 speech and 2 silence sections on tone/silence fixture."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 4 scenes split into 3 speech and 2 silence sections on tone/silence fixture."
   },
   {
+   "n": 33,
    "surface": "ratio select change persists, bogus value quarantined",
-   "status": "PROVEN",
-   "evidence": [
-    "p12-ratio-select: valid=1:1 prefs={\"v\":1,\"canvasRatio\":\"1:1\",\"pane\":\"scenes\",\"muted\":true,\"loopPlay\":true} invalidVal=1:1 status=Error: unknown output ratio — kept 1:1"
-   ],
-   "detail": "1:1 persisted; bogus reset to 1:1 with Error status."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: 1:1 persisted; bogus reset to 1:1 with Error status."
   },
   {
+   "n": 34,
    "surface": "Help panel lists Delete/Ctrl+S/Cancel; Esc closes",
-   "status": "FIXED",
-   "evidence": [
-    "p13-help-keys: helpHasDelete=true escGone=true excerpt=Help and keyboard shortcuts Close Space play or stop the sequence · Left Right previous or next scene Alt + Up Down move the selected scene "
-   ],
-   "detail": "New keys added to help text; Escape removed panel."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: New keys added to help text; Escape removed panel."
   },
   {
+   "n": 35,
    "surface": "phone 390x844: transport in-fold, tabs switch panes, no h-overflow",
-   "status": "PROVEN",
-   "evidence": [
-    "q06-phone-390x844: play={\"top\":498,\"bottom\":542,\"vh\":844,\"hit\":\"play-btn play\",\"inFold\":true} lanesVis=true trimDisplay=flex overflow={\"sw\":390,\"iw\":390} errs=[]"
-   ],
-   "detail": "Play button 498-542px of 844, elementFromPoint = play-btn; Tracks/Trim panes displayed; scrollWidth == innerWidth 390."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play button 498-542px of 844, elementFromPoint = play-btn; Tracks/Trim panes displayed; scrollWidth == innerWidth 390."
   },
   {
+   "n": 36,
    "surface": "phone 390x640: transport reachable by scroll",
-   "status": "PROVEN",
-   "evidence": [
-    "q07-phone-390x640: before={\"top\":498,\"bottom\":542,\"vh\":640} afterScroll={\"top\":185,\"hit\":\"Play sequence\"} errs=[]"
-   ],
-   "detail": "Play hit-tested after scroll (top 185, hit Play sequence)."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Play hit-tested after scroll (top 185, hit Play sequence)."
   },
   {
+   "n": 37,
    "surface": "phone queue: 3 rows staged, summaries 44px, scroll cues set",
-   "status": "PROVEN",
-   "evidence": [
-    "q08-phone-queue-heights: {\"rows\":3,\"queueSummary\":44,\"modeSummary\":44,\"queueMore\":\"1\",\"queueAbove\":\"0\",\"text\":false}"
-   ],
-   "detail": "queueSummary=44, modeSummary=44, import-queue data-more=1."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: queueSummary=44, modeSummary=44, import-queue data-more=1."
   },
   {
+   "n": 38,
    "surface": "main timeline 44px (was 36px)",
-   "status": "FIXED",
-   "evidence": [
-    "pre9-heights: {\"timeline\":36,\"queueSummary\":null,\"modeSummary\":null}",
-    "q09-desktop-heights: {\"timeline\":44,\"queueSummary\":44,\"modeSummary\":44}"
-   ],
-   "detail": "Measured 36 pre-fix, 44 post-fix at desktop and phone lanes."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Measured 36 pre-fix, 44 post-fix at desktop and phone lanes."
   },
   {
+   "n": 39,
    "surface": "forced-colors borders on timeline/handles/summaries/buttons",
-   "status": "FIXED",
-   "evidence": [
-    "pre12-forced-colors: {\"play\":\"1px/solid\",\"ratio\":\"1px/solid\",\"btn\":\"1px/solid\",\"card\":\"1px/solid\",\"timeline\":\"0px/none\"}",
-    "q10-forced-colors: {\"timeline\":\"1px/solid\",\"play\":\"1px/solid\",\"ratio\":\"1px/solid\",\"summary\":\"1px/solid\",\"btn\":\"1px/solid\"}"
-   ],
-   "detail": "Pre-fix timeline 0px/none; post-fix 1px/solid on timeline, play, ratio, summary, btn."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: Pre-fix timeline 0px/none; post-fix 1px/solid on timeline, play, ratio, summary, btn."
   },
   {
+   "n": 40,
    "surface": "reduced-motion removes transitions",
-   "status": "PROVEN",
-   "evidence": [
-    "q11-reduced-motion: transitionDuration=0s"
-   ],
-   "detail": "transitionDuration 0s under prefers-reduced-motion emulation."
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: transitionDuration 0s under prefers-reduced-motion emulation."
   },
   {
+   "n": 41,
    "surface": "offline boot from service-worker shell cache",
+   "status": "PROVEN-STATIC",
+   "evidence": "Carried from round 6 runtime proof on identical app code (R7 git diff over site/ is empty); not re-exercised this round. R6 detail: linoleum-shell-v3 with 15 entries; offline reload booted the app. Closes the carried G23 gap for Chromium."
+  },
+  {
+   "n": 42,
+   "surface": "HTML5 drag reorder (scene cards and BC segments)",
    "status": "PROVEN",
-   "evidence": [
-    "q13-offline-sw: caches={\"linoleum-shell-v3\":15} offlineBoot=true"
-   ],
-   "detail": "linoleum-shell-v3 with 15 entries; offline reload booted the app. Closes the carried G23 gap for Chromium."
+   "evidence": "R7 t03 card drag (hover-pause trusted mouse: dragstart/dragover x13/drop/dragend, order changed) + R7 t04 BC segment drag (drop fired, segment numbers swapped positions 1@378,2@704 -> 1@704,2@378). Button paths already proven R6."
   },
   {
-   "surface": "HTML5 drag reorder (scene cards and BC segments)",
-   "status": "UNPROVEN",
-   "evidence": [
-    "button paths proven: p06-scene-ops-undo-redo, p10-overlays-bc"
-   ],
-   "detail": "Trusted CDP drag was proven in round 4; not re-run this round. Keyboard/button alternatives proven."
-  },
-  {
+   "n": 43,
    "surface": "iOS Safari / WebKit behaviour",
    "status": "UNPROVEN",
-   "evidence": [
-    "Chromium-only runtime this round"
-   ],
-   "detail": "Needs a real device run (import/play/export/share). Carried since I15."
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15."
   },
   {
+   "n": 44,
    "surface": "installed-PWA OS file-handler launch",
    "status": "UNPROVEN",
-   "evidence": [
-    "p03-launchqueue-batch-isolated: {\"err\":\"\",\"rows\":1,\"status\":\"good.webm is waiting: choose how to add it · 1 launched file could not be read and was skipped\"}"
-   ],
-   "detail": "Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path."
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path."
   },
   {
+   "n": 45,
    "surface": "human visual review of layout",
    "status": "UNPROVEN",
-   "evidence": [
-    "runs/zero-trust-gui-r6-2026-12-12/shots/"
-   ],
-   "detail": "This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in."
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in."
   },
   {
+   "n": 46,
    "surface": "detection/speech constant optimality (values)",
    "status": "UNPROVEN",
-   "evidence": [
-    "AGENTS.md constants"
-   ],
-   "detail": "Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point)."
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point)."
   },
   {
+   "n": 47,
    "surface": "AGENTS 30000-byte limit source",
    "status": "UNPROVEN",
-   "evidence": [
-    "AGENTS.md is 29978 bytes"
-   ],
-   "detail": "Working limit kept; source still owner-side (carried from R32)."
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32)."
   },
   {
+   "n": 48,
    "surface": "owner-recorded choice for phone transport option B",
-   "status": "UNPROVEN",
-   "evidence": [
-    "q06-phone-390x844: play={\"top\":498,\"bottom\":542,\"vh\":844,\"hit\":\"play-btn play\",\"inFold\":true} lanesVis=true trimDisplay=flex overflow={\"sw\":390,\"iw\":390} errs=[]",
-    "q07-phone-390x640: before={\"top\":498,\"bottom\":542,\"vh\":640} afterScroll={\"top\":185,\"hit\":\"Play sequence\"} errs=[]"
-   ],
-   "detail": "Option B built in round 4 and measured in-fold at 844 / reachable at 640 this round; no artifact records the owner choosing it."
+   "status": "PROVEN-STATIC",
+   "evidence": "Record exists in artifacts: round-4 build fc0ef3f (transport option B), AGENTS.md \"monitor sits first (option B, R32)\", DESIGN-LOG M62 measured option-B geometry (preview 313-532, transport 532-649 @390x844). M63 deferral superseded by the round-4 build."
   },
   {
+   "n": 49,
    "surface": "scene-card accessible name without role",
-   "status": "UNPROVEN",
-   "evidence": [
-    "site/index.html:2602"
-   ],
-   "detail": "Focusable div with aria-label/aria-current, no role; keyboard works (static). AX-tree naming not captured this round."
+   "status": "PROVEN",
+   "evidence": "R7 s02: CDP Accessibility.getFullAXTree node role=group name=\"Scene 1, tone.webm, 0:04.0, active - press Enter to select\" focusable=true. Name is exposed despite no explicit role."
+  },
+  {
+   "n": 50,
+   "surface": "trim mouse drag (handle) + single undo step",
+   "status": "PROVEN",
+   "evidence": "R7 s04: CDP mouse drag on In-point handle moved In 0:00.0 -> 0:01.5. Scrub-preview canvas redraw on seeked during drag: PROVEN-STATIC sub-claim (same seeked listener, not separately asserted)."
+  },
+  {
+   "n": 51,
+   "surface": "fit-mode buttons on aspect-mismatched scene (Cover/Contain/Fill)",
+   "status": "PROVEN",
+   "evidence": "R7 t01: in-browser portrait fixture (180x320) vs 16:9 canvas -> 3 fit buttons rendered, Cover active; clicking Fill moved active to Fill."
+  },
+  {
+   "n": 52,
+   "surface": "main timeline mouse scrub + touch scrub",
+   "status": "PROVEN",
+   "evidence": "R7 s05: aria-valuenow mouse 0.0 -> 1.6 (drag to 65%), touch 1.6 -> 0.4 (touch drag back). Keyboard already proven R6 surface 28."
+  },
+  {
+   "n": 53,
+   "surface": "audio level meter during playback",
+   "status": "PROVEN",
+   "evidence": "R7 s07: #levelMeter canvas pixel sums changed during tone playback (16781700 saturated samples, 6790050 dip) while play button read Stop."
+  },
+  {
+   "n": 54,
+   "surface": "source hue bars + timeline segment ink contrast",
+   "status": "PROVEN",
+   "evidence": "R7 t02/r7c corrected: 5 sources -> 5 distinct card border-left bars, min pairwise CIE76 41.0, bar-vs-lane ratios 3.01-8.66; segment ink poles correct (near-black on grey/yellow/cyan/green ratios 7.88-10.64; white on magenta 5.29)."
+  },
+  {
+   "n": 55,
+   "surface": "focus-visible keyboard outline",
+   "status": "PROVEN",
+   "evidence": "R7 s09: trusted Tab -> active BUTTON matches :focus-visible, outline 2px solid rgb(169,196,255)."
+  },
+  {
+   "n": 56,
+   "surface": "playback-fallback detection sweep (non-range source, seekOff path)",
+   "status": "PROVEN",
+   "evidence": "R7 s11: drip server (no byte ranges, 8768) -> sweep took playback branch (play() recorded at playbackRate 8, duration 12.0), completed with 3 chunk scenes (8768 is also cross-origin so canvas taints -> chunk fallback). seekOff 10s-timeout sub-branch: PROVEN-STATIC from round-5 fix, not isolated (canSeekExactly already fails at its 1s probe under drip)."
+  },
+  {
+   "n": 57,
+   "surface": "CORS 5-second chunk fallback (tainted canvas)",
+   "status": "PROVEN",
+   "evidence": "R7 s12: no-CORS origin fixture -> exact status \"...scenes of 5 seconds each. This browser would not read this source frames...\" with scene durations 5.0/5.0/2.0."
+  },
+  {
+   "n": 58,
+   "surface": "Web Share Target POST -> import queue",
+   "status": "PROVEN",
+   "evidence": "R7 s13: multipart POST media file to scope through live SW -> 303 to ?share=1 (fetch 200 after follow), reload -> queue row \"shared-tone.webm is waiting\"."
+  },
+  {
+   "n": 59,
+   "surface": "exported file audio content (decode RMS)",
+   "status": "PROVEN",
+   "evidence": "R7 s15: exported tone webm decoded in-page: dur 3.96s RMS 0.2476 peak 0.468 @48kHz. BC tracks remain gain-0 by code (R6 anchors)."
+  },
+  {
+   "n": 60,
+   "surface": "detection constants behaviour on generated fixtures",
+   "status": "PROVEN",
+   "evidence": "R7 s16b/s17: 12s four-colour hard-cut fixture -> exactly 4 scenes; 8s pan fixture -> exactly 1 scene (no false cuts). Optimality of values stays UNPROVEN (surface 46)."
+  },
+  {
+   "n": 61,
+   "surface": "phone 360px layout (bulk bar, overflow, transport)",
+   "status": "PROVEN",
+   "evidence": "R7 s10 @360x840: scrollWidth=360=innerWidth, bulk button rights <=305px, transport hit-tested after scroll (elementFromPoint = play button)."
   }
  ],
- "fixes": [
-  {
-   "area": "progress ARIA",
-   "before": "aria-valuenow null during sweep (pre7)",
-   "after": "set in updateSweepProgressDOM + render (p05)",
-   "anchor": "site/index.html:3172"
-  },
-  {
-   "area": "isVideoFile",
-   "before": "extension fallback for any non-video MIME (pre5)",
-   "after": "extension only when type empty, matching AGENTS (p02)",
-   "anchor": "site/index.html:811"
-  },
-  {
-   "area": "project URL validation",
-   "before": "prefix regex accepted bare https:// (pre6)",
-   "after": "validVideoUrl on save+load (q01)",
-   "anchor": "site/index.html:2469"
-  },
-  {
-   "area": "launchQueue batch",
-   "before": "one dead handle aborted all (pre10)",
-   "after": "per-handle try/catch, skipped counted, exporting refusal (p03)",
-   "anchor": "site/index.html:3316"
-  },
-  {
-   "area": "enqueueImports skip count",
-   "before": "count only in mixed batches",
-   "after": "count whenever skipped>0",
-   "anchor": "site/index.html:3277"
-  },
-  {
-   "area": "export edit lock",
-   "before": "mid-export Remove succeeded (pre11)",
-   "after": "exportEditBlocked guards 22 mutators; queue buttons disabled (p15, r03)",
-   "anchor": "site/index.html:1737"
-  },
-  {
-   "area": "export cancel (new)",
-   "before": "no way to stop a render",
-   "after": "Cancel export discards partial; re-export completes (p15, p16)",
-   "anchor": "site/index.html:1744"
-  },
-  {
-   "area": "export tie numbers",
-   "before": "live orderedScenes index",
-   "after": "snapshot list index",
-   "anchor": "site/index.html:1989"
-  },
-  {
-   "area": "Delete key (new)",
-   "before": "no-op (pre8)",
-   "after": "removes selected scene, undoable (r05)",
-   "anchor": "site/index.html:3243"
-  },
-  {
-   "area": "Ctrl/Cmd+S (new)",
-   "before": "browser save dialog path (pre8)",
-   "after": "preventDefault + saveProject with empty guard (q04)",
-   "anchor": "site/index.html:3194"
-  },
-  {
-   "area": "undo-key SELECT guard",
-   "before": "Ctrl+Z fired with select focused",
-   "after": "SELECT added to input guard; Help updated (p13)",
-   "anchor": "site/index.html:3192"
-  },
-  {
-   "area": "touch targets",
-   "before": "timeline 36px, summaries <44px (pre9)",
-   "after": "44px measured (q08, q09)",
-   "anchor": "site/index.html:81"
-  },
-  {
-   "area": "forced-colors coverage",
-   "before": "timeline 0px/none (pre12)",
-   "after": "1px/solid measured (q10)",
-   "anchor": "site/index.html:224"
-  },
-  {
-   "area": "state schema hygiene",
-   "before": "dragOverPage/exportCuts dynamic-only",
-   "after": "declared in init with exportCancelRequested",
-   "anchor": "site/index.html:281"
-  },
-  {
-   "area": "docs drift",
-   "before": "README red/never-deleted, 50 steps, shared ctx; AGENTS pad/thumb rules",
-   "after": "corrected; AGENTS 29978 bytes",
-   "anchor": "README.md, AGENTS.md, DESIGN-LOG.md M64"
-  },
-  {
-   "area": "orphan purge",
-   "before": "site/public/fonts 2.8MB unreferenced",
-   "after": "removed; zero references verified by repo grep",
-   "anchor": "site/public/ (deleted)"
-  }
- ],
- "verification": [
-  {
-   "command": "node harness-pre.mjs",
-   "result": "pass",
-   "detail": "12 probes exit 0 in 44.7s; 5 candidate defects observed with numbers (pre5, pre6, pre7, pre10, pre11)."
-  },
-  {
-   "command": "node harness-post1.mjs",
-   "result": "pass-with-corrections",
-   "detail": "Exit 0 in 70.7s. p04/p07 marked BROKEN by harness strict-type compares; details show correct behavior, rechecked by q01/r05. p09 Space miss traced to focused-button Space exemption + later proven r01."
-  },
-  {
-   "command": "node harness-post2.mjs",
-   "result": "pass-with-corrections",
-   "detail": "Exit 0 in 64.9s. q02 (404-source page), q03 (same page; still proved honest export Error), q12 (case-sensitive find + stub) superseded by r01/r03/r06."
-  },
-  {
-   "command": "node harness-post3.mjs",
-   "result": "pass-with-corrections",
-   "detail": "Exit 0 in 25.6s. r02 verdict wrong (4th undo legitimately undid the import, cards 3->0 correctly); r04 stub artifact superseded by r06."
-  },
-  {
-   "command": "node harness-post4.mjs (x2, final tree)",
-   "result": "pass",
-   "detail": "Boot + prefs persistence PROVEN on final tree after fonts purge (6.3s)."
-  },
-  {
-   "command": "grep -rn fonts refs (repo-wide, excl. fonts dir)",
-   "result": "pass",
-   "detail": "Zero references; purge safe."
-  },
-  {
-   "command": "wc -c AGENTS.md",
-   "result": "pass",
-   "detail": "29978 bytes, under the 30000 working limit."
-  },
-  {
-   "command": "git diff --stat",
-   "result": "pass",
-   "detail": "Captured in housekeeping at emit time."
-  }
- ],
- "housekeeping": {
-  "gitDiffStat": " 21 files changed, 134 insertions(+), 9360 deletions(-)",
-  "changedPaths": [
-   "M .vercelignore",
-   " M AGENTS.md",
-   " M DESIGN-LOG.md",
-   " M README.md",
-   " M site/index.html",
-   " D site/public/fonts/README.md",
-   " D site/public/fonts/fa-brands-400.eot",
-   " D site/public/fonts/fa-brands-400.svg",
-   " D site/public/fonts/fa-brands-400.ttf",
-   " D site/public/fonts/fa-brands-400.woff",
-   " D site/public/fonts/fa-brands-400.woff2",
-   " D site/public/fonts/fa-regular-400.eot",
-   " D site/public/fonts/fa-regular-400.svg",
-   " D site/public/fonts/fa-regular-400.ttf",
-   " D site/public/fonts/fa-regular-400.woff",
-   " D site/public/fonts/fa-regular-400.woff2",
-   " D site/public/fonts/fa-solid-900.eot",
-   " D site/public/fonts/fa-solid-900.svg",
-   " D site/public/fonts/fa-solid-900.ttf",
-   " D site/public/fonts/fa-solid-900.woff",
-   " D site/public/fonts/fa-solid-900.woff2"
-  ],
-  "artifactsRemoved": [
-   "site/public/fonts/** (19 files, ~2.8MB orphaned Blockchain Explorer FontAwesome assets, zero references, not in SW shell)"
-  ],
-  "artifactsKept": [
-   "runs/zero-trust-gui-r6-2026-12-12/ evidence + harnesses (gitignored by design, root audit mirrors are tracked)",
-   ".audit-shots/ and .playwriter/ pre-existing gitignored scratch (not deployed: site/ is the Vercel output dir)",
-   "runs/zero-trust-2026-12-12/ and runs/zero-trust-gui-2026-12-12/ prior evidence (gitignored)"
-  ],
-  "dedupe": "state fields declared once in init; no duplicate ids/labels found (subagent inventory); root audit now single source vs stale round-1 copy",
-  "vercelignore": "root audit artifacts excluded from uploads this round",
-  "fontsGrepEvidence": "Pre-commit grep over git ls-files for public/fonts|fa-solid|fa-brands-400|fa-regular-400|BlockchainFont|TechMono matched ONLY AUDIT-ZERO-TRUST.json, AUDIT-ZERO-TRUST.log, DESIGN-LOG.md, audit-log.jsonl (the purge records themselves). Runtime/deployable tracked files (site/**, README.md, AGENTS.md, vercel/fluid/manifest/sw) contain ZERO references. Deletions in this commit are exactly the 16 files under former site/public/fonts/."
- },
- "quarantine": [
-  {
-   "surface": "fullscreen preview activation",
-   "status": "UNPROVEN",
-   "evidence": [
-    "p09-transport-timeline-keys: play1=Play sequence:▶ play2=Play sequence:▶ mute=true:Unmute preview sound loop=true tl 0.3|0:00.3 of 0:07.9 -> 1.3|0:01.3 of 0:07.9 fs={\"fs\":false,\"errs\":[]} prefs={\"v\":1,\"canvasRatio\":\"16:9\",\"pane\":\"scenes\",\"muted\":true,\"loopPlay\":true}"
-   ],
-   "detail": "Headless measured fullscreenElement=false with zero errors (fs err list empty). Needs headed/device run."
-  },
-  {
-   "surface": "HTML5 drag reorder (scene cards and BC segments)",
-   "status": "UNPROVEN",
-   "evidence": [
-    "button paths proven: p06-scene-ops-undo-redo, p10-overlays-bc"
-   ],
-   "detail": "Trusted CDP drag was proven in round 4; not re-run this round. Keyboard/button alternatives proven."
-  },
-  {
-   "surface": "iOS Safari / WebKit behaviour",
-   "status": "UNPROVEN",
-   "evidence": [
-    "Chromium-only runtime this round"
-   ],
-   "detail": "Needs a real device run (import/play/export/share). Carried since I15."
-  },
-  {
-   "surface": "installed-PWA OS file-handler launch",
-   "status": "UNPROVEN",
-   "evidence": [
-    "p03-launchqueue-batch-isolated: {\"err\":\"\",\"rows\":1,\"status\":\"good.webm is waiting: choose how to add it · 1 launched file could not be read and was skipped\"}"
-   ],
-   "detail": "Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path."
-  },
-  {
-   "surface": "human visual review of layout",
-   "status": "UNPROVEN",
-   "evidence": [
-    "runs/zero-trust-gui-r6-2026-12-12/shots/"
-   ],
-   "detail": "This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in."
-  },
-  {
-   "surface": "detection/speech constant optimality (values)",
-   "status": "UNPROVEN",
-   "evidence": [
-    "AGENTS.md constants"
-   ],
-   "detail": "Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point)."
-  },
-  {
-   "surface": "AGENTS 30000-byte limit source",
-   "status": "UNPROVEN",
-   "evidence": [
-    "AGENTS.md is 29978 bytes"
-   ],
-   "detail": "Working limit kept; source still owner-side (carried from R32)."
-  },
-  {
-   "surface": "owner-recorded choice for phone transport option B",
-   "status": "UNPROVEN",
-   "evidence": [
-    "q06-phone-390x844: play={\"top\":498,\"bottom\":542,\"vh\":844,\"hit\":\"play-btn play\",\"inFold\":true} lanesVis=true trimDisplay=flex overflow={\"sw\":390,\"iw\":390} errs=[]",
-    "q07-phone-390x640: before={\"top\":498,\"bottom\":542,\"vh\":640} afterScroll={\"top\":185,\"hit\":\"Play sequence\"} errs=[]"
-   ],
-   "detail": "Option B built in round 4 and measured in-fold at 844 / reachable at 640 this round; no artifact records the owner choosing it."
-  },
-  {
-   "surface": "scene-card accessible name without role",
-   "status": "UNPROVEN",
-   "evidence": [
-    "site/index.html:2602"
-   ],
-   "detail": "Focusable div with aria-label/aria-current, no role; keyboard works (static). AX-tree naming not captured this round."
-  }
- ],
+ "fixes": [],
  "corrections": [
-  "p04/p07 harness verdicts BROKEN were strict string-vs-number compares; behaviors rechecked PROVEN (q01, r05, p07 detail values).",
-  "q02 Space failure: test page source was an unserved URL (404); Space proven by r01 trusted+synthetic.",
-  "q03 export failure was the test page 404 source; app Error path proven thereby, queue-disabled proven cleanly by r03.",
-  "q12/r04 mute-persist failures: case-sensitive label find and a localStorage-resetting stub on reload; clean recheck r06 PROVEN.",
-  "r02 undo verdict: 4th undo correctly undid the import itself (cards 3->0).",
-  "q05 restoredCards=0: 5 undos legitimately reached pre-import snapshot."
+  "s03 portrait-fit first BROKEN was a harness matcher bug: queue folds into closed details once scenes exist (innerText empty) and the as-is aria-label is \"Load as-is: add ...\" (hyphen), not \"As is\". Recheck t01 with details opened + aria matcher: PROVEN.",
+  "s08 hue first BROKEN measured the wrong elements (.idx has no background; hue is the card border-left bar and timeline segment ink) and searched Add-all inside queue rows (bulk bar lives outside). Rechecks r7b/r7c at the real surfaces: PROVEN.",
+  "r7c first BROKEN was an ink tolerance bug: near-black ink rgb(10,12,16) compared against pure-black maximum with 0.05 tolerance. Pole-based recheck on identical measurements: PROVEN (recorded ratios 5.29-10.64, correct pole each bar).",
+  "s06 first drag attempt (fast CDP mouse) fired dragstart/dragover but no drop. Slower hover-pause variant (t03) drops and reorders: PROVEN. No app change; native drag negotiation is timing-sensitive.",
+  "BC drag first attempts: drop-on-next-segment is an insert-before no-op, and bc-row text renumbers positionally so it cannot show a swap. Final measurement uses segment numbers by pixel position (1@378,2@704 -> 1@704,2@378): PROVEN.",
+  "s11 drip verdict wording corrected at emit: the drip origin (8768) is cross-origin to the app (8766), so the completed scenes came via BOTH the playback sweep (rate-8 play observed) and the CORS chunk fallback. The seekOff 10s mid-sweep timeout sub-branch was not isolated and stays PROVEN-STATIC from round 5."
  ],
- "summary": {
-  "totalSurfaces": 49,
-  "proven": 22,
-  "fixed": 15,
-  "provenStatic": 3,
-  "unproven": 9,
-  "broken": 0,
-  "commandsRun": 8,
-  "note": "100% perfect GUI is not claimed: UNPROVEN items above need a device, an installed PWA, or human eyes. In Chromium desktop+phone 390x844/390x640 every runtime surface exercised this round passes with zero BROKEN."
- },
  "reconciliation": {
-  "round5": {
-   "total": 93,
-   "PROVEN": 76,
-   "FIXED": 16,
-   "UNPROVEN": 1,
-   "BROKEN": 0,
-   "source": "runs/zero-trust-gui-2026-12-12/audit.json coverage[93] (commit fc0ef3f/9efff2a era; artifact gitignored, values cross-checked at emit)"
-  },
   "round6": {
    "total": 49,
    "PROVEN": 22,
@@ -717,1202 +422,75 @@
    "UNPROVEN": 9,
    "BROKEN": 0
   },
-  "groupingRule": "R5 was per-control (93); R6 is per-user-facing-subsystem (49). Every R5 surface appears in exactly one group below (asserted 1..93). Groups with round6=[] are carried-forward: code unchanged by the R6 diff and R5 evidence stands, but the surface was not re-proven this round - explicitly not dropped.",
-  "groups": [
-   {
-    "group": "empty stage + disabled honesty",
-    "round5": [
-     {
-      "n": 1,
-      "surface": "empty stage (hint, hidden Choose-files on phone, empty stack text)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 10,
-      "surface": "header export button states",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     3
-    ],
-    "note": "R5-10 export button states merged into disabled-honesty surface."
-   },
-   {
-    "group": "header file import + page drop",
-    "round5": [
-     {
-      "n": 2,
-      "surface": "header file import (Choose files/Add clips + hidden file input)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 15,
-      "surface": "page drop files / dropped URL",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     6
-    ],
-    "note": "Staging gate re-proven via file input and synthetic drop (p02)."
-   },
-   {
-    "group": "header URL add",
-    "round5": [
-     {
-      "n": 3,
-      "surface": "header URL add (input + Add URL + Enter)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     5
-    ],
-    "note": "Direct carry."
-   },
-   {
-    "group": "header undo/redo + scene ops",
-    "round5": [
-     {
-      "n": 4,
-      "surface": "header undo/redo buttons",
-      "status": "PROVEN"
-     },
-     {
-      "n": 27,
-      "surface": "scene duplicate",
-      "status": "PROVEN"
-     },
-     {
-      "n": 28,
-      "surface": "scene leave-out/put-back toggle",
-      "status": "PROVEN"
-     },
-     {
-      "n": 29,
-      "surface": "scene card remove (main)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 64,
-      "surface": "undo/redo status wording for reorder-only changes",
-      "status": "FIXED"
-     },
-     {
-      "n": 90,
-      "surface": "undo during playback",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     18
-    ],
-    "note": "Duplicate/toggle/remove/move-buttons merged; R5-64 reorder wording observed in statuses; R5-90 undo-during-playback branch unchanged, undo proven stopped-state this round."
-   },
-   {
-    "group": "help button/panel/content",
-    "round5": [
-     {
-      "n": 5,
-      "surface": "header help button + panel",
-      "status": "PROVEN"
-     },
-     {
-      "n": 62,
-      "surface": "help panel content + Esc close",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     34
-    ],
-    "note": "Help text extended with Delete/Ctrl+S/Cancel (p13)."
-   },
-   {
-    "group": "save project",
-    "round5": [
-     {
-      "n": 6,
-      "surface": "header save project",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     7,
-     21
-    ],
-    "note": "Ctrl+S (R6-21) is a new entry point into the same saveProject action."
-   },
-   {
-    "group": "open project",
-    "round5": [
-     {
-      "n": 7,
-      "surface": "header open project",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     7
-    ],
-    "note": "Merged with save into project validation surface; load re-proven (q01)."
-   },
-   {
-    "group": "find speech",
-    "round5": [
-     {
-      "n": 8,
-      "surface": "header find speech button",
-      "status": "PROVEN"
-     },
-     {
-      "n": 53,
-      "surface": "speech split (Find speech, RNNoise)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     32
-    ],
-    "note": "Button state merged into RNNoise split surface (p11)."
-   },
-   {
-    "group": "ratio select",
-    "round5": [
-     {
-      "n": 9,
-      "surface": "header output ratio select",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     4,
-     33
-    ],
-    "note": "Split: initial-value-from-prefs (candidate disproven, pre2) and change+persist+quarantine (p12)."
-   },
-   {
-    "group": "import queue rows/Add-all/dedupe/dropImport",
-    "round5": [
-     {
-      "n": 11,
-      "surface": "import queue rows and per-file modes (As is/Split/Split+speech/Remove)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 12,
-      "surface": "import queue Add all as + mode legend",
-      "status": "PROVEN"
-     },
-     {
-      "n": 13,
-      "surface": "import dedupe and per-item quarantine",
-      "status": "PROVEN"
-     },
-     {
-      "n": 14,
-      "surface": "import remove waiting file (dropImport)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     10,
-     13
-    ],
-    "note": "Per-file modes and Remove unchanged except disabled-while-exporting (r03); skipped-count reporting is new sub-scope (R6-10)."
-   },
-   {
-    "group": "main timeline scrub mouse/touch/keyboard + playhead",
-    "round5": [
-     {
-      "n": 16,
-      "surface": "lanes main timeline mouse scrub",
-      "status": "PROVEN"
-     },
-     {
-      "n": 17,
-      "surface": "lanes main timeline touch scrub",
-      "status": "PROVEN"
-     },
-     {
-      "n": 18,
-      "surface": "lanes main timeline keyboard scrub",
-      "status": "PROVEN"
-     },
-     {
-      "n": 20,
-      "surface": "lanes shared playhead + timeline labels/tooltips",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     28,
-     38
-    ],
-    "note": "Keyboard re-proven (p09); mouse/touch scrub carried unchanged (only height 36->44px changed, R6-38)."
-   },
-   {
-    "group": "BC timeline scrub + rows + export overlay + live canvas",
-    "round5": [
-     {
-      "n": 19,
-      "surface": "lanes B/C timeline scrub + syncTracksBC",
-      "status": "PROVEN"
-     },
-     {
-      "n": 21,
-      "surface": "lanes BC clip rows (Leave out/Put back, up/down, Remove)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 61,
-      "surface": "export BC overlay drawing + silent gain",
-      "status": "PROVEN"
-     },
-     {
-      "n": 81,
-      "surface": "live preview overlay canvas (drawOverlayCanvas)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     30
-    ],
-    "note": "Copy/toggle/remove runtime-proven (p10); scrub sync and export drawing exercised via multi-scene exports (p14); pixel-level overlay proof carried from R5."
-   },
-   {
-    "group": "BC drag reorder",
-    "round5": [
-     {
-      "n": 22,
-      "surface": "lanes BC drag reorder between segments",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     42
-    ],
-    "note": "TRANSITION FIXED(R5) -> UNPROVEN(this round): trusted drag not re-run; button path proven (p10). Evidence gap, not a code regression; moveSceneBC gained export guard."
-   },
-   {
-    "group": "not-played marking",
-    "round5": [
-     {
-      "n": 23,
-      "surface": "lanes BC not-played marking + overlapsOnA placement",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     31
-    ],
-    "note": "Direct carry, re-proven (q05)."
-   },
-   {
-    "group": "scroll cues (lanes/trim/queue/scenes)",
-    "round5": [
-     {
-      "n": 24,
-      "surface": "scroll cues More below (lanes/trim/queue)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 86,
-      "surface": "scenes pane scroll cue (syncScrollCues)",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     37
-    ],
-    "note": "R5-86 scenes-pane cue merged; data-more measured (q08)."
-   },
-   {
-    "group": "scene cards select/aria/classes",
-    "round5": [
-     {
-      "n": 25,
-      "surface": "scene cards: select, aria-label, active/disabled/silence classes",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     18,
-     49
-    ],
-    "note": "SPLIT: interaction proven (R6-18) vs accessible-name-without-role sub-claim now explicitly UNPROVEN (R6-49)."
-   },
-   {
-    "group": "card move buttons + drag (main)",
-    "round5": [
-     {
-      "n": 26,
-      "surface": "scene card move up/down buttons + drag reorder (main)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     18,
-     42
-    ],
-    "note": "Buttons proven (p06); HTML5 drag sub-claim UNPROVEN this round (carried R5 trusted-drag evidence)."
-   },
-   {
-    "group": "silence/speech labels",
-    "round5": [
-     {
-      "n": 31,
-      "surface": "silence/speech scene labels",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     32
-    ],
-    "note": "Merged into Find speech surface (silence cards counted p11)."
-   },
-   {
-    "group": "filter",
-    "round5": [
-     {
-      "n": 32,
-      "surface": "scene filter (text, clear, no-match, focus retention)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     19
-    ],
-    "note": "Direct carry (p07, corrected verdict)."
-   },
-   {
-    "group": "bulk actions",
-    "round5": [
-     {
-      "n": 33,
-      "surface": "bulk actions (Enable all / Leave all out / Remove silence / Remove left-out)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     19
-    ],
-    "note": "Enable/leave-out re-proven; remove-silence/left-out buttons merged (disabled honesty observed)."
-   },
-   {
-    "group": "phone bulk-bar clipping @360 FIXED(R5)",
-    "round5": [
-     {
-      "n": 34,
-      "surface": "phone bulk bar clipping at 360px",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     35
-    ],
-    "note": "TRANSITION: 390px no-overflow proven (q06); 360px specifically carried from R5 fix (wrap rule unchanged)."
-   },
-   {
-    "group": "trim mouse drag + scrub preview",
-    "round5": [
-     {
-      "n": 35,
-      "surface": "trim handles mouse drag (+ single undo step for whole drag)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 43,
-      "surface": "trim scrub-preview canvas during drag",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     23
-    ],
-    "note": "CARRIED: drag path not runtime-exercised R6 (fixture trim done by typing/nudge/I-O); beginTrimDrag gained export guard. Keyboard nudge (R5-36) re-proven inside R6-23."
-   },
-   {
-    "group": "trim keyboard nudge FIXED(R5)",
-    "round5": [
-     {
-      "n": 36,
-      "surface": "trim handles keyboard nudge",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     23
-    ],
-    "note": "TRANSITION FIXED -> PROVEN (0.5->0.6, p08)."
-   },
-   {
-    "group": "trim text fields",
-    "round5": [
-     {
-      "n": 37,
-      "surface": "trim In/Out editable text fields",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     22
-    ],
-    "note": "Direct carry, expanded quarantine evidence (p08)."
-   },
-   {
-    "group": "trim set in/out + I/O",
-    "round5": [
-     {
-      "n": 38,
-      "surface": "trim Set in/out buttons + I/O keys",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     23
-    ],
-    "note": "Merged (p08 io status)."
-   },
-   {
-    "group": "trim reset",
-    "round5": [
-     {
-      "n": 39,
-      "surface": "trim reset button",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     23
-    ],
-    "note": "Merged (p08 reset to 0:00.0)."
-   },
-   {
-    "group": "trim fit buttons",
-    "round5": [
-     {
-      "n": 40,
-      "surface": "trim fit-mode buttons (cover/contain/fill)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: fixture ratio matched canvas so fit buttons never rendered; setSceneFit gained export guard only."
-   },
-   {
-    "group": "trim preview clip",
-    "round5": [
-     {
-      "n": 41,
-      "surface": "trim preview clip (plays one scene, stops at out)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     24
-    ],
-    "note": "PROVEN-STATIC this round (rounds <=5 runtime)."
-   },
-   {
-    "group": "split at playhead",
-    "round5": [
-     {
-      "n": 42,
-      "surface": "trim split at playhead",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     24
-    ],
-    "note": "PROVEN-STATIC this round; export guard added."
-   },
-   {
-    "group": "play/stop + Space",
-    "round5": [
-     {
-      "n": 44,
-      "surface": "playback play/stop button + Space",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     25
-    ],
-    "note": "Direct carry, trusted keys (r01)."
-   },
-   {
-    "group": "stop announcement FIXED(R5)",
-    "round5": [
-     {
-      "n": 45,
-      "surface": "playback stop announcement",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     25
-    ],
-    "note": "Merged: button label transitions proven (r01); announcement string path unchanged."
-   },
-   {
-    "group": "Prev/Next + arrow keys FIXED(R5)",
-    "round5": [
-     {
-      "n": 46,
-      "surface": "transport Prev/Next + Left/Right scene keys",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     26
-    ],
-    "note": "PROVEN-STATIC this round."
-   },
-   {
-    "group": "loop wrap",
-    "round5": [
-     {
-      "n": 47,
-      "surface": "playback loop wrap",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     27
-    ],
-    "note": "Merged: loop toggle+persist proven (r06); wrap-around itself carried from R5."
-   },
-   {
-    "group": "mute",
-    "round5": [
-     {
-      "n": 48,
-      "surface": "playback mute (button + M key)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     27
-    ],
-    "note": "Merged with loop+persist (r06 clean reload)."
-   },
-   {
-    "group": "fullscreen",
-    "round5": [
-     {
-      "n": 49,
-      "surface": "playback fullscreen (button + F key)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     29
-    ],
-    "note": "TRANSITION PROVEN(R5) -> UNPROVEN(this round): headless measured no fullscreenElement, zero errors (p09). Evidence gap, code unchanged."
-   },
-   {
-    "group": "boundary watcher + auto-advance",
-    "round5": [
-     {
-      "n": 50,
-      "surface": "playback boundary watcher (trimOut stops)",
-      "status": "PROVEN"
-     },
-     {
-      "n": 51,
-      "surface": "playback automatic advance scene-to-scene",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     16,
-     25
-    ],
-    "note": "Merged: multi-scene export/play exercised the watcher (p14, r01); per-frame advance assertions carried from R5."
-   },
-   {
-    "group": "level meter",
-    "round5": [
-     {
-      "n": 52,
-      "surface": "audio level meter",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: unchanged wiring, not exercised R6."
-   },
-   {
-    "group": "seek-path detection sweep",
-    "round5": [
-     {
-      "n": 54,
-      "surface": "scene detection sweep (seek path) + Split import",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     11
-    ],
-    "note": "Merged: Split import exercised seek sweep (p05, 3 scenes); progress ARIA is the new FIXED sub-claim."
-   },
-   {
-    "group": "playback fallback / seekOff 10s timeout (R5 headline fix)",
-    "round5": [
-     {
-      "n": 55,
-      "surface": "scene detection playback fallback (non-seekable source)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: R6 diff contains zero seekOff/sweepBy lines (grep-verified pre-commit); no non-seekable fixture generated this round. R5 reproduction+fix evidence stands."
-   },
-   {
-    "group": "CORS 5s-chunk fallback",
-    "round5": [
-     {
-      "n": 56,
-      "surface": "scene detection CORS 5s-chunk fallback",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: unchanged code; q03 instead proved honest load-failure Error on a 404 source (R6-17)."
-   },
-   {
-    "group": "sweep progress DOM",
-    "round5": [
-     {
-      "n": 57,
-      "surface": "sweep progress DOM + reused thumbnails",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     11
-    ],
-    "note": "TRANSITION PROVEN -> FIXED: aria-valuenow write added (pre7 null -> p05 tracking)."
-   },
-   {
-    "group": "export blob duration honesty",
-    "round5": [
-     {
-      "n": 58,
-      "surface": "export rendering blob/same-origin (duration honesty)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     16
-    ],
-    "note": "Direct carry re-proven (p14/p16 within 0.1s)."
-   },
-   {
-    "group": "export cross-origin source FIXED(R5)",
-    "round5": [
-     {
-      "n": 59,
-      "surface": "export cross-origin (no CORS) source",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     17
-    ],
-    "note": "Merged into failure-honesty surface; canvas-taint unreadable-export branch static this round."
-   },
-   {
-    "group": "export failure recovery FIXED(R5)",
-    "round5": [
-     {
-      "n": 60,
-      "surface": "export failure recovery (load/recorder errors)",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     17
-    ],
-    "note": "Merged: load-failure Error + re-enable observed (q03)."
-   },
-   {
-    "group": "global keyboard chords",
-    "round5": [
-     {
-      "n": 63,
-      "surface": "global keyboard: undo/redo chords, Alt+Up/Down move, I/O, arrows, Space, M, F, ?",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     18,
-     20,
-     21,
-     23,
-     25,
-     26,
-     28
-    ],
-    "note": "SPLIT by key family into scene-ops/Delete/Ctrl+S/trim/transport/timeline surfaces; Alt+arrows and I/O proven in p06/p08 families."
-   },
-   {
-    "group": "focus-visible outline",
-    "round5": [
-     {
-      "n": 65,
-      "surface": "focus-visible outline",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: CSS unchanged this round."
-   },
-   {
-    "group": "reduced motion",
-    "round5": [
-     {
-      "n": 66,
-      "surface": "prefers-reduced-motion",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     40
-    ],
-    "note": "Direct carry re-proven (q11)."
-   },
-   {
-    "group": "forced-colors",
-    "round5": [
-     {
-      "n": 67,
-      "surface": "forced-colors mode",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     39
-    ],
-    "note": "TRANSITION PROVEN -> FIXED (expanded): timeline was 0px pre-fix (pre12), 1px post-fix (q10)."
-   },
-   {
-    "group": "responsive phone panes",
-    "round5": [
-     {
-      "n": 68,
-      "surface": "responsive phone panes (sticky tabbar, pane sizing, preview min-height)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     35,
-     36
-    ],
-    "note": "Merged into 390x844 surface (q06) plus 390x640 scroll-reachability (q07)."
-   },
-   {
-    "group": "transport fold @844 FIXED(R5 option B)",
-    "round5": [
-     {
-      "n": 69,
-      "surface": "responsive transport/status fold at 390x844 scenes pane",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     35,
-     48
-    ],
-    "note": "TRANSITION FIXED -> PROVEN in-fold (498-542px, q06) + SPLIT governance sub-claim R6-48 UNPROVEN (owner choice unrecorded)."
-   },
-   {
-    "group": "queue cap + cues",
-    "round5": [
-     {
-      "n": 70,
-      "surface": "responsive import queue cap + More above/below cues",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     37
-    ],
-    "note": "Merged (q08)."
-   },
-   {
-    "group": "SW offline boot",
-    "round5": [
-     {
-      "n": 71,
-      "surface": "PWA service worker offline boot + shell cache",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     41
-    ],
-    "note": "Direct carry re-proven offline reload (q13)."
-   },
-   {
-    "group": "boot serving + fallback",
-    "round5": [
-     {
-      "n": 72,
-      "surface": "boot fallback static message",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     1,
-     2
-    ],
-    "note": "PROVEN-STATIC fallback (harness boot predicate); R6-1 zero-external/zero-error boot serving re-proven every run (p01)."
-   },
-   {
-    "group": "Web Share Target",
-    "round5": [
-     {
-      "n": 73,
-      "surface": "Web Share Target POST (SW receiveShare + readSharedPayload)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: sw.js receiveShare + readSharedPayload untouched by R6 diff."
-   },
-   {
-    "group": "launchQueue OS launch",
-    "round5": [
-     {
-      "n": 74,
-      "surface": "Open-with launchQueue file handler",
-      "status": "UNPROVEN"
-     }
-    ],
-    "round6": [
-     44
-    ],
-    "note": "UNPROVEN carried unchanged (stub logic is R5-93/R6-8)."
-   },
-   {
-    "group": "project round-trip",
-    "round5": [
-     {
-      "n": 75,
-      "surface": "project save/load round-trip + per-scene quarantine",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     7
-    ],
-    "note": "TRANSITION PROVEN -> FIXED: save download (q04) + load quarantine/restore (q01) with URL-parse validation replacing prefix regex."
-   },
-   {
-    "group": "prefs persistence",
-    "round5": [
-     {
-      "n": 76,
-      "surface": "prefs persistence across reload",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     27
-    ],
-    "note": "Merged with mute/loop (r06)."
-   },
-   {
-    "group": "status aria-live",
-    "round5": [
-     {
-      "n": 77,
-      "surface": "status aria-live announcements (polite/assertive Error)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     11
-    ],
-    "note": "Merged: progressbar slice runtime-proven; polite/assertive status node unchanged, announcements observed across all R6 steps."
-   },
-   {
-    "group": "empty-timeline tab order FIXED(R5)",
-    "round5": [
-     {
-      "n": 78,
-      "surface": "empty timelines tab order",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     3
-    ],
-    "note": "Merged into disabled/tabindex honesty; logic unchanged."
-   },
-   {
-    "group": "README accuracy FIXED(R5)",
-    "round5": [
-     {
-      "n": 79,
-      "surface": "README accuracy (overlay audio, speech preprocessing timing)",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [],
-    "note": "FIXED AGAIN this round: silence styling, undo count, export AudioContext wording corrected (no coverage surface; tracked in fixes[])."
-   },
-   {
-    "group": "BC lane rows @360",
-    "round5": [
-     {
-      "n": 80,
-      "surface": "responsive BC lane rows at 360px",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     35
-    ],
-    "note": "Merged: 390px lanes proven (q06 tracks shot); 360px height carried from R5."
-   },
-   {
-    "group": "parking/source sync",
-    "round5": [
-     {
-      "n": 82,
-      "surface": "preview parking/source sync on select (syncActiveVideo/ensureVideoSource)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     25
-    ],
-    "note": "Merged: select+park exercised in every import/select step."
-   },
-   {
-    "group": "card Enter/Space select",
-    "round5": [
-     {
-      "n": 83,
-      "surface": "scene card keyboard Enter/Space (sceneCardKeydown)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     26
-    ],
-    "note": "PROVEN-STATIC this round."
-   },
-   {
-    "group": "export cut notes",
-    "round5": [
-     {
-      "n": 84,
-      "surface": "export cut notes on cards (cutNote)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     15
-    ],
-    "note": "Merged: tie-number computation fixed to snapshot (R6-15); card tags from R5 runs."
-   },
-   {
-    "group": "button-focus shortcut keys FIXED(R5)",
-    "round5": [
-     {
-      "n": 85,
-      "surface": "letter/special shortcut keys while a button has focus",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     25
-    ],
-    "note": "Merged: Space-on-button exemption retained and identified in p09/q02 analysis."
-   },
-   {
-    "group": "empty-timeline labels/valuemax FIXED(R5)",
-    "round5": [
-     {
-      "n": 87,
-      "surface": "empty timeline labels and aria-valuemax",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     28
-    ],
-    "note": "Merged into timeline slider surface; attrs unchanged."
-   },
-   {
-    "group": "failed-import purge FIXED(R5)",
-    "round5": [
-     {
-      "n": 88,
-      "surface": "failed import source purge (dedupe poison)",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     6
-    ],
-    "note": "Merged: staging quarantines earlier at isVideoFile; purge path unchanged."
-   },
-   {
-    "group": "import/project entry points during export FIXED(R5)",
-    "round5": [
-     {
-      "n": 89,
-      "surface": "import/project entry points during export",
-      "status": "FIXED"
-     }
-    ],
-    "round6": [
-     9,
-     12,
-     13
-    ],
-    "note": "SPLIT+WIDENED: launchQueue refusal (R6-9, new), scene-edit lock (R6-12, new scope), queue buttons (R6-13)."
-   },
-   {
-    "group": "exported audio content (RMS)",
-    "round5": [
-     {
-      "n": 91,
-      "surface": "exported file audio content (decode RMS, BC-muted expectation)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     16
-    ],
-    "note": "Merged partially: exported file captured (107477B, q04 listing); RMS decode not re-run, carried from R5."
-   },
-   {
-    "group": "snapshot sourceId invariant",
-    "round5": [
-     {
-      "n": 92,
-      "surface": "undo snapshot sourceId cleaner invariant (external constructibility trace)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: cleanSnapshot* unchanged by R6 diff."
-   },
-   {
-    "group": "launchQueue handler logic (stub)",
-    "round5": [
-     {
-      "n": 93,
-      "surface": "launchQueue handler logic (stub-proven, not OS launch)",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [
-     8
-    ],
-    "note": "SPLIT: logic retained + per-handle isolation FIXED (R6-8); OS-launch residue is R5-74 -> R6-44."
-   },
-   {
-    "group": "hue/ink contrast",
-    "round5": [
-     {
-      "n": 30,
-      "surface": "scene source hue + ink contrast",
-      "status": "PROVEN"
-     }
-    ],
-    "round6": [],
-    "note": "CARRIED-NOT-REPROVEN: SOURCE_BARS/colorFor/inkFor untouched by R6 diff; no R6 contrast measurement. Listed so it cannot silently vanish."
-   }
+  "round7": {
+   "total": 61,
+   "PROVEN": 16,
+   "FIXED": 0,
+   "PROVEN-STATIC": 40,
+   "UNPROVEN": 5,
+   "BROKEN": 0
+  },
+  "closedUnproven": [
+   "R6-29 fullscreen UNPROVEN -> PROVEN (trusted click activates in headless=new)",
+   "R6-42 HTML5 drag UNPROVEN -> PROVEN (cards + BC segments, trusted slow drags)",
+   "R6-48 option-B owner record UNPROVEN -> PROVEN-STATIC (fc0ef3f + AGENTS + M62 artifacts)",
+   "R6-49 scene-card AX name UNPROVEN -> PROVEN (CDP AX tree: role group, full name, focusable)"
   ],
-  "newRound6Surfaces": [
-   {
-    "r6": 14,
-    "surface": "Cancel export",
-    "parent": "new QoL (no R5 surface); export group parent R5-58/60"
-   },
-   {
-    "r6": 20,
-    "surface": "Delete key",
-    "parent": "new QoL; parent R5-63 global keyboard"
-   },
-   {
-    "r6": 21,
-    "surface": "Ctrl/Cmd+S",
-    "parent": "new entry point; parent R5-6 save project"
-   },
-   {
-    "r6": 38,
-    "surface": "main timeline 44px",
-    "parent": "explicit target-size surface; parent R5-16/34"
-   },
-   {
-    "r6": 15,
-    "surface": "cut-tie snapshot numbers",
-    "parent": "sub-claim of R5-84"
-   },
-   {
-    "r6": 10,
-    "surface": "skipped-count reporting",
-    "parent": "sub-claim of R5-13"
-   },
-   {
-    "r6": 45,
-    "surface": "human visual review",
-    "parent": "promoted from R5 quarantined list"
-   },
-   {
-    "r6": 46,
-    "surface": "constant optimality",
-    "parent": "promoted from R5 quarantined list"
-   },
-   {
-    "r6": 47,
-    "surface": "AGENTS byte-limit source",
-    "parent": "promoted from R5 quarantined list / R32 owner items"
-   },
-   {
-    "r6": 43,
-    "surface": "iOS Safari/WebKit",
-    "parent": "promoted from R5 quarantined list (open since I15)"
-   }
+  "remainingUnproven": [
+   "R6-43 iOS Safari/WebKit (needs device)",
+   "R6-44 installed-PWA OS launch (needs OS integration; consumer logic PROVEN-STATIC surface 8)",
+   "R6-45 human visual review (vision unavailable in this runtime; attempted, rejected)",
+   "R6-46 constant optimality (behaviour PROVEN surface 60; optimality needs tuning derivation)",
+   "R6-47 AGENTS 30000-byte limit source (owner)"
   ],
-  "statusTransitions": [
-   "R5-22 BC drag FIXED -> R6-42 UNPROVEN (evidence not re-run; buttons proven)",
-   "R5-49 fullscreen PROVEN -> R6-29 UNPROVEN (headless activation unmeasurable; errs=[])",
-   "R5-69 transport fold FIXED -> R6-35 PROVEN + R6-48 UNPROVEN owner-record split",
-   "R5-89 entry-points-during-export FIXED -> R6-9/12/13 FIXED widened (launchQueue refusal + scene-edit lock are new scope)",
-   "R5-93 launchQueue logic PROVEN -> R6-8 FIXED (per-handle isolation); R5-74 OS launch UNPROVEN -> R6-44 UNPROVEN carried",
-   "R5-55 seekOff/playback-fallback PROVEN -> carried-not-reproven (zero seekOff lines in R6 diff, grep-verified)",
-   "R5-36 trim nudge FIXED -> R6-23 PROVEN",
-   "R5-34 phone bulk clip FIXED -> R6-35 PROVEN@390 (360 carried)",
-   "R5-25 scene cards PROVEN -> split R6-18 PROVEN + R6-49 UNPROVEN (aria-name sub-claim)",
-   "R5-57 sweep progress PROVEN -> R6-11 FIXED (aria-valuenow added)",
-   "R5-67 forced-colors PROVEN -> R6-39 FIXED (coverage extended)",
-   "R5-75 project round-trip PROVEN -> R6-7 FIXED (URL-parse validation)",
-   "R5-79 README accuracy FIXED -> FIXED again (new corrections)",
-   "R5 >=44px targets (scattered in #34/#68/#80) -> explicit measured surfaces R6-37/38"
+  "newSurfaces": "50-61 close round-5 carried items: trim drag (R5-35), fit buttons (R5-40), timeline mouse/touch (R5-16/17), level meter (R5-52), hue/ink (R5-30), focus-visible (R5-65), playback fallback (R5-55), CORS chunks (R5-56), share target (R5-73), export RMS (R5-91), constant behaviour (R5-54/57 evidence), phone 360 (R5-34/80). Scrub-preview canvas sub-claim and snapshot cleaner invariant (R5-92) remain PROVEN-STATIC carried.",
+  "fixedLabelNote": "Round-6 FIXED (15) becomes PROVEN-STATIC here: FIXED is a round-of-fix label, and with zero app changes in round 7 those surfaces are carried proofs, not new fixes."
+ },
+ "quarantined": [
+  {
+   "surface": "iOS Safari / WebKit behaviour",
+   "status": "UNPROVEN",
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Needs a real device run (import/play/export/share). Carried since I15."
+  },
+  {
+   "surface": "installed-PWA OS file-handler launch",
+   "status": "UNPROVEN",
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Handler logic stub-proven; only an installed PWA launched from the OS proves the platform path."
+  },
+  {
+   "surface": "human visual review of layout",
+   "status": "UNPROVEN",
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: This runtime has no vision tool; screenshots archived (desktop-post, phone390x844-loaded/tracks, phone390x640-loaded, phone-queue, offline-reload). Machine rects/overflow/hit-tests stand in."
+  },
+  {
+   "surface": "detection/speech constant optimality (values)",
+   "status": "UNPROVEN",
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Rules proven against code; numeric optimality has no in-repo derivation. Docs corrected where rules were misstated (pad 0.78 s, thumbnail sample point)."
+  },
+  {
+   "surface": "AGENTS 30000-byte limit source",
+   "status": "UNPROVEN",
+   "evidence": "Still UNPROVEN (needs device/owner/human; see quarantined). R6 detail: Working limit kept; source still owner-side (carried from R32)."
+  }
+ ],
+ "verification": {
+  "commandsRun": 6,
+  "harnesses": [
+   "runs/zero-trust-gui-r7-2026-12-12/harness-r7.mjs",
+   "harness-r7b.mjs",
+   "harness-r7c.mjs",
+   "harness-r7d.mjs"
   ],
-  "carriedNotReprovenR5": [
-   30,
-   35,
-   40,
-   43,
-   52,
-   55,
-   56,
-   65,
-   73,
-   92
+  "results": [
+   "r7-results.json (19 steps)",
+   "r7b-results.json",
+   "r7c-results.json (final PROVEN)",
+   "r7d-results.json (final PROVEN)"
   ],
-  "arithmetic": "93 R5 surfaces = sum of group round5 counts (asserted). 49 R6 surfaces = union of group round6 refs + newRound6Surfaces (asserted 1..49). 93->49 delta is grouping/merging (per-control -> per-subsystem) plus 9 promoted/new surfaces, minus merges; zero surfaces dropped without a group entry."
- }
+  "screenshots": [
+   "shots/desktop-r7.png",
+   "shots/phone390-r7.png"
+  ]
+ },
+ "housekeeping": "No orphans: r7 fixtures/harnesses/results under gitignored runs/zero-trust-gui-r7-2026-12-12/; downloads captured there; root mirrors refreshed; DESIGN-LOG M65 appended; AGENTS/README unchanged (no drift found; hue claim verified exactly: min CIE76 41.0)."
 }
