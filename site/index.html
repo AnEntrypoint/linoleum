@@ -448,12 +448,17 @@ const thumbCanvas = document.createElement("canvas");
 const thumbCtx = thumbCanvas.getContext("2d");
 
 function seekOff(t) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     if (Math.abs(offVideo.currentTime - t) < 0.001 && offVideo.readyState >= 2 && !offVideo.seeking) {
       resolve();
       return;
     }
+    const to = setTimeout(() => {
+      offVideo.removeEventListener("seeked", onSeeked);
+      reject(new Error("seek timed out"));
+    }, 10000);
     const onSeeked = () => {
+      clearTimeout(to);
       offVideo.removeEventListener("seeked", onSeeked);
       resolve();
     };
@@ -525,7 +530,7 @@ async function sweepVideoFrames(duration, w, h, onSample) {
 
 async function canSeekExactly(duration) {
   const t = Math.min(1, duration / 2);
-  await seekOff(t);
+  try { await seekOff(t); } catch (e) { return false; }
   return Math.abs(offVideo.currentTime - t) < 0.05;
 }
 
