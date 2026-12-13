@@ -2922,3 +2922,29 @@ DEFERRED (reason):
 DECLINED (reason): none new.
 
 Stop test: R45 and R46 quiet (1 and 2). R47 on this HEAD must be quiet for the count to stand, because the focus fix changed the build after R46.
+
+
+M97 — Round R47 on 35d00d1: dispositions and corrections to M96. Eight seats judged the M96 build; verdicts are in design-panel/R47/ and checks in design-panel/evidence/R47/ (README.md maps each). Two seats found blocking items, both in the scene-notes work that landed on origin from the other lane, so R47 is not quiet and the count restarts. Both are fixed below, and R48 judges the result.
+
+Blocking, fixed:
+- A blur right after Enter dropped the next edit in the Trim label, caption, notes and In/Out inputs (Holmes F6). Enter set a dataset flag that the next blur consumed and skipped the commit. The flags are removed. Each blur now commits when its value differs from the stored one, and the commits are idempotent. Measured (probe-r48): after Enter, typing " second" and blurring stores "first second" for notes (the marker reads "Note: first second"), the label and the caption (status names each).
+- The notes marker was 11 px, below the 12 px floor (Shklovsky F3). It is 12 px at every size measured (probe-r48-fit).
+
+ADAPT (fixed and measured):
+- Global Delete removed the active Main scene while an overlay button had focus (Debord F6). The guard that already skipped Space on a focused button now skips Delete too. Measured (probe-r48): the scene count stays at 2.
+- Removing an overlay clip by keyboard dropped focus to BODY (Debord F7). Focus now moves to the clip that takes its place, or the one before it, or the track's timeline. Measured: after removing clip 1, the Remove button of the new clip 1 has focus.
+- The overlay row has role group and the name "Overlay clip N on Overlay 1" (Debord F8).
+- The notes placeholder is "Notes (never exported)" and the label placeholder "Optional label": both fit the 233 px input at 720 and 800 wide (173 px and 105 px of text; probe-r48-fit). The earlier notes placeholder needed 278 px (Krug, Bringhurst, Cairo, Mace).
+- The visible labels "Scene notes" and "Scene label" are contained in their aria-labels (WCAG 2.5.3; Krug).
+- The card marker shows "Note: " and the note text, ellipsised, with the full text as its title, so touch users see it on the card (Cairo, Mace, Shklovsky). The status line echoes the first 60 characters of a note, not 500 (Bringhurst F4).
+
+Corrections to M96.
+(1) M96 (2) gave one threshold for cue fragments, 42 px. The threshold is per word: "Hello" needs about 39 px of box and "World" about 44 px (Holmes).
+
+DEFERRED (reason):
+- None new.
+
+DECLINED (reason):
+- Overlay: after a move to the end, Enter on the row does nothing and the status does not say the clip is now last (Shklovsky F5). The status already names the new position ("Overlay 1 clip 3 — moved down"), so no change.
+
+Stop test: R45 and R46 were quiet on their own builds; R47 was not (two blocking items, both fixed). The count restarts at R48 on the M97 HEAD.

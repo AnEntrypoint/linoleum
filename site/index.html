@@ -115,7 +115,7 @@
   .caption-overlay{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:clamp(12px,5.5cqw,16px);font-weight:600;text-align:center;pointer-events:none;z-index:3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}.preview-stage{container-type:inline-size;}
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
-  .scene-notes{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+  .scene-notes{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
   .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 1px;font-size:12px;text-wrap:balance;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
@@ -1144,6 +1144,9 @@ function removeSceneBC(trackId, id) {
   t.order = t.order.filter(x => x !== id);
   state.status = `${label} clip ${pos} (${bcScene ? sceneFileName(bcScene) : "clip"}) removed; ${plural(t.order.length, "clip")} left on it — Undo (Ctrl+Z) restores it`;
   render();
+  const nextRemove = [pos, pos - 1].map((k) => (k > 0 ? document.querySelector(`button[aria-label="Remove overlay clip ${k} from ${label}"]`) : null)).find(Boolean);
+  if (nextRemove) nextRemove.focus();
+  else document.querySelectorAll(".timeline-bc")[trackId === "B" ? 0 : 1]?.focus();
 }
 
 function copySceneToTrack(sceneId, trackId) {
@@ -2570,14 +2573,10 @@ function commitSceneLabel(id, text) {
 function labelFieldKeydown(e, id) {
   if (e.key === "Enter") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    commitSceneLabel(id, e.currentTarget.value);
+    e.stopPropagation();    commitSceneLabel(id, e.currentTarget.value);
   } else if (e.key === "Escape") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    const s = getScene(id);
+    e.stopPropagation();    const s = getScene(id);
     e.currentTarget.value = s && s.label ? s.label : "";
     if (state.editingLabelId === id) state.editingLabelId = null;
     state.status = "Label edit cancelled";
@@ -2597,14 +2596,10 @@ function commitSceneCaption(id, text) {
 function captionFieldKeydown(e, id) {
   if (e.key === "Enter") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    commitSceneCaption(id, e.currentTarget.value);
+    e.stopPropagation();    commitSceneCaption(id, e.currentTarget.value);
   } else if (e.key === "Escape") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    const s = getScene(id);
+    e.stopPropagation();    const s = getScene(id);
     e.currentTarget.value = s && s.caption ? s.caption : "";
     e.currentTarget.blur();
     state.status = "Caption edit cancelled";
@@ -2618,20 +2613,16 @@ function commitSceneNotes(id, text) {
   const clean = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, NOTES_MAX) : "";
   s.notes = clean;
   const n = orderedScenes().findIndex(x => x.id === id) + 1;
-  state.status = clean ? "Scene " + n + " notes set: " + clean : "Scene " + n + " notes cleared";
+  state.status = clean ? "Scene " + n + " notes set: " + (clean.length > 60 ? clean.slice(0, 60) + "…" : clean) : "Scene " + n + " notes cleared";
   render();
 }
 function notesFieldKeydown(e, id) {
   if (e.key === "Enter") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    commitSceneNotes(id, e.currentTarget.value);
+    e.stopPropagation();    commitSceneNotes(id, e.currentTarget.value);
   } else if (e.key === "Escape") {
     e.preventDefault();
-    e.stopPropagation();
-    e.currentTarget.dataset.done = "1";
-    const s = getScene(id);
+    e.stopPropagation();    const s = getScene(id);
     e.currentTarget.value = s && s.notes ? s.notes : "";
     e.currentTarget.blur();
     state.status = "Notes edit cancelled";
@@ -2711,16 +2702,12 @@ function commitTrimInput(e, sceneId, edge) {
 }
 function commitTrimKeydown(e, sceneId, edge) {
   if (e.key === "Enter") {
-    e.preventDefault(); e.stopPropagation();
-    e.currentTarget.dataset.committed = "1";
-    commitTrimInput(e, sceneId, edge);
+    e.preventDefault(); e.stopPropagation();    commitTrimInput(e, sceneId, edge);
     e.currentTarget.blur();
   } else if (e.key === "Escape") {
     e.preventDefault(); e.stopPropagation();
     const s = getScene(sceneId);
-    if (s) e.target.value = fmt(edge === "in" ? s.trimIn : s.trimOut);
-    e.currentTarget.dataset.committed = "1";
-    e.currentTarget.blur();
+    if (s) e.target.value = fmt(edge === "in" ? s.trimIn : s.trimOut);    e.currentTarget.blur();
   }
 }
 function sequenceTimeNow() {
@@ -3645,9 +3632,9 @@ function SceneCard(scene, index) {
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
         {state.editingLabelId === scene.id ? (
-          <input class="label-input" data-label-for={String(scene.id)} type="text" maxlength={String(LABEL_MAX)} placeholder="Scene label" autocomplete="off" aria-label={`Label for scene ${index + 1} — Enter saves, Escape cancels`} value={scene.label || ""} onclick={(e) => e.stopPropagation()} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneLabel(scene.id, e.currentTarget.value); }} />
+          <input class="label-input" data-label-for={String(scene.id)} type="text" maxlength={String(LABEL_MAX)} placeholder="Scene label" autocomplete="off" aria-label={`Label for scene ${index + 1} — Enter saves, Escape cancels`} value={scene.label || ""} onclick={(e) => e.stopPropagation()} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.value !== (scene.label || "")) commitSceneLabel(scene.id, e.currentTarget.value); }} />
         ) : scene.label ? <div class="scene-label" title={scene.label}>{scene.label}</div> : null}
-        {scene.notes ? <div class="scene-notes" title={scene.notes}>notes</div> : null}
+        {scene.notes ? <div class="scene-notes" title={scene.notes}>{"Note: " + scene.notes}</div> : null}
         {cutNote(scene)}
         {scene.isSilence && <div class="silence-note">No speech detected here</div>}
         <div class="move">
@@ -3786,7 +3773,7 @@ function TimelineTrack(trackId) {
             {list.map((s) => {
               const spans = (placed.find((x) => x.s.id === s.id) || { spans: [] }).spans;
               return (
-                <div class="bc-row" tabindex="-1">
+                <div class="bc-row" tabindex="-1" role="group" aria-label={`Overlay clip ${list.indexOf(s) + 1} on ${trackId === "B" ? "Overlay 1" : "Overlay 2"}`}>
                   <div class="bc-ticks">
                     {spans.map((p) => (
                       <span class="bc-tick" style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}></span>
@@ -3887,12 +3874,12 @@ function TrimPanel() {
       <div class="trim-body">
         <div class="field">
           <label>In point
-            <input id={"trimIn-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"In point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimIn)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "in")} onblur={(e) => { if (e.currentTarget.dataset.committed) { delete e.currentTarget.dataset.committed; return; } commitTrimInput(e, scene.id, "in"); }} />
+            <input id={"trimIn-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"In point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimIn)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "in")} onblur={(e) => { if (e.currentTarget.value !== fmt(scene.trimIn)) commitTrimInput(e, scene.id, "in"); }} />
           </label>
         </div>
         <div class="field">
           <label>Out point
-            <input id={"trimOut-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"Out point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimOut)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "out")} onblur={(e) => { if (e.currentTarget.dataset.committed) { delete e.currentTarget.dataset.committed; return; } commitTrimInput(e, scene.id, "out"); }} />
+            <input id={"trimOut-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"Out point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimOut)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "out")} onblur={(e) => { if (e.currentTarget.value !== fmt(scene.trimOut)) commitTrimInput(e, scene.id, "out"); }} />
           </label>
         </div>
         {isScrubbing && (
@@ -3907,17 +3894,17 @@ function TrimPanel() {
         </div>
         <div class="field">
           <label>Scene label
-            <input id={"sceneLabel-" + scene.id} class="trim-input" type="text" maxlength={String(LABEL_MAX)} placeholder="Optional label — shows on the card" autocomplete="off" aria-label={"Label for scene " + place + " — shown on its card and matched by the filter"} title="Name this scene. Press Enter to save" value={scene.label || ""} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneLabel(scene.id, e.currentTarget.value); }} />
+            <input id={"sceneLabel-" + scene.id} class="trim-input" type="text" maxlength={String(LABEL_MAX)} placeholder="Optional label" autocomplete="off" aria-label={"Scene label for scene " + place + " — shown on its card and matched by the filter"} title="Name this scene. Press Enter to save" value={scene.label || ""} onkeydown={(e) => labelFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.value !== (scene.label || "")) commitSceneLabel(scene.id, e.currentTarget.value); }} />
           </label>
         </div>
         <div class="field">
           <label>Caption text
-            <input id={"sceneCaption-" + scene.id} class="trim-input" type="text" maxlength={String(120)} placeholder="Text drawn over the picture" autocomplete="off" aria-label={"Caption text for scene " + place + " — drawn over the picture in preview and exports"} title="Lower-third text drawn over this scene in preview and exports. Press Enter to save" value={scene.caption || ""} onkeydown={(e) => captionFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneCaption(scene.id, e.currentTarget.value); }} />
+            <input id={"sceneCaption-" + scene.id} class="trim-input" type="text" maxlength={String(120)} placeholder="Text drawn over the picture" autocomplete="off" aria-label={"Caption text for scene " + place + " — drawn over the picture in preview and exports"} title="Lower-third text drawn over this scene in preview and exports. Press Enter to save" value={scene.caption || ""} onkeydown={(e) => captionFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.value !== (scene.caption || "")) commitSceneCaption(scene.id, e.currentTarget.value); }} />
           </label>
         </div>
         <div class="field">
           <label>Scene notes
-            <input id={"sceneNotes-" + scene.id} class="trim-input" type="text" maxlength={String(NOTES_MAX)} placeholder="Notes for this scene (never exported)" autocomplete="off" aria-label={"Notes for scene " + place + " — saved with the project, not burned into exports"} title="Free-text notes for this scene. Press Enter to save" value={scene.notes || ""} onkeydown={(e) => notesFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneNotes(scene.id, e.currentTarget.value); }} />
+            <input id={"sceneNotes-" + scene.id} class="trim-input" type="text" maxlength={String(NOTES_MAX)} placeholder="Notes (never exported)" autocomplete="off" aria-label={"Scene notes for scene " + place + " — saved with the project, not burned into exports"} title="Free-text notes for this scene. Press Enter to save" value={scene.notes || ""} onkeydown={(e) => notesFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.value !== (scene.notes || "")) commitSceneNotes(scene.id, e.currentTarget.value); }} />
           </label>
         </div>
         <div class="field">
@@ -4391,7 +4378,7 @@ window.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement && document.activeElement.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-  if (tag === "BUTTON" && e.key === " ") return;
+  if (tag === "BUTTON" && (e.key === " " || e.key === "Delete")) return;
   if (e.key === "Escape" && state.selectedIds && state.selectedIds.length > 1) { clearSelection(); return; }
   const current = getScene(state.activeSceneId);
   if (e.key === "?") {

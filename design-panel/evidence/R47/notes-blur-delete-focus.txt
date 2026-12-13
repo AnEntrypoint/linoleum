@@ -1,0 +1,2 @@
+probe-r48.js (1280 by 800; project two-overlay.json): blur after Enter for notes, label and caption; Delete on a focused overlay button; focus after a keyboard remove
+R48 {"selectors":{"notesSel":"#sceneNotes-2","labelSel":"#sceneLabel-2","capSel":"#sceneCaption-2"},"notesStatus":"Note: first second","notesStatusText":true,"labelStatus":true,"captionStatus":true,"deleteOnButton":{"before":2,"after":2},"focusAfterRemove":"Remove overlay clip 1 from Overlay 1","marker":"no marker","placeholderFit":{"text":"Notes (never exported)","textPx":108,"innerPx":233,"fits":true}}

@@ -1,0 +1,11 @@
+{
+ "boot": 0,
+ "labels": 0,
+ "caption": 0,
+ "seam": 0,
+ "focus": 0,
+ "draft": 0,
+ "band": 0,
+ "geo": 0,
+ "note": "probe-labels exit 0 after its Trim-label selector was updated to the renamed aria-label"
+}
