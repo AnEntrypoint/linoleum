@@ -2598,3 +2598,30 @@ DECLINED (reason):
 - Phone bulk controls under the chrome at rest (Holmes F4, Krug, Cairo F7, Mace): the decision in M83 stands, with the corrected count of controls in correction (2). Sticky chrome overlays scrolled content by design (M67).
 
 Stop test: quiet rounds 0 of 2. R36's blocking items are fixed here and must be judged again in R37. AGENTS.md is 29989 bytes; the R36 wording changes are in the bullets for the import queue, multi-select, per-scene audio, phone rules and captions.
+
+
+M85 — Round R37 on ac57202: dispositions, measurements, corrections to M84. Eight seats judged the R36 verdicts on HEAD. Five raised blocking items (Krug, Mace, Cairo, Aristotle, Bringhurst); Debord and Holmes raised none; Shklovsky none, with two items that match Krug and Aristotle. Evidence: design-panel/evidence/R37/ (README.md maps each file). Verdicts: design-panel/R37/.
+
+Corrections to M84. (1) The selected buttons are 44 px, not 36 px. The 36 px rule was dead: the .bulk-bar button rule later in the sheet wins, and that rule is now removed (Debord F, Krug F, Bringhurst F6). (2) The DEFERRED reason for the 800 by 600 list ("measured before the grid") was wrong. The list was 16 px at rest and with a selection (Cairo, Aristotle F4, Mace F4); it is now ADAPT below. (3) "Prose captions are shorter" was wrong. A 121-character prose caption at 390 by 701 rose 54 px above the 96 px stage (Holmes, Aristotle F5). Cause: .caption-overlay was positioned at left 50%, so its width could never exceed half the stage (Bringhurst F4). (4) M84's reach evidence tested position, not fit. "Leave selected out" and "Remove selected" clipped at 720 to 1099 px (Bringhurst F2, Mace F3, Cairo). (5) M84's "every character kept" for SRT needed the 500-character qualifier: a longer cue was cut silently (Aristotle F6, Shklovsky F). (6) The R36 README names fix-behaviour.json; the R36 file is fix.json.
+
+ADAPT (fixed and measured):
+- Selected labels clipped in the side panes (Bringhurst F2, blocking; Mace F3; Cairo). The selector .bulk-bar .bulk-selected>button sets white-space normal and padding 0 6px; the earlier .bulk-bar button rule had won with nowrap. Measured (probe-r37-fit.js): no overflow at 390 by 640, 390 by 701, 390 by 844, 360 by 800, 720 by 800, 800 by 600, 1024 by 768 and 1280 by 800; before, "Leave selected out" measured scrollWidth 122 against 107 at 800 by 600 (probe-r37-detail.js). Reach stays 4 of 4 at every size.
+- Desktop list collapse (Cairo, blocking; Aristotle F4, blocking; Mace F4, F5): .stack-list keeps a 200 px minimum (flex 1 0 200px) and .pane-scenes scrolls. Measured (probe-r37-fit.js, rest): 800 by 600 list 200 px with the pane scrolling (scrollHeight 569 against 351); before, 16 px. 720 by 800 200 px; 1024 by 768 201 px; 1280 by 800 250 px.
+- Phone list collapse with two selected (Mace F2, blocking): the list keeps 200 px and the pane scrolls (452 against 420). Measured at 390 by 640, 390 by 701, 390 by 844 and 360 by 800: list 200 px with two selected (was 167; 90 before M84), bar 184 px. A whole 271 px card still does not fit: DEFERRED below.
+- Draft-bar transport covered by the warning (Krug F2, blocking; Shklovsky): the warning is one line ("4 device-file scenes could not be saved.") with its explanation as a tooltip, and the phone draft bar has no row gap. Measured (probe-r37-transport-warn.js, which seeds a draft with device-file scenes): bar 70 px with the warning (was 95). The transport is clear with the warning at 390 by 701, 720, 761, 844, 360 by 800 and 412 by 915. At 390 by 640 Fullscreen is still covered: DEFERRED below.
+- Caption box (Bringhurst F4 root cause; Holmes; Aristotle F5): the overlay is centred with margins and width max-content, max-width 82 percent; the font is min(16px, 5.5cqw) and the stage is an inline-size container. Measured (probe-r37-cap.js, 121-character prose): 390 by 701 box 320 by 100, 10 px above the 96 px stage (was 144 px tall, 54 px above); 720 by 800 box 164 by 102, inside the 200 by 150 stage (was 232 px tall, 91 px above); 1280 by 800 558 by 78, inside.
+- Silent cue cut (Aristotle F6; Shklovsky): parseCaptions counts each cue over 500 characters, and the import status adds "N cue(s) shortened to 500 characters". Measured (probe-r37-parse.js, run on the parser's text): a 600-character cue gives 1 cue, clipped 1, text 500; an exact 500-character cue gives clipped 0; a mixed file gives 2 cues, clipped 1. The status sentence itself is not probed in the UI.
+- Pane head label touching the filter (Bringhurst F3): .pane-head gap 8 px. CSS only.
+- The dead 36 px rule is removed (correction 1).
+
+DEFERRED (reason):
+- Phone list with two selected shows no whole card (Mace F2 residual): the selected actions take 184 px of a 420 px pane. A whole 271 px card needs a pane about 515 px tall, which is the owner's layout call (M67 set the 420 px minimum).
+- 390 by 640 with a draft bar: Fullscreen is under the tab bar (measured by probe-r37-transport-warn.js). M83 recorded the bottom row; the warning row added 17 px and now covers only Fullscreen, not Mute and Loop (Krug F2 measured 95 px). Owner's call on the short phone.
+- Phone caption: a 121-character caption is 10 px above the 96 px stage at 390 wide. The stage height is M67's decision; a taller stage or a smaller minimum font would close it.
+- Desktop rest bulk bar 161 px at 1280 by 800 (Krug F7; Mace F5): unchanged, as M84 recorded.
+- Per-cue SRT size (Bringhurst F7): each cue shrinks to its own fit, so two cues can differ (56 px and 28 px at 720 by 1280). One size for every cue would drop text. Kept.
+- The scenes pane now scrolls at short heights (800 by 600): the bulk bar scrolls out of view with the list. A trade-off for keeping the list.
+
+DECLINED: none new.
+
+Stop test: quiet rounds 0 of 2. R37's blocking items are answered above with measurements and must be judged again in R38. AGENTS.md is 29997 bytes.

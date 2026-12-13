@@ -1,0 +1,82 @@
+{
+  "restoreThenReload": {
+    "cardsAfterRestore": 2,
+    "cardsAfterReload": 0,
+    "bannerAfterReload": true,
+    "savedKey": 2
+  },
+  "selectReach1280": {
+    "buttons": [
+      {
+        "label": "Enable selected",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Leave selected out",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Remove selected",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Clear selection",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      }
+    ],
+    "bulkH": 234
+  },
+  "selectReach1024": {
+    "buttons": [
+      {
+        "label": "Enable selected",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Leave selected out",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Remove selected",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      },
+      {
+        "label": "Clear selection",
+        "reachable": true,
+        "by": "BUTTON",
+        "inPane": true
+      }
+    ],
+    "bulkH": 234
+  },
+  "keyboardSelectMode": {
+    "selectedStatus": "2 scenes selected",
+    "selectedCount": 2
+  },
+  "phoneList390x640": {
+    "pane": 420,
+    "list": 290,
+    "bulk": 61,
+    "docH": 1121
+  },
+  "phoneList390x844": {
+    "pane": 420,
+    "list": 290,
+    "bulk": 61,
+    "docH": 1244
+  }
+}

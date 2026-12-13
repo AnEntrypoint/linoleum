@@ -1,0 +1,215 @@
+{
+  "srt": {
+    "cjk30 1280x720": {
+      "keptAll": true,
+      "lines": 1,
+      "fitsHoriz": true
+    },
+    "cjk30 720x1280": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "cjk30 1280x2276": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "jp37 1280x720": {
+      "keptAll": true,
+      "lines": 2,
+      "fitsHoriz": true
+    },
+    "jp37 720x1280": {
+      "keptAll": true,
+      "lines": 5,
+      "fitsHoriz": true
+    },
+    "jp37 1280x2276": {
+      "keptAll": true,
+      "lines": 5,
+      "fitsHoriz": true
+    },
+    "eng41 1280x720": {
+      "keptAll": true,
+      "lines": 1,
+      "fitsHoriz": true
+    },
+    "eng41 720x1280": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "eng41 1280x2276": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "eng70 1280x720": {
+      "keptAll": true,
+      "lines": 2,
+      "fitsHoriz": true
+    },
+    "eng70 720x1280": {
+      "keptAll": true,
+      "lines": 6,
+      "fitsHoriz": true
+    },
+    "eng70 1280x2276": {
+      "keptAll": true,
+      "lines": 7,
+      "fitsHoriz": true
+    },
+    "unspaced120 1280x720": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "unspaced120 720x1280": {
+      "keptAll": true,
+      "lines": 7,
+      "fitsHoriz": true
+    },
+    "unspaced120 1280x2276": {
+      "keptAll": true,
+      "lines": 7,
+      "fitsHoriz": true
+    },
+    "unspaced500 1280x720": {
+      "keptAll": true,
+      "lines": 8,
+      "fitsHoriz": true
+    },
+    "unspaced500 720x1280": {
+      "keptAll": true,
+      "lines": 14,
+      "fitsHoriz": true
+    },
+    "unspaced500 1280x2276": {
+      "keptAll": true,
+      "lines": 14,
+      "fitsHoriz": true
+    },
+    "url 1280x720": {
+      "keptAll": true,
+      "lines": 3,
+      "fitsHoriz": true
+    },
+    "url 720x1280": {
+      "keptAll": true,
+      "lines": 7,
+      "fitsHoriz": true
+    },
+    "url 1280x2276": {
+      "keptAll": true,
+      "lines": 7,
+      "fitsHoriz": true
+    }
+  },
+  "selection": {
+    "390x640": {
+      "restAll": {
+        "pane": 420,
+        "list": 290,
+        "bulk": 61
+      },
+      "twoSelected": {
+        "pane": 420,
+        "list": 200,
+        "bulk": 184
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "390x701": {
+      "restAll": {
+        "pane": 420,
+        "list": 290,
+        "bulk": 61
+      },
+      "twoSelected": {
+        "pane": 420,
+        "list": 200,
+        "bulk": 184
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "390x844": {
+      "restAll": {
+        "pane": 420,
+        "list": 290,
+        "bulk": 61
+      },
+      "twoSelected": {
+        "pane": 420,
+        "list": 200,
+        "bulk": 184
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "360x800": {
+      "restAll": {
+        "pane": 420,
+        "list": 290,
+        "bulk": 61
+      },
+      "twoSelected": {
+        "pane": 420,
+        "list": 200,
+        "bulk": 184
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "800x600": {
+      "restAll": {
+        "pane": 351,
+        "list": 200,
+        "bulk": 161
+      },
+      "twoSelected": {
+        "pane": 351,
+        "list": 200,
+        "bulk": 234
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "720x800": {
+      "restAll": {
+        "pane": 551,
+        "list": 200,
+        "bulk": 161
+      },
+      "twoSelected": {
+        "pane": 551,
+        "list": 200,
+        "bulk": 234
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "1024x768": {
+      "restAll": {
+        "pane": 571,
+        "list": 201,
+        "bulk": 161
+      },
+      "twoSelected": {
+        "pane": 571,
+        "list": 200,
+        "bulk": 234
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    },
+    "1280x800": {
+      "restAll": {
+        "pane": 603,
+        "list": 250,
+        "bulk": 161
+      },
+      "twoSelected": {
+        "pane": 603,
+        "list": 200,
+        "bulk": 234
+      },
+      "reach": "Enable selected:ok | Leave selected out:ok | Remove selected:ok | Clear selection:ok"
+    }
+  }
+}

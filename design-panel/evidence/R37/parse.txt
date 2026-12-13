@@ -1,0 +1,1 @@
+PARSE {"long":{"cues":1,"clipped":1,"textLen":500},"exact":{"cues":1,"clipped":0,"textLen":500},"mixed":{"cues":2,"clipped":1}}
