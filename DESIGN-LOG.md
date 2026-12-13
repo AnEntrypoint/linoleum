@@ -2364,3 +2364,17 @@ Proof (probe-labels.js, 1280 x 800, real clicks, keyboard):
 - Screen: design-panel/evidence/Q3/scene-labels-1280.png. Floor PASS.
 
 The first run of the probe failed only in the probe: the filter input's placeholder is "Filter scenes…" (with the ellipsis character). The undo step was ignored while focus sat in the next input; Ctrl+Z is ignored in inputs by design, so the probe now blurs the field first.
+
+
+M76 (queue item 3, captions, and a trim commit fix)
+
+Built: a Caption field under Scene label in the trim panel (120 characters, whitespace collapsed; it commits on change, through setSceneText shared with labels). drawSceneCaption draws the text in a lower-third box (black at 62 percent, white text, wrapped to three lines at most). Export draws it after the overlays on every frame and on the hold, so overlays do not cover it. Preview draws it on overlayCanvas for the enabled scene under the playhead. Captions save in projects and are cleaned on load. The label status now reads 'Scene N label set to "..."' (it was 'labelled').
+
+Also fixed: tabbing out of the caption field into In point made the In point commit with no change and overwrite the status line with 'In point set to 0:04.0'. setTrimPointFromText returns quietly when the new value equals the current one.
+
+Proof:
+- probe-caption.js, same origin (the app and the clip served from one scratch origin; a cross-origin clip exported an empty 110-byte file, which is a harness fault, not the feature). Preview: captioned scene overlay pixel alpha 158 inside the box; the plain scene alpha 0. Export: 7.94 s file (the edit is 8.00 s); the frame at 1 s has the wrapped two-line caption, the frame at 6 s has none. Images in design-panel/evidence/Q3/caption-export-*.png.
+- probe-caption-field.js: caption set (status 'Scene 2 caption set to "Caption for the second scene"'), undo clears it, redo restores, cleared gives 'Scene 2 caption removed'. The Tab out no longer overwrites the status. Screenshot: caption-trim-panel.png.
+- Floor PASS.
+
+Not proved: the caption over a phone-sized preview; the caption is sized from the canvas height, so the proportions match between preview and export, but the phone layout was not measured for it.
