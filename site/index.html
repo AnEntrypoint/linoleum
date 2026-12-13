@@ -90,7 +90,7 @@
   .timeline-labels span:first-child{padding-left:4px;}
   .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
-  .seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
+  .seg.seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
 .seg-bc::before{content:"";position:absolute;top:0;bottom:0;left:-22px;right:-22px;}
   .scene-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;padding:8px;cursor:grab;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:border-color .12s,transform .12s;}
   .scene-card.dragging{opacity:.35;}
@@ -257,7 +257,7 @@
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
   @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}
-  @media (min-width:720px) and (max-width:1099px),(min-width:720px) and (max-height:700px){body{overflow:auto;}.workspace{flex:1 0 auto;grid-template-rows:auto minmax(300px,1fr) auto;}.pane-scenes,.pane-trim,.pane-lanes{contain:size;}.lanes-tools{flex-wrap:nowrap;overflow-x:auto;}.lanes-tools>*{flex-shrink:0;}}@media (min-width:720px) and (max-width:1099px){.lanes-tools{scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}}@media (min-width:720px) and (max-height:700px){.preview-stage{flex:0 0 auto;min-height:120px;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}.draft-bar>.draft-note{flex:1 1 100%;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
+  @media (min-width:720px){body{overflow:auto;}.workspace{flex:1 0 auto;grid-template-rows:auto minmax(300px,1fr) auto;}.pane-scenes,.pane-trim,.pane-lanes{contain:size;}.lanes-tools{flex-wrap:nowrap;overflow-x:auto;}.lanes-tools>*{flex-shrink:0;}}@media (min-width:720px) and (max-width:1199px){.lanes-tools{scrollbar-width:thin;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}}@media (min-width:720px) and (max-height:700px){.preview-stage:has(.empty-hint){flex:0 0 auto;min-height:120px;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:normal;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}.draft-bar>.draft-note{flex:1 1 100%;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -3048,7 +3048,7 @@ function saveDraftNow() {
   draftTimer = null;
   if (state.draftOffer) return;
   try {
-    if (!unsavedWorkCount()) return;
+    if (!unsavedWorkCount()) { localStorage.removeItem(DRAFT_KEY); lastDraftJSON = null; return; }
     const built = projectPayload();
     const bcCount = built.payload.tracksBC.B.scenes.length + built.payload.tracksBC.C.scenes.length;
     const core = {
@@ -3102,14 +3102,34 @@ function loadDraftOffer() {
     clearStoredDraft();
   }
 }
+function draftCounts(data) {
+  const bc = data.tracksBC || {};
+  return {
+    scenes: Array.isArray(data.scenes) ? data.scenes.length : 0,
+    overlays: (bc.B && Array.isArray(bc.B.scenes) ? bc.B.scenes.length : 0) + (bc.C && Array.isArray(bc.C.scenes) ? bc.C.scenes.length : 0),
+    captions: Array.isArray(data.captions) ? data.captions.length : 0,
+  };
+}
+function describeItems(c) {
+  const parts = [];
+  if (c.scenes) parts.push(plural(c.scenes, "scene"));
+  if (c.overlays) parts.push(plural(c.overlays, "overlay clip"));
+  if (c.captions) parts.push(plural(c.captions, "caption cue"));
+  return parts.join(", ");
+}
+function draftBannerText() {
+  const summary = describeItems(draftCounts(state.draftOffer.payload));
+  return "Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + (summary ? ": " + summary : "") + ".";
+}
 function restoreDraft() {
   const offer = state.draftOffer;
   if (!offer) return;
-  const restorable = Array.isArray(offer.payload.scenes) && offer.payload.scenes.length > 0;
-  const hasCaptions = Array.isArray(offer.payload.captions) && offer.payload.captions.length > 0;
-  if ((restorable || hasCaptions) && unsavedWorkCount() && !confirm("Restoring replaces the " + plural(unsavedWorkCount(), "item") + " on screen with this draft. Continue?")) return;
-  const res = restorable || hasCaptions ? applyProjectData(offer.payload) : { mainCount: 0 };
-  if (!res.mainCount && !hasCaptions) {
+  const offerCounts = draftCounts(offer.payload);
+  const hasDraftItems = offerCounts.scenes + offerCounts.overlays + offerCounts.captions > 0;
+  if (hasDraftItems && unsavedWorkCount() && !confirm("Restoring replaces " + describeItems(draftCounts(state)) + " on screen with this draft. Continue?")) return;
+  const res = hasDraftItems ? applyProjectData(offer.payload) : null;
+  const now = draftCounts(state);
+  if (!res || now.scenes + now.overlays + now.captions === 0) {
     const note = "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.";
     state.draftOffer = { ...offer, note };
     state.status = note;
@@ -3117,7 +3137,7 @@ function restoreDraft() {
     return;
   }
   saveDraftNow();
-  state.status = "Draft restored: " + (res.mainCount ? plural(res.mainCount, "scene") : plural(state.captions.length, "caption cue")) + " restored"
+  state.status = "Draft restored: " + describeItems(now) + " restored"
     + (res.skippedSources || res.skippedScenes ? " — skipped " + plural(res.skippedSources, "source") + " and " + plural(res.skippedScenes, "scene") + " that did not pass validation" : "")
     + (res.skippedCaptions ? " — skipped " + plural(res.skippedCaptions, "caption cue") : "")
     + (offer.skippedSceneCount ? " — " + plural(offer.skippedSceneCount, "device-file scene") + " could not be saved because browser file references do not survive a reload" : "");
@@ -4078,7 +4098,7 @@ function App() {
       </header>
       {state.draftOffer && (
         <div class="draft-bar" role="region" aria-label="Autosaved draft available">
-          <span>{"Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + "."}</span>
+          <span>{draftBannerText()}</span>
           {state.draftOffer.note && <span class="draft-note">{state.draftOffer.note}</span>}
           {unsavedWorkCount() > 0 && <span class="draft-note">Edits made now are not autosaved until you restore or discard this draft.</span>}
           {!!state.draftOffer.skippedSceneCount && <span class="draft-warn" title="Browser file references do not survive a reload, so these scenes must be added again.">{plural(state.draftOffer.skippedSceneCount, "device-file scene") + " could not be saved."}</span>}
@@ -4232,6 +4252,7 @@ function syncScrollCues() {
   const queueScroll = document.querySelector(".queue-scroll");
   if (queueBox && queueScroll) queueBox.dataset.above = queueScroll.scrollTop > 2 ? "1" : "0";
 }
+window.addEventListener("resize", syncScrollCues);
 document.addEventListener("scroll", (e) => { if (e.target?.classList?.contains("stack-list") || e.target?.classList?.contains("lanes-scroll") || e.target?.classList?.contains("trim-panel") || e.target?.classList?.contains("queue-scroll")) syncScrollCues(); }, true);
 
 function drawOverlayCanvas() {

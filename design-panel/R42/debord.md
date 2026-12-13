@@ -1,0 +1,18 @@
+# Critic: Debord, round R42
+
+Observed:
+- HEAD 8872d13, tree clean. Served app http://127.0.0.1:8767/site/index.html. Read-only puppeteer probes in /config/tmp/claude-1000/s/584290413727/scratchpad/r42/debord/: probe-d42.js (d42-results.json: loaded state with captions, 25 sizes; banner state, 8; reach after scrolling and at rest), probe-d42-rest.js (d42-rest.json: 14 sizes, no scrolling), probe-d42-trim.js (d42-trim.json). Shots: rest-1280x850-page.png, rest-1280x850-lanes.png, rest-1150x600-lanes.png, loaded-1099x540-lanes.png, loaded-800x600-lanes.png, rest-720x540-page.png.
+- Code: site/index.html:57 (preview flex:1), :257 (150 px cap at max-height 820), :206-207 (desktop grid), :260 (300 px lanes minimum, tools mask), :104 (tools row).
+- R41: F1, F2 hold; F3 not re-run; F4 partly closed; F5 DEFERRED (not re-argued); F6 closed by M89 correction 1; F7 holds (evidence/R38 has no srtfloor file); F8 recorded.
+
+Findings:
+F1 [praise] The band lanes fix holds. laneWindowH is 218 at every 720 to 1099 size, loaded and with the banner (d42-results.json). Main, Overlay 1 and Overlay 2 sit fully inside; the lanes pane is 300 px (720x540: [240,584,440,884]).
+F2 [praise] Reach holds. No control is unreachable after scrolling into view across 33 keys (reachFail empty), including Restore and Discard at 720x540, 800x600, 760x923, 390x560, 390x640, 1024x768 and 1280x800. boxOverflow and overlapPairs are empty throughout.
+F3 [defect] Blocking. From 701 to 923 px tall at 1100 px wide and up, the lanes window at rest is about viewport height minus 756 px: 1280x850 = 94 px (Main only; rest-1280x850-page.png, rest-1280x850-lanes.png), 1280x923 = 167 (loaded-1280x923), 1280x720 and 1440x900 = 174 (Overlay 2 out), 1536x864 = 216. The 300 px minimum (index.html:260) covers only 720 to 1099 wide or 700 px tall and under. Cause: above 820 px tall the 16:9 preview fills its column to 360 px (monitor 127 to 604 at 850; index.html:57, :257). R41 Shklovsky F2 called this symptom blocking; the band-only ADAPT leaves it.
+F4 [defect] Non-blocking. At 1100 to 1196 px wide and 700 px tall or less the tools row overflows (scrollWidth 573 in a 550 px row at 1150x600) with no mask, since index.html:260 masks 720 to 1099 only. rest-1150x600-lanes.png shows "Clear captions" cut at the edge with no cue. The fade also fires when the row fits (1099x540: 579 in 579).
+F5 [defect] Non-blocking. Captions state is not visible at rest in the band. At 720x540 the CC, Import and Clear buttons sit at x 446 to 801, past the 240 to 440 scroller (rest-720x540 clippedAtRest), and the "2 cues" text is off too. At 720 the fade lies on the + zoom button, not on CC or Captions as M89 says; that matches lanes-800x600 only. R41 F4 is partly closed.
+F6 [defect] Non-blocking. A phone occlusion at rest, which M89 DEFERRED covers only for Fullscreen. At 390x640 (Tracks tab, page top) Zoom minus, plus and CC (y 589 to 633) are covered by the sticky tab bar (restFail covered-by tab-main or BUTTON). At 390x560 with a draft, Mute and Loop (y 527 to 571) are covered too. All pass after scrolling.
+F7 [claim] M89's "243 px window" at 720x800 is 218 at HEAD (loaded-720x800 laneWindowH 218; the 24 px More below cue takes the rest). Overlay 2 (148 to 201) is inside; Captions starts at 201, so 17 px show.
+F8 [claim] R41 F7 holds: evidence/R38 has no srtfloor file. R41 F5 and F8 are DEFERRED or recorded in M89 and not re-argued. R41 F3 was not re-run.
+
+Stop test: not met. F3 is blocking: the desktop 701 to 923 px lanes window hides Overlay 2 and captions at rest, the symptom R41 treated as blocking. F4 to F6 are the fix list.

@@ -1,0 +1,1 @@
+PHONE {"390x640":{"draft":true,"stage":96},"390x760":{"draft":true,"stage":96},"390x844":{"draft":true,"stage":180},"360x800":{"draft":true,"stage":96}}

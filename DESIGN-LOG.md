@@ -2767,3 +2767,41 @@ Pre-flight re-read the SSOT and every config; R33-R38 had changed several R10-er
 Faults classified, not hidden: port 8787 is held by an unrelated user server (the harness moved to 8896/8897); headless CDP never delivers DOM touchend (capture-phase counters in probe-r11g: touchend=0), which wedged trim drags in the harness and exposed three app fragilities, now fixed: beginTrimDrag set trimDragHandle before its missing-scene early return (leaking the flag with no listeners), drag end had no touchcancel listener, and applyHistorySnapshot/clearAllScenes reset restoringHistory without a finally. Any of these wedges captureHistoryIfChanged (render captures only when both flags are clear), silently killing undo history until reload. AGENTS.md's beginTrimDrag bullet now records the contract; the file is 29986 bytes. The stopped level-meter canvas retains its last frame and the play button reads Play sequence/Stop — both harness-side measurement traps, now guarded.
 
 Still UNPROVEN (unchanged): iOS Safari, installed-PWA OS launch, human visual review (screenshots in runs/zero-trust-gui-2026-12-13/shots/), detection/speech constant optimality, and the source of the 30000-byte AGENTS limit. ffmpeg is absent here, so fixtures are the R9-proven ones, re-verified live. Root AUDIT-ZERO-TRUST.* remain at round10-1; runs/zero-trust-gui-2026-12-13/AUDIT.json supersedes them.
+
+M91 — Round R42 on 8872d13: dispositions, measurements, corrections to M89. Numbered M91 because the zero-trust round 11 lane filed M90 upstream. Eight seats judged the R41 build; verdicts are in design-panel/R42/ and evidence in design-panel/evidence/R42/ (README.md maps each file). Quiet rounds: 0 of 2, since every seat had a blocking or defect item.
+
+Corrections to M89.
+(1) The lanes window at 720 by 800 was 218 px, not 243; Captions showed 8 px of it (Cairo F3). Overlay 2 and Captions sit inside the window only with no second Overlay 1 clip (Shklovsky F2).
+(2) "The fade sits over CC and Captions" is wrong at 720 to 800: the fade covers the zoom + button, and CC and Captions sit outside the row at rest (Cairo F2, Debord F5).
+(3) The fade is applied where nothing overflows; M89 measured only at 1280 wide (Mace F3, Aristotle F3).
+(4) The pending note is inline from 1024 px. At 720 to 1023 it takes its own row and the draft bar is 87 to 113 px (Aristotle F4, Bringhurst F2).
+(5) "Restore names the items": M89 counted them. M91 names them.
+(6) AGENTS.md said the phone preview was 96 px with a draft bar; that holds only to 760 px tall. At 390 by 844 with a draft it is 180 px (Bringhurst).
+(7) M89's captions-only residual is explained: the boot-time draft banner blocks saves while it is pending (saveDraftNow returns on a restore offer), so a probe that clears the draft after boot stores nothing. The isolated run stores 2 cues (Holmes, probe-holmes-boot).
+
+ADAPT (fixed and measured):
+- Overlay segments after the first were drawn at the wrong offset: .timeline .seg (position relative) outranked .seg-bc (absolute) (Shklovsky F3, blocking). Now .seg.seg-bc. Measured (seg-probe.txt): both segments absolute, at 0 and 285 px of a 570 px track.
+- The lanes window dropped to 94 to 191 px above 820 px tall and at 1100 wide and up (Aristotle F1, Debord F3, Bringhurst F3, blocking). The content-sized rows and the 300 px lanes minimum now apply at every desktop width. Measured (geo-before and geo-after): 1100 by 701 lanes 179 to 218 px; 1280 by 850 118 to 218 px, with Captions 0% to 57%; 1280 by 923 191 to 218 px. The page scrolls where the content is taller (docH 974 at 1280 by 850).
+- The preview took its natural 360 px at 1280 by 600, pushing the transport off the fold (Krug F4). The 120 px cap now applies at 700 px tall or less. An empty stage keeps its content height there, because the empty-hint needs about 150 px; capping it overlapped Previous and Next at 720 by 560 with a draft (measured, caught by the rerun and fixed). Reach 11 of 11 at every desktop size.
+- Overlay-only drafts were stored but Restore could not apply them (Krug F3, blocking; Cairo F5). restoreDraft now counts overlay clips. Measured (draft-probe.txt): "1 overlay clip" in the banner; Restore gives "Draft restored: 1 overlay clip restored".
+- Emptying the stack left the stored draft, so deleted scenes returned on reload (Cairo F4). saveDraftNow removes the draft when nothing is unsaved. Measured: stored null after Ctrl+A and Delete; no banner after reload. loadDraftOffer runs at boot before any save, so the empty-stack branch cannot clear a draft that is about to be offered.
+- The tools-row fade covers 720 to 1199 px, where the row overflows at 700 px tall or less (Debord F4).
+- The banner names the stored counts (draftBannerText), and the restore confirm names what it replaces (describeItems): "Restoring replaces 2 caption cues on screen with this draft" (Holmes F3, Cairo F1, Bringhurst F3).
+- The phone banner timestamp was truncated ("Autosaved draft from 12/") (Aristotle F6, Holmes F5). The line now wraps: 390 by 640 measured 81 px, not clipped, Restore and Discard reachable.
+- Scroll cues were not recomputed on resize (Bringhurst F5). A resize listener calls syncScrollCues.
+
+DEFERRED (reason):
+- CC and Captions sit outside the tools row at rest at 720 to 800 wide (Aristotle F2, Cairo F2, Debord F5, Holmes F4). The 200 to 280 px lane column holds the row only with its scroll. Wrapping the row cost the timeline 35 to 108 px (M88). The fade is the cue, and reach passes after scrolling at every size. Owner's call on the lane column width.
+- Overlay 2 and Captions below the window with two or more Overlay 1 clips (Shklovsky F2, F5). The clip buttons wrap in the 200 px column, so Overlay 1 is about 500 px tall; reach passes after scrolling. Owner's call.
+- Captions lane 24 to 57% visible in the band (Mace F4, Holmes F6, Aristotle F5). The window is 218 px. A taller minimum adds page scroll at every band size. Owner's call.
+- The fade where nothing overflows (Mace F3, Aristotle F3). CSS cannot test overflow, and a script toggle would fight the webjsx re-render. Cosmetic.
+- Phone 320 wide with captions: the tools row takes 157 px of the fixed 260 px lanes pane, leaving a 78 px window (Mace F5). The phone lanes pane is fixed (M85).
+- Phone 390 by 640 with a draft: the tab bar covers Fullscreen at rest (Debord F6, M85).
+- "More below" takes 24 px of the lanes window when shown (Shklovsky F6). Cosmetic.
+- Discard wraps at 1099 by 700 (Mace F6, M86 family). Cosmetic.
+- Status row and lanes below the fold at short heights (Cairo F8, M87). The page scroll is the trade-off in M87 and M88.
+
+DECLINED (reason):
+- The note "Edits made now are not autosaved until you restore or discard this draft" (Krug F5). The note is accurate; the restore confirm states what Restore replaces.
+
+Stop test: quiet rounds 0 of 2. R42 had four blocking items (Aristotle F1, Shklovsky F3, Krug F3, Debord F3 with Bringhurst F3 on the lanes). Each has an ADAPT with a measurement. The structural blocking items (Cairo F2, Shklovsky F2) are DEFERRED with reasons for the owner. AGENTS.md is 29993 bytes.
