@@ -2291,3 +2291,26 @@ Corrections found on the way:
 - The 640 px case is above 15 percent (119 of 640 px is 19 percent). M8 is measured at the floor's own viewports (800 px fold and 390 x 844), so it passes; the 640 px case is kept because the queue asks for the status line there.
 
 Floor: PASS. AGENTS.md 29998 bytes, under the 30000 limit.
+
+
+M68 (queue item 2: the Aristotle and Krug R32 objections, each resolved by measurement)
+
+Measured on HEAD f909eb1 (design-panel/evidence/Q2/tracks-and-transport.json and Q1/status-probes.json):
+- Scenes tab transport, Prev and Play and Next: 541 to 585 at 390 x 844; 472 to 516 at 390 x 800 (360 x 800 probe); 442 to 486 at 390 x 640. All above the tab bar at 787, 743 and 583.
+- Tracks tab (one overlay clip): Overlay 1 label 789 to 823 and its row 849 to 893 at 390 x 844 (under the tab bar at 787); at 360 x 800 the label is 720 to 754 and the row 780 to 824, partly under the bar at 743; at 390 x 640 the label is 690 to 724, below the bar at 583. The lanes window scrolls (705 to 965 at 844).
+
+Dispositions:
+- Aristotle F1, the 640 px evidence: RESOLVED. The 640 probe on the final build is clean (m97-final-640; Q1 status probes: status bar 521 to 583, transport 433 to 606); the render is design-panel/evidence/Q1/w390x640-status-sticky.png. The p31final row is labelled as pre-clamp in M63.
+- Aristotle F3 and Krug F2, Play below the fold at 844 (M62 coordinates 852 to 969): RESOLVED. The Scenes-tab transport is at 541 to 585 now (above). M62's coordinates are superseded; the zero-trust round 4 in-fold transport and the Q1 status bar produce this.
+- Krug F3, the 640 floor unverified: RESOLVED by the same clean 640 probes.
+- Krug F6, tagged card and tie copy on the final build: RESOLVED. The loaded run m98 completes 30 steps with the tagged card header whole, six cut notes, largest 0.05 s on scene 4 (M63). The tie copy fits two lines (Q1 tie fit, 62 px bar).
+- Aristotle F6, the .cut-note wait aborting the harness: RESOLVED in M63 (guard). m98 completes 30 steps.
+- Krug F5, the scrolled post-export card header cut at the top: DECLINED. The loaded render (m98 phone-12h-tagged-card) shows the header and the Planned cut tag whole at the top of the list.
+- Aristotle F7, the Split plus speech hit probe with empty output: DECLINED as a claim source. The probe's elementFromPoint returns null now, because the button sits below the fold at 844 (948 to 992) and the probe reads off-screen points. The claim rests on the harness runs m94 and m98, which complete the street import with Split plus speech.
+- Aristotle F8, the 30000-byte limit's source contradicted in M62: RESOLVED. The source is queue item 5 ("Keep AGENTS.md under 30000 bytes", 2026-12-13). CLAUDE.md in this session still has no byte limit; the queue is the authority.
+- Aristotle F9, the 0.13 s loaded cut (m80) and the M71 -0.077 s outlier: DEFERRED to item 4 and the verification pass. Reason: one loaded run gave 0.13 s, the later loaded run gave 0.05 s, and the constants need repeated loaded runs before any band is restated. The -0.077 s outlier came from an earlier build and is open.
+- Krug F4, the Overlay 1 label and row under the tab bar at rest on Tracks: DEFERRED. Reason: the same header and preview trade-off as M63 options A, B and C (the Tracks view starts at 705 px below the monitor). Measured above. The lanes window scrolls into view.
+- Krug F7, the 360 duplicate speech-step screenshots: DEFERRED to the verification pass (item 6). Reason: a harness race at step 05 (the shot is taken mid-speech); the wait needs to settle before the shot.
+- Krug F1, F8, F9 and Aristotle F2, F4, F5: praise; no action.
+
+AGENTS.md is kept under 30000 bytes (queue item 5).
