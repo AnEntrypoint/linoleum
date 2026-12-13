@@ -2898,3 +2898,27 @@ DECLINED (reason):
 - 22 px of empty track beside each overlay clip starts that clip's action (Cairo F5; index.html:94). The extension is the touch target M92 chose so a narrow clip's left-edge seam stays reachable. Narrowing it is the owner's call; it is not a seam defect.
 
 Stop test: quiet rounds 1 of 2 (R45). R46 on the M94 HEAD must also be quiet for the count to reach two.
+
+
+M95 — Round R46 on 583310c: dispositions, corrections to M94. Eight seats judged the M94 build; verdicts are in design-panel/R46/ and checks in design-panel/evidence/R46/ (README.md maps each). No seat found a blocking item, so R46 is quiet round 2 of 2 on its own build. One item from R46 (Aristotle F5) was a real defect in the M94 focus fix and is fixed below; the fix changed the tree after R46, so R47 judges the final build. The stop test counts R45 and R46 as consecutive quiet rounds only if R47 is also quiet.
+
+Corrections to M94.
+(1) The focus fix did not hold at an end of the list. When the moved clip reached the top or bottom, its same-direction arrow was disabled, so focus fell back to the opposite arrow, and a second Enter moved the clip back (Aristotle F5). M94 called this the intended repeat. It was not.
+(2) M94's cue entry says a cue under about 30 px shows a fragment. Fragments show at 37 px too ("He..." and "W..." at 923 by 700); a whole word needs about 42 px (Holmes F4).
+
+ADAPT (fixed and measured):
+- Focus after a move (index.html moveSceneBCByOffset): the moved clip's same-direction arrow takes focus when enabled; otherwise its row takes focus, with tabindex -1 on .bc-row, so Enter does nothing there. Measured on a three-clip fixture (probe-r47-focus): clip 1 down focuses "clip 2 down"; clip 2 down to the end focuses the row; Enter on the row changes nothing; clip 3 up focuses "clip 2 up"; clip 2 up to the top focuses the row.
+- Phone scene pane: height:clamp(220px, calc(100vh - 430px), 320px) was dead code, because the later min-height of 420 px wins at every phone height (Mace F8). It is now height:420px, the value it always resolved to; pane heights are 420 at 390 by 640, 390 by 701, 390 by 844 and 360 by 800 (probe-r37-fit).
+- AGENTS.md: the overlay chip bullet states the focus rule; the bulk-bar bullet names Select scenes, which stays visible in the selected bar (Mace F1). AGENTS.md is 29995 bytes.
+
+DEFERRED (reason):
+- "Remove" has 1.3 to 2.0 px of clearance in its cell at 720 to 1099 px (Krug F3, Debord F4, Bringhurst F3). The 1 px padding stops the overflow. The label is 47 to 48 px in 49 to 51 px cells, because four equal columns share the 240 px side pane. A 4 px gap would add about 1.5 px per cell; a roomier label needs a wider lane column (the M86 trade, owner's call).
+- Phone sticky status line at rest covers the scenes header and the first bulk row at 390 by 844 (Cairo F6). It is the M83 and M85 sticky-bar trade; reach passes after scroll. The owner should add it to the DEFERRED list with the tab-bar rows.
+- Overlay rows at 720 to 880 px: a clip row is 90 px wide and 218 px tall at 720, so one clip fills the lanes window and Overlay 2 sits below it (Shklovsky F4). This is the M86 lane-column trade.
+- Starting a selection grows the scene list by 51 px, because the bulk bar drops from 161 px to 134 px (Mace F2). A fixed bar height is the owner's call.
+- "Leave out" wraps to two lines and Captions and Clear captions sit past the tools row edge at 800 by 600 and 1024 by 768 (Krug F4, Bringhurst F4), as M94 records.
+- Cue labels: the fragment threshold is corrected in (2) and the entry stands.
+
+DECLINED (reason): none new.
+
+Stop test: R45 and R46 quiet (1 and 2). R47 on this HEAD must be quiet for the count to stand, because the focus fix changed the build after R46.

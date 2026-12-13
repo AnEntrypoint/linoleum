@@ -1,0 +1,5 @@
+probe-r47-focus.js on a three-clip overlay fixture (three-overlay.json): focus after each keyboard move. Same-direction arrow focused when enabled; row focused at an end; Enter on the row does nothing.
+R47 {"start":{"labels":["1","2","3"],"focus":"BODY"},"clip1Down":{"labels":["1","2","3"],"focus":"Move overlay clip 2 down on Overlay 1"},"clip2DownToEnd":{"labels":["1","2","3"],"focus":"bc-row"},"enterOnRow":{"labels":["1","2","3"],"focus":"bc-row"},"clip3Up":{"labels":["1","2","3"],"focus":"Move overlay clip 2 up on Overlay 1"},"clip1UpToTop":{"labels":["1","2","3"],"focus":"bc-row"}}
+
+probe-r45-seam720.js (720 by 540, scrolled): seam after Move overlay clip 2 up
+R45 {"720x540-before":{"labels":["1","2"],"domTimeOrder":true,"hitRightEdgeOfFirst":0,"hitLeftEdgeOfSecond":1,"lanesOverflow":0},"720x540-afterMoveUp":{"labels":["2","1"],"domTimeOrder":true,"hitRightEdgeOfFirst":0,"hitLeftEdgeOfSecond":1,"lanesOverflow":0}}
