@@ -2864,3 +2864,11 @@ DEFERRED (reason):
 DECLINED (reason): none.
 
 Stop test: quiet rounds 0 of 2. R44's blocking item (the seam after a reorder) is fixed and measured. R45 is the first round that can count as quiet. AGENTS.md is 29991 bytes.
+
+M94 (zero-trust round 12, rebased onto R44 dcf32c8; filed as M93 locally, renumbered to M94 to avoid collision with R44 M93): scene notes implemented, Escape docs corrected, 27/27 live, touchcancel wiring proven synthetically
+
+Pre-flight re-read the R43 AGENTS SSOT and re-validated every field schema on this tree; nothing was carried without re-proof. The harness was rebuilt in runs/zero-trust-gui-2026-12-13-r12/ with s24 rewritten to the R40/R41 pending-restore semantics (discard the pending offer first so autosave writes again; banner note carries the nothing-restored reason), plus s25 (Escape semantics) and s26 (scene-notes lifecycle). Final suite: 27/27 PROVEN, 0 page errors, exports measured (gain ratio 0.063, CC burn-in 1451 px).
+
+Two fixes landed. Scene notes (the deferred item since R9) were genuinely missing (no notes field anywhere in the app) and are now implemented following the caption conventions: scene.notes clamped to NOTES_MAX 500 by sanitizeSceneExtras, a Trim notes field with Enter/blur commit and Escape cancel, a card marker whose title carries the full text, filter matching, and carriage through snapshots, projects (remapProjectScenes) and B/C copies. The Escape drift is resolved in favor of the code: Escape clears only a multi-selection (the >1 guard), because a single selection doubles as the active scene, so AGENTS.md now says 'clear multi-selection' in both places; s25 proves single-survives/multi-clears live.
+
+Touch evidence is split by design: synthetic TouchEvent dispatch proves the app wiring end to end (window touchcancel counter=1 during a CDP drag, capture revives, undo names the drag), while OS delivery stays UNPROVEN because headless CDP dispatches neither DOM touchend nor touchcancel (counters 0). A DOM accessible-name audit found no unnamed buttons or unlabeled inputs at 1280/390/320 widths. Still UNPROVEN: iOS Safari, installed-PWA OS launch, human visual review, constant optimality, and real-touchscreen delivery. AGENTS.md is 30000 bytes after condensations taken to hold the owner rule while adding the notes contract. Not pushed (owner pushes separately).
