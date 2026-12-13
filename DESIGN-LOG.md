@@ -2900,7 +2900,7 @@ DECLINED (reason):
 Stop test: quiet rounds 1 of 2 (R45). R46 on the M94 HEAD must also be quiet for the count to reach two.
 
 
-M95 — Round R46 on 583310c: dispositions, corrections to M94. Eight seats judged the M94 build; verdicts are in design-panel/R46/ and checks in design-panel/evidence/R46/ (README.md maps each). No seat found a blocking item, so R46 is quiet round 2 of 2 on its own build. One item from R46 (Aristotle F5) was a real defect in the M94 focus fix and is fixed below; the fix changed the tree after R46, so R47 judges the final build. The stop test counts R45 and R46 as consecutive quiet rounds only if R47 is also quiet.
+M96 — Round R46 on 583310c: dispositions, corrections to M94. Eight seats judged the M94 build; verdicts are in design-panel/R46/ and checks in design-panel/evidence/R46/ (README.md maps each). No seat found a blocking item, so R46 is quiet round 2 of 2 on its own build. One item from R46 (Aristotle F5) was a real defect in the M94 focus fix and is fixed below; the fix changed the tree after R46, so R47 judges the final build. The stop test counts R45 and R46 as consecutive quiet rounds only if R47 is also quiet.
 
 Corrections to M94.
 (1) The focus fix did not hold at an end of the list. When the moved clip reached the top or bottom, its same-direction arrow was disabled, so focus fell back to the opposite arrow, and a second Enter moved the clip back (Aristotle F5). M94 called this the intended repeat. It was not.
