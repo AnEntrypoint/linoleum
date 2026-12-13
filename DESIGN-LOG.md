@@ -2948,3 +2948,31 @@ DECLINED (reason):
 - Overlay: after a move to the end, Enter on the row does nothing and the status does not say the clip is now last (Shklovsky F5). The status already names the new position ("Overlay 1 clip 3 — moved down"), so no change.
 
 Stop test: R45 and R46 were quiet on their own builds; R47 was not (two blocking items, both fixed). The count restarts at R48 on the M97 HEAD.
+
+M98 — Responsive sweep, first adaptation (queue item 7) on 2059cf9. The grid sweep (probe-sweep grid: 408 configs, widths 280–3840, heights 300–2400, two-overlay fixture with cues) failed every config at 2059cf9: transport out of view 46, status out 234, preview out 22, controls under another element 296 (loose count), no horizontal overflow, none unreachable. Evidence is in design-panel/evidence/M98/.
+
+ADAPT (fixed and measured):
+- The header's toolbar takes its own row and scrolls sideways; the import bar takes the rest of the first row. The import bar was 0 px wide at 720 px, squeezed by the 991 px toolbar. The header is 127 px tall at 720 and 1280 px (was 179), and 209 px at 390 px wide.
+- From 720 px the workspace fits the viewport and does not scroll. The monitor and lanes rows share the height 1.4:1; the monitor scrolls its own transport when short (at 720×540 the lanes row covered Mute, Loop and Fullscreen). The status line is a fixed row. The lanes row no longer keeps a 300 px minimum.
+- The preview's flex basis shrinks below its 150/120 px basis. The scenes pane footer no longer squeezes its list (the 200 px minimum on the list is removed). The trim track's handles are no longer clipped.
+- Phone: the status line is sticky at the bottom of the workspace at every height. The static rules under 700 px and with a draft bar are removed; the first edit had left the status line non-sticky, which is now corrected. The tab bar is in flow.
+
+Measured after (grid, 408 configs, same fixture):
+- transport out: 46 → 8 (all at phone widths, 300–360 px tall; the 280×300 preview is also out).
+- status out: 234 → 0.
+- horizontal overflow: 0 → 0.
+- unreachable (after scrolling into view, still covered): 0 → 61, all at heights 300–400 px (overlay timelines and clip rows).
+- covered, strict (fully inside every scroll box on both axes, under another element): 74, all at phone widths 360–900 px tall, under the sticky status line and the tab bar.
+- covered, loose (centre under any other element; includes scroll clipping): 296 → 349. This count is reported only; it includes controls clipped by their own scroll box, which scroll into view.
+- small targets (under 44 px): 0 → 0.
+
+Measurement change: probe-sweep now also reports coveredStrict, which checks every scroll ancestor on both axes. Both counts are kept. The failures listed here use the strict count.
+
+Regression probes, all passing: probe-r47-focus (three-overlay fixture), probe-r48, probe-r48-fit, probe-r46c, probe-r45-seam, probe-r45-seam720, probe-labels.
+
+DEFERRED (reason):
+- Viewports 300–400 px tall, any width (61 unreachable): the header (127 px) and status line (70 px) leave under 100 px for the monitor and lanes. A compact desktop mode below about 420 px is not built.
+- Phones 300–360 px tall (8 transport, 1 preview): the header is 209–261 px, which leaves no room for the transport beside the sticky status line and tab bar.
+- Phones 360–900 px tall (74 covered): the sticky status line and tab bar overlap scene-card and transport buttons at rest. This is the trade recorded under M83/M85; it is not changed here.
+
+Stop test: item 7 is not done. The sweep still fails in the configurations above. R48 is not launched, because a round over a failing sweep cannot be quiet. The quiet count stays at 0 (R47 was not quiet).
