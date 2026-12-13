@@ -1,0 +1,8 @@
+390x640 rest 290/61 pane [420,420] | two list 217 bar 134 pane [420,420] overflow [] reach 4/4
+390x701 rest 290/61 pane [420,420] | two list 217 bar 134 pane [420,420] overflow [] reach 4/4
+390x844 rest 290/61 pane [420,420] | two list 217 bar 134 pane [420,420] overflow [] reach 4/4
+360x800 rest 290/61 pane [420,420] | two list 217 bar 134 pane [420,420] overflow [] reach 4/4
+720x800 rest 200/161 pane [569,551] | two list 208 bar 134 pane [551,551] overflow [] reach 4/4
+800x600 rest 220/161 pane [590,590] | two list 247 bar 134 pane [590,590] overflow [] reach 4/4
+1024x768 rest 201/161 pane [571,571] | two list 228 bar 134 pane [571,571] overflow [] reach 4/4
+1280x800 rest 250/161 pane [603,603] | two list 301 bar 134 pane [603,603] overflow [] reach 4/4

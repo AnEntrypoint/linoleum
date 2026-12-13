@@ -2625,3 +2625,40 @@ DEFERRED (reason):
 DECLINED: none new.
 
 Stop test: quiet rounds 0 of 2. R37's blocking items are answered above with measurements and must be judged again in R38. AGENTS.md is 29997 bytes.
+
+
+M86 — Round R38 on 01f39b6: dispositions, measurements, corrections to M85. Eight seats judged the R37 verdicts on HEAD. Blocking: Mace (desktop preview caps), Cairo (800 by 600 list and selected bar), Shklovsky (desktop transport under the status line at short heights). Debord, Holmes, Krug, Aristotle and Bringhurst raised no blocking item. Evidence: design-panel/evidence/R38/ (README.md maps each file). Verdicts: design-panel/R38/.
+
+Corrections to M85. (1) M85 said the 200 px list minimum kept the 800 by 600 list visible. The visible list was 146 px at rest and 73 px with two selected; the pane was 351 px and the bar took 234 of it (Cairo F3). It is now 220 and 247 (ADAPT below). (2) M85 measured the transport on phones only. At short desktop heights the status line covered Loop and Fullscreen (Shklovsky F4, 800 by 540 and 560). (3) M85 did not measure a 500-character caption. Aristotle measured it at 320 px tall at 390 by 701, and above the viewport at 720 by 800 (Aristotle F4). (4) AGENTS.md described the preview caps (150 px at 820 px tall, 120 px at 700 px) as phone rules. The code applies them at every width (Mace F3). The desktop cap is kept, measured below. (5) M85 set no font floor: the caption fell to 11 px at a 200 px stage (Debord, Cairo F5).
+
+Verdict dispositions.
+- Desktop preview caps (Mace F3, blocking): KEPT as a measured layout choice, owner's call. At 1280 by 800 the preview is 150 px with the cap and the lanes are 336 px; uncapped the preview is 360 px and the lanes 126 px (probe-r38-short.js, with and without the rule). AGENTS.md now says the caps apply at every width.
+- Selected bar and short-desktop list (Cairo F3, blocking): ADAPT. See below.
+- Short-height transport covered by the status line (Shklovsky F4, blocking): ADAPT. See below.
+
+ADAPT (fixed and measured):
+- Selected group is a four-column grid with the count on its own row and the labels Enable, Leave out, Remove, Clear (titles keep the full wording). Labels are 11 px, balanced, and wrap inside their buttons (.bulk-bar .bulk-selected>button outranks .bulk-bar button). Measured (probe-r37-fit.js; probe-r36-verify.js): no label overflow at eight sizes from 390 to 1280; reach 4 of 4 at every size. The bar is 134 px with two selected at every size (was 184 at phones and 234 at desktop). Lists with two selected: 217 px at 390 wide (was 200), 208 px at 720 by 800, 247 px at 800 by 600 (was 73 visible), 228 px at 1024 by 768, 301 px at 1280 by 800.
+- Short desktop windows scroll instead of overlapping (Shklovsky F4): under 700 px tall from 720 px wide, body overflow is auto and .workspace is a fixed 660 px with a 240 px minimum lanes row. Measured (probe-r38-short.js; probe-r38-transport-desk.js): at 800 by 600, 800 by 540 and 720 by 560 every transport control is hit (7 of 7) with no draft; with a device-file draft at 800 by 600, 7 of 7. At 760 by 600 with a draft, Mute and Loop are below the viewport and reachable by scrolling. Before: Loop and Fullscreen covered at 800 by 540. At 800 by 600 the page is 839 px tall and the scenes list is 220 px at rest.
+- Preview caption (Aristotle F4, Debord, Holmes F5, Cairo F5, Bringhurst F5 and F6): the font is clamp(12px, 5.5cqw, 16px) and the preview clamps to four lines with an ellipsis (export still shows every line; the app sets the overlay's display to "" so the clamp applies). Measured (probe-r37-cap.js): 720 by 800 box 164 by 80 inside a 200 by 150 stage (was 164 by 102); 800 by 600 box 230 by 96 inside a 280 by 120 stage (Bringhurst's overhang is gone); 1280 by 800 box 558 by 78 inside.
+- Restore with no restorable scenes (Krug F5): the banner stays, the draft is not overwritten, and the status says "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files." Measured (probe-r38-restore.js): before, banner true and 0 cards; after Restore, banner true and the message.
+- A cue longer than 500 characters is cut by code point, not UTF-16 unit, so an emoji at the cut is not split (Holmes F4). Measured (probe-r37-parse.js emoji case): clipped 1, 500 code points, no lone surrogate at the end. The project loader's cut is the same.
+- Selected group labels, the phone pane and the draft warning hold from R37 (fit.txt; the R36 children-warn.txt).
+- AGENTS.md: the list minimum now reads as a rest-state rule, not a selection rule (Holmes F8); the preview caps are described at every width; readSharedPayload's note is shorter.
+
+DEFERRED (reason):
+- 390 by 640 with a draft bar: Fullscreen under the tab bar (M85). Mace F6 adds 360 by 640 (Loop and Fullscreen) and 375 by 667 (Fullscreen). Owner's call on the short phone.
+- 760 by 600: Fullscreen under the lanes tools (probe-r38-short.js: the lanes tools hit at the Fullscreen centre). A 3 px overlap at this width; the middle column is 240 px wide here.
+- Empty stage with a draft banner at 720 by 560: the empty hint covers Previous and Next (Shklovsky F7). Not checked whether those two are disabled in that state.
+- Phone caption 10 px above the 96 px stage (M85): the stage is M67's decision.
+- The preview caption sits in the stage, not on the picture: with a letterboxed picture it can run onto the black bars (Mace F4). Export fits the frame. Owner's call on placing the preview caption on the picture.
+- Per-scene caption lift does not clear the SRT box (Mace F5). Same owner call.
+- Phone draft bar: the date is clipped at 390 wide and the timestamp is hidden (Krug F6). The device-file reason is a title tooltip, which touch devices do not show (Krug F7, Mace F7).
+- Phone list with two selected shows 217 px, not a whole card (Mace F2). 800 by 600: 247 px, no whole card (the pane is 590 px). M85 DEFERRED stands.
+- At 800 by 600 with two selected the pane head scrolls with the list (Holmes F6). A trade-off of the short-height scroll.
+- Desktop rest bulk bar 161 px at 1280 by 800 (unchanged). Per-cue SRT size (unchanged).
+
+DECLINED (reason):
+- Phone bulk controls under the chrome at rest, Remove left-out reached by a sideways swipe on phones (Holmes F7), and the 360 by 800 status cover at scroll top (Cairo F9): the M83 decision stands; the record names all five controls (M84 correction 2).
+- Phone selected row at page top below the fold (Aristotle F6): the same decision.
+
+Stop test: quiet rounds 0 of 2. Blocking items answered: Cairo and Shklovsky by ADAPT; Mace's cap by a measured, owner-owned choice. R39 must judge all three again. AGENTS.md is 29845 bytes.

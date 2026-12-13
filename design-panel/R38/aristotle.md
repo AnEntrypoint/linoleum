@@ -1,0 +1,17 @@
+# Critic: Aristotle, round R38
+
+Observed:
+- HEAD 01f39b6. The served copy at http://127.0.0.1:8767/site/index.html returns 200. Read-only harness probes re-run at HEAD: probe-r36-verify.js, probe-r37-fit.js, probe-r37-cap.js, probe-r37-transport-warn.js, probe-r37-parse.js, probe-r35-fix.js, probe-r35-bannerscenes.js, probe-r35-srt.js. Each matches design-panel/evidence/R37 and the R36 SRT values.
+- New probes in /config/tmp/claude-1000/s/584290413727/scratchpad/r38/aristotle/: probe-r38-labels.js (labels.json), probe-r38-preview-caption.js (preview-caption.json), probe-r38-srt-status.js with long600.srt (srt-status.json), probe-r38-font.js (font.json), probe-r38-warn.js (warn-out.txt). Reach is elementFromPoint at the element centre; label fit compares the text range with the box.
+- git diff ac57202 01f39b6 -- site/index.html AGENTS.md: 16 added lines, none with a comment token.
+
+Findings:
+F1 [praise] R37 F4 is closed. The 800 by 600 list is 200 px at rest and with two selected, and the pane scrolls (verify.json selection 800x600; fit.txt paneScroll [569,351]). index.html:54 sets flex 1 0 200px.
+F2 [praise] Label fit is clean. labels.json: at seven sizes, at rest and with two selected, the text-range-versus-box test flags only the sr-only "Filter scenes" span. No button or pane-head label overflows.
+F3 [praise] The silent cut is now reported. srt-status.json: importing long600.srt at 1280 by 800 gives "Imported 2 caption cues ... 1 cue shortened to 500 characters" (index.html:3339, :3373).
+F4 [defect] Non-blocking. The preview caption (#captionOverlay, index.html:115, :4127) has no max-height and pointer-events none, so it paints over chrome. preview-caption.json: at 390 by 701 a 160-character cue is 122 px tall and 32 px above the 96 px stage, over the toolbar. A 500-character cue is 320 px tall, 230 px above the stage, over the URL field. At 720 by 800 the 500-character box starts at y -7. The M85 DEFERRED "Phone caption" entry covers only the 121-character case. R37 F5's 210 px and 120 px came from ac57202, when the box was 195 px wide (r37 caption-spill.json overlayW 195). At HEAD it is 122 px and 32 px. The record needs the 500-character extent or a bound on the box. No reach is lost.
+F5 [defect] Non-blocking. The caption font follows the stage. font.json: 11 px at 720 by 800, where the stage is 200 px wide, against 12 px as the smallest text elsewhere (index.html:178 status, :240 bulk buttons). The container claim in M85 holds (computed container-type inline-size on .preview-stage). The 11 px result follows from the 720 to 1099 side-pane width, an owner call.
+F6 [claim] Reach as recorded holds after a page scroll on phones. labels.json reachAtTop: with two selected and the page at top, the four selected actions sit at y 707 (390 by 701 and 390 by 640) and 761 (360 by 800), outside the viewport. At 720, 800 by 600, 1024 and 1280 all four are in view and hit. M85's "reached at each size" comes from probes that centre a card first. This is the Krug F4 class (DECLINED). The record should say "after a page scroll".
+F7 [praise] The draft warning fits. warn-out.txt: one 17 px line at 360 to 1280 widths, no text overflow, draft buttons unclipped; bar 70 px at 390 (M85 ADAPT holds).
+F8 [praise] Invariant 2 holds for the R37 diff (see Observed).
+F9 [claim] Stop test: no finding is Blocking. F4 is a new gap in the record and needs a fix, or a DEFERRED reason covering 160 to 500 characters, before the round counts as quiet. F5 and F6 each need one sentence in the M85 record.

@@ -112,11 +112,11 @@
   .cc-seg{position:absolute;top:6px;bottom:6px;background:rgba(55,224,165,.30);border:1px solid var(--accent2);border-radius:3px;color:var(--text);font-size:11px;line-height:30px;padding:0 4px;white-space:nowrap;overflow:hidden;box-sizing:border-box;}
   .seg-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .timeline .seg>span,.seg-bc>span{position:relative;}
-  .caption-overlay{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:min(16px,5.5cqw);font-weight:600;text-align:center;pointer-events:none;z-index:3;overflow-wrap:anywhere;}.preview-stage{container-type:inline-size;}
+  .caption-overlay{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:clamp(12px,5.5cqw,16px);font-weight:600;text-align:center;pointer-events:none;z-index:3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}.preview-stage{container-type:inline-size;}
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 6px;}.bulk-selected>button:last-child{grid-column:1 / -1;}
+  .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 4px;font-size:11px;text-wrap:balance;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
@@ -256,7 +256,8 @@
 @media (max-width:719px){.statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}}
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
-  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
+  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}
+  @media (min-width:720px) and (max-height:700px){body{overflow:auto;}.workspace{flex:0 0 660px;height:660px;grid-template-rows:auto minmax(240px,1fr) auto;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -3096,6 +3097,12 @@ function restoreDraft() {
   const offer = state.draftOffer;
   if (!offer) return;
   const res = applyProjectData(offer.payload);
+  if (!res.mainCount) {
+    state.draftOffer = offer;
+    state.status = "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.";
+    render();
+    return;
+  }
   saveDraftNow();
   state.status = "Draft restored: " + plural(res.mainCount, "scene") + " restored"
     + (res.skippedSources || res.skippedScenes ? " — skipped " + plural(res.skippedSources, "source") + " and " + plural(res.skippedScenes, "scene") + " that did not pass validation" : "")
@@ -3292,7 +3299,7 @@ function sanitizeCaptions(list) {
   let skipped = 0;
   for (const c of Array.isArray(list) ? list : []) {
     if (!c || !isFinite(c.start) || !isFinite(c.end) || !(c.end > c.start) || c.start < 0 || c.start > CAPTION_MAX_SEC || c.end > CAPTION_MAX_SEC || typeof c.text !== "string" || !c.text.trim() || cues.length >= CAPTION_MAX_CUES) { skipped++; continue; }
-    cues.push({ id: cues.length + 1, start: c.start, end: c.end, text: c.text.trim().replace(/[ \t]+/g, " ").slice(0, 500) });
+    cues.push({ id: cues.length + 1, start: c.start, end: c.end, text: Array.from(c.text.trim().replace(/[ \t]+/g, " ")).slice(0, 500).join("") });
   }
   cues.sort((a, b) => a.start - b.start || a.end - b.end);
   cues.forEach((c, i) => { c.id = i + 1; });
@@ -3335,8 +3342,9 @@ function parseCaptions(text) {
     const end = parseCaptionTimestamp((times[1] || "").trim().split(/\s+/)[0]);
     const body = decodeCaptionText(lines.slice(arrowIdx + 1).join(" "));
     if (start == null || end == null || !(end > start) || start < 0 || start > CAPTION_MAX_SEC || end > CAPTION_MAX_SEC || !body || cues.length >= CAPTION_MAX_CUES) { skipped++; continue; }
-    if (body.length > CAPTION_MAX_TEXT) clipped++;
-    cues.push({ id: cues.length + 1, start: start, end: end, text: body.slice(0, CAPTION_MAX_TEXT) });
+    const chars = Array.from(body);
+    if (chars.length > CAPTION_MAX_TEXT) clipped++;
+    cues.push({ id: cues.length + 1, start: start, end: end, text: chars.slice(0, CAPTION_MAX_TEXT).join("") });
   }
   cues.sort((a, b) => a.start - b.start || a.end - b.end);
   cues.forEach((c, i) => { c.id = i + 1; });
@@ -4102,10 +4110,10 @@ function App() {
               {state.selectedIds.length > 1 && (
                 <span class="bulk-selected" role="group" aria-label="Selected scene actions">
                   <span class="bulk-count">{state.selectedIds.length} selected</span>
-                  <button title="Put the selected scenes back in the sequence" onclick={() => setSelectedScenesEnabled(true)}>Enable selected</button>
-                  <button title="Leave the selected scenes out of the sequence" onclick={() => setSelectedScenesEnabled(false)}>Leave selected out</button>
-                  <button title="Remove the selected scenes from the stack (Undo restores them)" onclick={() => removeSelectedScenes()}>Remove selected</button>
-                  <button title="Clear the multi-selection" onclick={() => clearSelection()}>Clear selection</button>
+                  <button title="Put the selected scenes back in the sequence" onclick={() => setSelectedScenesEnabled(true)}>Enable</button>
+                  <button title="Leave the selected scenes out of the sequence" onclick={() => setSelectedScenesEnabled(false)}>Leave out</button>
+                  <button title="Remove the selected scenes from the stack (Undo restores them)" onclick={() => removeSelectedScenes()}>Remove</button>
+                  <button title="Clear the multi-selection" onclick={() => clearSelection()}>Clear</button>
                 </span>
               )}
             </div>

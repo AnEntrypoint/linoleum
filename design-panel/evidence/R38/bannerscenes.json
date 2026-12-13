@@ -1,0 +1,99 @@
+[
+  {
+    "size": "390x701",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [
+      "bulk:Select scenes<-null",
+      "bulk:Enable all<-null",
+      "bulk:Leave all out<-null",
+      "bulk:Remove silence<-null"
+    ],
+    "restOffscreen": 1,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 1
+  },
+  {
+    "size": "390x720",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [
+      "bulk:Select scenes<-on",
+      "bulk:Enable all<-BUTTON",
+      "bulk:Leave all out<-BUTTON",
+      "bulk:Remove silence<-BUTTON"
+    ],
+    "restOffscreen": 1,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 1
+  },
+  {
+    "size": "390x761",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [
+      "bulk:Select scenes<-on",
+      "bulk:Enable all<-BUTTON",
+      "bulk:Leave all out<-BUTTON",
+      "bulk:Remove silence<-BUTTON"
+    ],
+    "restOffscreen": 1,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 1
+  },
+  {
+    "size": "390x844",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [
+      "bulk:Select scenes<-on",
+      "bulk:Enable all<-BUTTON",
+      "bulk:Leave all out<-BUTTON",
+      "bulk:Remove silence<-BUTTON"
+    ],
+    "restOffscreen": 1,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 1
+  },
+  {
+    "size": "360x800",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [
+      "bulk:Select scenes<-status ",
+      "bulk:Enable all<-status ",
+      "bulk:Leave all out<-status ",
+      "bulk:Remove silence<-null"
+    ],
+    "restOffscreen": 1,
+    "scrolled200Covered": [
+      "bulk:Remove silence<-null"
+    ],
+    "scrolled200Offscreen": 1
+  },
+  {
+    "size": "1280x800",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [],
+    "restOffscreen": 0,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 0
+  },
+  {
+    "size": "1024x768",
+    "bannerBefore": true,
+    "bannerWith": true,
+    "cards": 4,
+    "restCovered": [],
+    "restOffscreen": 0,
+    "scrolled200Covered": [],
+    "scrolled200Offscreen": 0
+  }
+]

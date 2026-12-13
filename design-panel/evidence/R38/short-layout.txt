@@ -1,0 +1,6 @@
+800x600 doc [839,600] stage [179,299,120] transport [299,528,229] status [769,839,70] paneTrim [179,769,590] blocked []
+800x540 doc [839,540] stage [179,299,120] transport [299,528,229] status [769,839,70] paneTrim [179,769,590] blocked []
+760x600 doc [839,600] stage [179,299,120] transport [299,584,285] status [769,839,70] paneTrim [179,769,590] blocked ["Fullscreen<-lanes-tools"]
+720x560 doc [839,560] stage [179,299,120] transport [299,584,285] status [769,839,70] paneTrim [179,769,590] blocked []
+1024x768 doc [768,768] stage [127,277,150] transport [277,394,117] status [698,768,70] paneTrim [127,698,571] blocked []
+1280x800 doc [800,800] stage [127,277,150] transport [277,394,117] status [730,800,70] paneTrim [127,730,603] blocked []
