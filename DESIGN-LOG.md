@@ -2805,3 +2805,34 @@ DECLINED (reason):
 - The note "Edits made now are not autosaved until you restore or discard this draft" (Krug F5). The note is accurate; the restore confirm states what Restore replaces.
 
 Stop test: quiet rounds 0 of 2. R42 had four blocking items (Aristotle F1, Shklovsky F3, Krug F3, Debord F3 with Bringhurst F3 on the lanes). Each has an ADAPT with a measurement. The structural blocking items (Cairo F2, Shklovsky F2) are DEFERRED with reasons for the owner. AGENTS.md is 29993 bytes.
+
+
+M92 — Round R43 on c2ae546: dispositions, measurements, corrections to M91. Eight seats judged the R42 build; verdicts are in design-panel/R43/ and evidence in design-panel/evidence/R43/ (README.md maps each file). Quiet rounds: 0 of 2. Shklovsky F3 was blocking (the overlay hit area takes the neighbouring clip); it is fixed and measured below. R44 is the first round that can count as quiet.
+
+Corrections to M91.
+(1) "The pending note is inline from 1024 px." It goes inline at about 1045 px; at 1024 wide the draft bar is 113 px (Aristotle F4, Bringhurst F2).
+(2) "CC and Captions sit outside the row at rest at 720 to 800." CC sits inside the row at 800 by 600 and falls outside only below about 745 px. Captions is outside (Aristotle F2).
+(3) "218 px at every height from 540 to 923." That is a floor: the window is 278 px at 1280 by 800 and 296 px with an empty stage at 1280 by 850 (Aristotle F1, Shklovsky F3).
+(4) "AGENTS.md is 29993 bytes." It was 29987 (Holmes F6).
+(5) AGENTS.md said an empty stage keeps "about 150 px". Measured 197 px at 720 by 540 with a draft (Krug F5); now "about 150 to 200 px".
+(6) AGENTS.md said the phone preview is 96 px at 760 px tall or less with or without a draft. Taller phones give 96 to 219 px measured (Krug F6, Mace F3); now stated.
+(7) Bringhurst reports that one Overlay 1 clip with the full fixture already puts Overlay 2 at 378 px and Captions at 431 px, below the 218 px window, at 720 by 540. M91 measured only with two or more clips. Recorded here; the DEFERRED reason in M91 stands.
+
+ADAPT (fixed and measured):
+- The overlay hit area took the neighbouring clip's first 22 px (Shklovsky F3, blocking; Holmes F5; Cairo F3). The .seg-bc::before extension now runs right only (left 0, right -22 px). A later clip paints over an earlier clip's extension, so a seam goes to the clip the pointer is over. Measured (probe-r44.js, seam-and-banner.txt): 5 px inside clip 1's right edge hits clip 1; 5 px inside clip 2's left edge hits clip 2. Cost: a narrow clip loses 22 px of left-edge hit area; the clip body is unchanged.
+- Caption-cue labels clipped without an ellipsis at 11 px (Bringhurst, Mace F7): now 12 px with text-overflow ellipsis (probe-r44-cap.js). A cue 9 px wide at 720 by 540 still shows no label; the title attribute holds the full text. Partial.
+- The copy status claimed "it plays where its source time overlaps Main", which is false when earlier clips cover the copy (Aristotle, new): now "its chip says whether it plays", and the chip shows "not played".
+- The phone draft banner below 360 px: the text span had 45 px and clipped (Mace F4, Holmes F3). Below 360 px the text takes its own full row. Measured: 320 by 568 span 304 px, unclipped, Restore and Discard reachable; 340 by 600 span 324 px. At 360 and above the row is unchanged.
+
+DEFERRED (reason):
+- Controls under the sticky tab bar at short phone heights with a draft: 390 by 640 Preview speed, Mute and Loop (Mace F5; M91 named only Fullscreen); 360 by 640 + frame, speed, Mute, Loop and Fullscreen (Cairo F4, Holmes F4); 390 by 700 bulk bar (Cairo F5); 320 by 568 transport row (Mace F6, below the 360 floor). Reach passes after scrolling at every size. The sticky tab bar at these heights is the M85 and M83 trade; owner's call.
+- Preview height steps at 820 to 821 px tall on desktops: 150 px to a 16:9 360 px at 1280 wide. At 1280 by 820 Captions is 74% visible; at 821 it is 0% (Bringhurst F3, Shklovsky F5). The 820 threshold is the existing preview cap (M87). Owner's call on the tall-desktop preview size.
+- Trim handles at the track ends: about 22 of 44 px usable at rest (Debord F4); the track clips the rest. Owner's call on handle geometry.
+- Caption cues shorter than about 30 px show no label (above); the title holds the text.
+- Caption controls outside the tools row at 720 to 800, Overlay 2 and Captions below the window with two or more clips, Captions visibility in the band, and the fade where nothing overflows: the R42 DEFERRED entries (M91) stand, with the M92 corrections above.
+
+DECLINED (reason):
+- "Not played" on both the lane label and the chip (Krug F7): designed (M45). The label counts the clip; the chip marks it.
+- The note wording "until you restore or discard" (Krug F5 in R42, M91): accurate; not re-argued.
+
+Stop test: quiet rounds 0 of 2. R43's one blocking item is fixed and measured. R44 is the first round that can count as quiet. AGENTS.md is 29977 bytes.

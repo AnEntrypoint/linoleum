@@ -1,0 +1,2 @@
+probe-r44-cap.js (12 px and ellipsis; 720x540 segment 9 px wide, 1280x800 69 px)
+CAP {"720x540":{"fontSize":"12px","textOverflow":"ellipsis","clientW":9,"scrollW":37,"text":"Hello"},"1280x800":{"fontSize":"12px","textOverflow":"ellipsis","clientW":69,"scrollW":69,"text":"Hello"}}

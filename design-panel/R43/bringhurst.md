@@ -1,0 +1,19 @@
+# Critic: Bringhurst, round R43
+
+Observed:
+- HEAD c2ae546, read-only; no repository file changed. Probe outputs in /config/tmp/claude-1000/s/584290413727/scratchpad/r43/bringhurst/. Fixture full.json is caption-project plus one B overlay clip and two caption cues, built there.
+- geo.txt (probe-r43-geo.js, caption-only), geo2.txt and geo-band-full.txt (same probe on full.json), band.txt (probe-r39-band.js), draft.txt (probe-r43-draft.js), phone.txt (probe-r43-phone-stage.js), overflow-phone/band/desk.txt (bh-overflow.js: leaf overflow, control overlap, reach), rsz-transitions.txt (live resize), labels-720x540-full.txt, tools.txt, fontsize.txt.
+- Screenshots: trim-b1280x850.png, trim-b1920x1080.png, page-a720x540.png, page-a800x600.png, page-p390x640.png.
+- Reach is elementFromPoint at the centre after scrollIntoView. Unreachable count is 0 for visible enabled buttons at all 15 full-state sizes (overflow-*.txt, unreachN).
+
+Findings:
+F1 [praise] R42 F1 and F6 hold. Reach is 11/11 (geo.txt) and 12/12 (geo2.txt) from 720 to 1440 wide. The phone draft bar is 81 px with both buttons reached (draft.txt, phoneBanner). Band lanes pane is 300 px (band.txt).
+F2 [praise] R42 F5 is fixed: resize listener at index.html:4255. In rsz-transitions.txt the pane data-more matches the scroll truth after every resize, including 1920x1080 to 1280x600.
+F3 [praise] R42 F7 and F8 are fixed. AGENTS.md:116 now says 96 px at 760 px tall or less (phone.txt: 390x760 96, 390x844 180). The banner names counts via draftBannerText (index.html:3120-3123): "2 scenes", "1 overlay clip" (draft.txt).
+F4 [defect] Non-blocking. DESIGN-LOG.md:2774 (correction 1) and the DEFERRED entry at 2795 say Overlay 2 and Captions leave the lanes window only with two or more Overlay 1 clips. One clip is enough at 720 to 800. At 720x540 Overlay 2 starts at 378 and Captions at 431 against a 218 px window (labels-720x540-full.txt). geo-band-full.txt shows Overlay 2 at 0% at 720x540, 720x701, 800x600 and 800x800. The clip row wraps in the 200 px column. The record should say one clip.
+F5 [defect] Non-blocking, new; extends R42 F4. index.html:257 holds the preview at 150 px at 820 px tall or less; above it the 16:9 height applies. At 1280x820 the preview is 150 px and Captions 74% visible; at 1280x821 it is 360 px, lanes 218 px, Captions 0% (geo2.txt). With one overlay clip Captions is 0% at 1280x720, 1280x821 to 923, 1366x768, 1440x900 and 1536x864, 9% at 1600x900, 15% at 1280x800. Only 1920x1080 shows all four lanes (geo2.txt). The lanes row is minmax(300px,1fr) (index.html:260), so the taller preview takes the room. Reach passes after scroll; Captions sits under "More below" (trim-b1280x850.png).
+F6 [defect] Non-blocking, new. Caption cue text is cut mid-glyph with no ellipsis. .cc-seg is 11 px, nowrap and overflow hidden (index.html:112); its markup at index.html:3984 holds the full text only in title. At 1280x800 a 178 px segment holds 279 px of text (overflow-desk.txt). At 720x540 "Second cue" (59 px) sits in a 28 px segment (overflow-band.txt). 11 px is the only size under 12 px in the build (fontsize.txt). At 1920x1080 the cue fits (trim-b1920x1080.png).
+F7 [claim] The overlap probe puts CC, Captions and Clear captions over Trim labels at 720 to 800 (overflow-band.txt). This is clipping, not overlap: .lanes-tools is a 200 px scroll box at 720 (tools.txt; scrollWidth 526). The buttons past its edge are hidden, which is the DEFERRED edge cut (page-a800x600.png). No visible overlap found.
+F8 [claim] The R42 F9 captions-only residual has a code basis: saveDraftNow returns while state.draftOffer is set (index.html:3049), as M91 correction 7 says. Not re-run here.
+
+Verdict: no blocking defect from this lens. F4 to F6 are owner items for the record. F5's cliff is the new fact the record lacks. The DEFERRED ruler collision (DESIGN-LOG.md:2751) is not re-argued.

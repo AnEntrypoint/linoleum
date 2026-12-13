@@ -1,0 +1,2 @@
+probe-r44.js (seam hit test, caption style, narrow phone banner)
+R44 {"hit":{"n":2,"seam":{"r1Right":663,"r2Left":663},"inClip1NearSeam":0,"inClip2NearSeam":1,"clip2At20PastSeam":1,"clip1LeftEdge":0},"capStyle":null,"capOverlayStyle":null,"banner":{"320x568":{"barH":89,"spanW":304,"spanClipped":false,"reach":[true,true]},"340x600":{"barH":89,"spanW":324,"spanClipped":false,"reach":[true,true]},"360x640":{"barH":117,"spanW":85,"spanClipped":false,"reach":[true,true]},"390x640":{"barH":99,"spanW":115,"spanClipped":false,"reach":[true,true]}}}
