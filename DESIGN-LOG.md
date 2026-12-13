@@ -2568,3 +2568,33 @@ Stop test after R35:
 - S3 Two consecutive quiet rounds: 0 of 2.
 - S4 Ambition measured: MET (M6).
 - S5 Every objection applied or declined with a reason: MET for R35 (the four lists above).
+
+
+M84 — Round R36 on 1862dc3: dispositions, measurements, corrections to M83. Eight seats judged the R35 verdicts on HEAD; four blocking items, all answered by a fix below. Evidence: design-panel/evidence/R36/ (README.md maps each file).
+
+Corrections to M83. (1) Its evidence names fix.json, fix2.json, bannerscenes2.json and reach.json are not in design-panel/evidence/R35/. The files there are fix-behaviour.json, banner-with-scenes-hit.json and phone-reach-701-to-360.json (Holmes F3, Krug F8, Aristotle F6). (2) Its DECLINED entry said a 200 px scroll clears every bulk control. It clears four. The fifth, Remove left-out, sits at x 426 to 544 at 390 wide and needs a sideways scroll; at 360 by 800 Remove silence also needs a further scroll (Holmes F4, bannerscenes.json). (3) It said the SRT burn-in fits "with the ellipsis where a long cue is cut". That was measured for fit only. Unspaced, CJK and URL cues lost text with no ellipsis (Shklovsky F3, Cairo F4). (4) Its option-C correction cited lines 2231 and 2244; the A, B or C choice text is at lines 2244 and 2246 (Aristotle R36 F1). (5) Commit 1862dc3's subject says a reload "no longer loses the restored scenes". After a reload the banner returns and the scenes come back on a second Restore (Bringhurst F6, fix.json cardsAfterReload 0). This record says so; the commit subject is not rewritten.
+
+Verdicts. Blocking: Debord (selected list, phone and desktop), Mace (list collapses with two selected), Shklovsky and Cairo (SRT cue text lost). Not blocking: Aristotle, Krug, Holmes, Bringhurst.
+
+ADAPT (fixed and measured):
+- Selected list collapsed (Debord, Mace; blocking). The selected actions are a two-column grid: the count on its own row, buttons 36 px. The phone scene pane minimum is 420 px. Measured (fix.json, selection-srt.json): at 390 by 640, 390 by 701, 390 by 844 and 360 by 800 the list is 290 px at rest and 167 px with two selected (bar 184 px); at 1280 by 800 it is 250 and 227 (bar 184); at 1024 by 768 it is 201 and 178. All four selected actions are reached by elementFromPoint at each size. The 16 px list at 1024 by 768 that Shklovsky measured predates the grid.
+- SRT cue text lost (Shklovsky F3, Cairo F4; blocking). drawCaptionOnCanvas no longer caps at two lines. It wraps with wrapCaptionLines, the scene-caption path, and shrinks the font until the block fits 42 percent of the frame height. Measured (selection-srt.json srt; probe-r35-srt.js fitsFrame; probe-r34-units3 allCharsKept): every character kept for prose, CJK, unspaced 120 and 500, and URL cues at 1280 by 720, 720 by 1280 and the 1280 by 2276 export canvas. Cue text is capped at 500 characters in parseCaptions, so the shrink loop is bounded.
+- Preview caption breaks long words (Cairo F5): .caption-overlay has overflow-wrap:anywhere. Measured (capwrap.txt): an unspaced 120-character caption is 195 px wide at 390 by 701 and 340 px wide at 1280 by 800, inside the stage width. Its height is 166 px at 390 by 701, taller than the 96 px stage: DEFERRED below.
+- Device-file warning clipped on phones (Krug F5, Mace): it is its own .draft-warn element, a full row under the text and buttons on phones and inline on desktop. Measured (children-warn.txt): phone bar 95 px in two rows, warning 374 px wide and 34 px tall, not clipped (before: 53 px bar, warning 54 px wide and truncated). Desktop bar 61 px with the warning inline at 534 px wide.
+- Split at the playhead kept the first half's fade-out (Aristotle F5, Holmes F3, Cairo F6): splitSceneAtPlayhead sets the first half's fadeOutSec to 0 before sanitising, so the cut is not a dip to silence. Code change; Cairo's unit-split-fades.js measured the dip on 1862dc3 and the change was not re-run.
+- Pane label wrapped at 1024 and 720 (Bringhurst F4): the first pane-head span is nowrap. CSS change; not re-measured.
+- Restore-then-reload (Cairo F3) and the R35 selection reach, Enter in Select mode and the banner-with-scenes transport hold after these changes: fix.json and bannerscenes.json, both exit 0 on the final CSS.
+
+DEFERRED (reason):
+- Preview caption height (Cairo F5 residual): an unspaced 120-character caption at the 96 px phone stage is 166 px tall. Prose captions are shorter; the export fits (SRT measured). The 96 px stage is M67's decision.
+- Desktop rest bulk bar 161 px at 1280 by 800 (Krug F7): the five rest buttons wrap to two rows. Owner choice whether they collapse.
+- Selected bar at 800 by 600 (Shklovsky F5): 16 px list measured on 1862dc3, before the grid; not re-measured.
+- Selected row at the top of a phone page (Krug F4): the selected actions sit under the sticky chrome until the card is scrolled, as the probe does (card to centre first). Same residual as the rest bulk controls in DECLINED.
+- Status line below the fold at 701 and 720 with a draft bar (Aristotle F2): the static-status rule recorded in M83. Kept as the trade-off.
+- Select-count check in probe-r34-select.js (Holmes F5): it reads .selection-count, which the app does not render, so that check is null. Harness only (scratch, outside the repository). Reach and the two-selected count come from probe-r36-verify.js.
+- Earlier DEFERRED items in M82 and M83 stand unchanged.
+
+DECLINED (reason):
+- Phone bulk controls under the chrome at rest (Holmes F4, Krug, Cairo F7, Mace): the decision in M83 stands, with the corrected count of controls in correction (2). Sticky chrome overlays scrolled content by design (M67).
+
+Stop test: quiet rounds 0 of 2. R36's blocking items are fixed here and must be judged again in R37. AGENTS.md is 29989 bytes; the R36 wording changes are in the bullets for the import queue, multi-select, per-scene audio, phone rules and captions.

@@ -49,6 +49,7 @@
   .workspace{flex:1;min-height:0;display:flex;flex-direction:column;}
   .pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);overflow:hidden;}
   .pane-head{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;}
+  .pane-head>span:first-child{white-space:nowrap;}
   .pane-foot{padding:10px 12px;border-top:1px solid var(--border);font-size:12px;color:var(--sub);}
   .stack-list{flex:1;min-height:0;overflow-y:auto;padding:8px;}
   .monitor{display:flex;flex-direction:column;min-width:0;min-height:0;background:#000;flex:0 0 32vh;}
@@ -110,18 +111,18 @@
   .cc-seg{position:absolute;top:6px;bottom:6px;background:rgba(55,224,165,.30);border:1px solid var(--accent2);border-radius:3px;color:var(--text);font-size:11px;line-height:30px;padding:0 4px;white-space:nowrap;overflow:hidden;box-sizing:border-box;}
   .seg-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
   .timeline .seg>span,.seg-bc>span{position:relative;}
-  .caption-overlay{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:16px;font-weight:600;text-align:center;pointer-events:none;z-index:3;}
+  .caption-overlay{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;max-width:82%;background:rgba(0,0,0,.72);color:#fff;padding:6px 12px;border-radius:6px;font-size:16px;font-weight:600;text-align:center;pointer-events:none;z-index:3;overflow-wrap:anywhere;}
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .bulk-selected{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-selected>button{min-height:36px;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
   .audio-val{min-width:66px;}
   .fade-name{width:24px;font-size:12px;color:var(--sub);}
   .audio-hint{font-size:12px;color:var(--sub);margin-top:4px;}
-  .draft-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;flex:0 0 auto;}
+  .draft-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;flex:0 0 auto;}.draft-warn{flex:0 1 auto;color:var(--sub);font-size:12px;}
   .seg.silence span{color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;max-width:100%;}
   .seg.silence{min-width:6px;container-type:inline-size;}
   @container (max-width: 56px){.seg.silence > span{display:none;}}
@@ -250,11 +251,11 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px){.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar:has(.bulk-selected){flex-wrap:wrap;overflow-x:visible;}.bulk-selected{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px){.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar:has(.bulk-selected){flex-wrap:wrap;overflow-x:visible;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
 @media (max-width:719px){.statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}}
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
-  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){.pane-scenes{min-height:320px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:nowrap;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
+  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -2915,6 +2916,7 @@ function splitSceneAtPlayhead(id) {
   const oi = state.order.indexOf(id);
   const second = { ...s, id: nextId(), trimIn: t, trimOut: s.trimOut, fadeInSec: 0 };
   s.trimOut = t;
+  s.fadeOutSec = 0;
   sanitizeSceneExtras(s);
   sanitizeSceneExtras(second);
   const si = state.scenes.indexOf(s);
@@ -3456,28 +3458,20 @@ function drawSceneCaption(ctx, scene, canvasW, canvasH, liftPx) {
   ctx.restore();
 }
 function drawCaptionOnCanvas(ctx, text, canvasW, canvasH) {
-  if (!text) return;
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  if (!words.length) return;
   ctx.save();
-  const fontPx = Math.max(18, Math.round(canvasH * 0.045));
-  ctx.font = "600 " + fontPx + "px sans-serif";
   const maxW = canvasW * 0.82;
-  const words = String(text).split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = "";
-  for (const tok of captionTokens(ctx, words, maxW)) {
-    const trial = line + (tok.gap && line ? " " : "") + tok.t;
-    if (ctx.measureText(trial).width > maxW && line) {
-      lines.push(line);
-      line = tok.t;
-      if (lines.length >= 2) { line = ""; break; }
-    } else {
-      line = trial;
-    }
+  let fontPx = Math.max(18, Math.round(canvasH * 0.045));
+  let lines = [];
+  let lh = 0;
+  for (;;) {
+    ctx.font = "600 " + fontPx + "px sans-serif";
+    lines = wrapCaptionLines(ctx, words.join(" "), maxW);
+    lh = Math.round(fontPx * 1.3);
+    if (lines.length * lh + 18 <= canvasH * 0.42 || fontPx <= 12) break;
+    fontPx -= 2;
   }
-  if (line && lines.length < 2) lines.push(line);
-  if (!lines.length) { ctx.restore(); return; }
-  if (words.length && lines.join(" ").split(/\s+/).filter(Boolean).length < words.length) lines[lines.length - 1] = lines[lines.length - 1].replace(/…?$/, "…");
-  const lh = Math.round(fontPx * 1.3);
   const boxW = Math.min(maxW + 28, Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 28);
   const boxH = lines.length * lh + 18;
   const x = (canvasW - boxW) / 2;
@@ -4059,7 +4053,8 @@ function App() {
       </header>
       {state.draftOffer && (
         <div class="draft-bar" role="region" aria-label="Autosaved draft available">
-          <span>{"Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + (state.draftOffer.skippedSceneCount ? " — " + plural(state.draftOffer.skippedSceneCount, "device-file scene") + " could not be saved because browser file references do not survive a reload" : "") + "."}</span>
+          <span>{"Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + "."}</span>
+          {!!state.draftOffer.skippedSceneCount && <span class="draft-warn">{plural(state.draftOffer.skippedSceneCount, "device-file scene") + " could not be saved because browser file references do not survive a reload."}</span>}
           <button class="btn primary" onclick={restoreDraft}>Restore draft</button>
           <button class="btn outline" onclick={discardDraft}>Discard draft</button>
         </div>

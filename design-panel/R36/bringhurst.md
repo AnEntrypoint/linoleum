@@ -1,0 +1,19 @@
+# Critic: Bringhurst, round R36
+
+Observed:
+- Build HEAD 1862dc3. git status at the start showed only design-panel/R36/ untracked. The app served at 127.0.0.1:8767 (HTTP 200). No repository file was changed.
+- probe-r36.js gives r36-probe.json: desk (seven desktop sizes, Restore, then two selected, each control hit at its centre with elementFromPoint) and banner (seven sizes, draft bar with scenes from a Split import, then two selected). PNGs: desk-1280x800-two.png, desk-1024x768-two.png, phone-390x701-banner-scenes.png.
+- probe-r35-fix.js gives fix.json. probe-r35-reach.js gives reach.json. probe-r35-bannerscenes.js gives bannerscenes.json. probe-heads.js gives heads.txt. probe-srt-words.js gives srt-words.txt. probe-r35-srt.js and probe-r34-units3.js ran on site/index.html (stdout).
+- Code: site/index.html:117, :237, :253, :257 (selection and draft-bar CSS); :113 and :3396-3403 (preview caption); :2175-2177, :3458-3494, :3472, :3479 (export caption).
+
+Findings:
+F1 [praise] R35 F2 is fixed. The four selection buttons hit at their centre 4/4 at all seven desktop sizes (r36-probe.json desk[].selBulkReach), including 1280x800 and 1024x768. The bar is 211 px at 1280x800 and 261 px at 1024x768 (desk[].selGeo.bulk.h).
+F2 [praise] R35 F3 is fixed. With scenes and a draft bar, all 8 transport controls hit at 390x701, 390x844, 720x800, 1280x800 and 1024x768 (banner[].restTransport). bannerscenes.json restCovered lists only bulk controls at 390x720 and 390x761, so the transport is clear there too. Restore and Discard hit 2/2 at all seven sizes (banner[].draftBtnReach).
+F3 [claim] Non-blocking. The selection bar is now tall: 261 of the 571 px pane at 1024x768 (desk[2].selGeo.bulk.h, desk[2].pane.h), and 161 of 320 px on the phone at 390x701 (banner[0].selGeo), where about one card is visible (phone-390x701-banner-scenes.png). M83 recorded the height as a follow-up; this is an owner call.
+F4 [defect] Non-blocking. The pane label wraps: "Scenes (2/2)" is 34 px tall (two lines) at 1024x768 and 720x800, and 17 px (one line) at 1280x800 and 390x844 (heads.txt; desk-1024x768-two.png). Keep the label on one line at the 240 px pane width.
+F5 [defect] Non-blocking, not in the record. SRT burn-in drops most of a long cue in export, while the preview shows all of it. For a 179-character, 39-word cue, export draws 103 characters at 1280x720 (the last line ends "whether...") and 28 characters at 720x1280 (ends "stays open while...") (srt-words.txt). The preview overlay has no line cap (index.html:113, :3396-3403). The export cap and ellipsis are at :3472 and :3479. M81 removed the same cap for scene captions so that "All 120 characters draw" (DESIGN-LOG.md:2444). M83 kept it for SRT "as designed" (DESIGN-LOG.md:2540), and its test checks fit, not word loss. The build matches M83; this is an owner decision.
+F6 [claim] Non-blocking. Commit 1862dc3 says "a reload no longer loses the restored scenes". fix.json restoreThenReload measures, at HEAD, cardsAfterReload 0, bannerAfterReload true, savedKey 2. The scenes return only after a second Restore. M83's text states this correctly; the commit subject overstates it.
+F7 [praise] The caption and fade units hold. probe-r35-srt.js gives fitsFrame true for all 8 SRT cases. probe-r34-units3.js gives allCharsKept true for 120-character scene captions in four text types at both ratios, and fades clamp to 1 s after a 2 s trim.
+F8 [claim] Recorded, reproduced, not re-argued. At 390x640 with a draft bar, Fullscreen sits under the tab bar (banner[1].restTransport), DEFERRED in M83. Phone bulk controls at rest are covered by the sticky chrome at 390x701 to 844 and clear after a 200 px scroll (reach.json covered_restored_scrolled200). At 720x800 with a draft bar the lanes are 55 px tall (banner[4].restGeo.lanes.h), DEFERRED in M83.
+
+Verdict: no blocking item at HEAD. R35 F2 and F3 are closed by measurement. F3 to F6 are non-blocking; F5 needs an owner decision on the export.

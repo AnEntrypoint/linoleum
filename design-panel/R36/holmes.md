@@ -1,0 +1,19 @@
+# Critic: Holmes, round R36
+
+Observed:
+- HEAD 1862dc3. git status shows only design-panel/R36/ untracked; the build was served from 127.0.0.1:8767.
+- probe-r35-fix.js, fix.json: restoreThenReload {cardsAfterRestore 2, cardsAfterReload 0, bannerAfterReload true, savedKey 2}; selectReach1280 and selectReach1024: four actions hit by elementFromPoint, bulkH 211 and 261; keyboardSelectMode 2 selected; phoneList390x640 list 190, bulk 61.
+- probe-r35-bannerscenes.js, bannerscenes.json: with scenes and a draft bar at 390x701, 720, 761, 844, 360x800, 1280x800, 1024x768, restCovered lists bulk entries only (no transport).
+- probe-r35-reach.js, reach.json: the same four bulk controls covered at rest at 701, 720, 761 and 360x800.
+- probe-r35-srt.js and probe-r34-units3.js (stdout): eight SRT cases fitsFrame true, two lines each; url120 at 1280x720 4 lines, allCharsKept true; fadesAfterTrimTo2s 1/1.
+- p-split.js (/config/tmp/claude-1000/s/584290413727/scratchpad/r36/holmes/split.json): 4 s scene, fades 1.5/1.5, split at 1.0 s. Draft: first half trimOut 1, fadeInSec 0.5, fadeOutSec 0.5; second half fadeInSec 0, fadeOutSec 1.5. Code: index.html:2916-2919.
+- p-bulk.js (bulk.json) and p-geo.js (geo.json): restored stack, five bulk buttons. At rest the tab bar (644-701) owns the centres at 390x701 and 761; the status bar (725-787) owns them at 390x844. After scrollY 200 the first four are owned by the bulk bar. Remove left-out (index.html:4102) sits at x 426-544 in a 390 px viewport (clientW 390, scrollW 552); its centre is null after the 200 px scroll.
+- DESIGN-LOG.md:2556 (M83 DECLINED) names four controls and says a 200 px scroll brings every bulk control clear. DESIGN-LOG.md:2197 already records the Remove left-out clipping as DEFERRED.
+
+Findings:
+F1 [praise] The R35 ADAPT items reproduce on HEAD: the draft survives restore then reload, four desktop selection actions are hit at 1280 and 1024, Enter toggles in Select mode, and the phone list is 190 px at 390x640 and 844 (fix.json).
+F2 [praise] The transport with scenes and a draft bar clears at 390x701, 720, 761 and 844 (bannerscenes.json). The SRT burn-in cases fit every frame (srt stdout).
+F3 [defect] Non-blocking. Split at the playhead still leaves the original fade-out on the first half. split.json shows the first half at fadeOutSec 0.5 at the cut and the second at fadeInSec 0. index.html:2916 spreads the scene into the second half, but 2917-2919 keep the first half's fadeOutSec. sceneFadeFactor (index.html:313-322) then takes gain to 0 at the cut, inside the original material. M83's "both halves sanitized" fixes the clamp only. Fix: set the first half's fadeOutSec to 0 before sanitizing, and re-run the split probe.
+F4 [claim] Non-blocking. M83's DECLINED entry (DESIGN-LOG.md:2556) is wrong for one control. "A 200 px scroll brings every bulk control clear" holds for four buttons. The fifth, Remove left-out, lies outside the bar horizontally, is reachable only by an uncued sideways scroll (DEFERRED at DESIGN-LOG.md:2197), and after that scroll its centre sits under the tab bar at 390x701 (y 657) or the status bar at 390x844 (y 780) (geo.json lastRowHit). The entry should name all five controls and the sideways-only reach. The rest-position decision itself is not re-argued.
+F5 [claim] Non-blocking. R35 F6 stands: probe-r34-select.js reads .selection-count, which index.html does not render (no match), so its selectedText is null. The 4-to-2 result rests on the Delete count alone. This is a harness repair, not a product defect.
+F6 [praise] The R35 rest-position DECLINED matches the build for the four controls: covered at rest at 701 and 761 by the tab bar and at 720 and 844 by the status bar; owned by the bulk bar after the 200 px scroll (bulk.json). No new blocking item found on HEAD. The stop test's S2 turns on the owner's DECLINED position and the F4 wording.

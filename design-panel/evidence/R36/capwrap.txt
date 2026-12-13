@@ -1,0 +1,1 @@
+CAP {"390x701":{"stageW":390,"stageH":96,"overlayW":195,"overlayH":166,"overlayFitsStage":true,"wrap":"anywhere"},"1280x800":{"stageW":680,"stageH":150,"overlayW":340,"overlayH":100,"overlayFitsStage":true,"wrap":"anywhere"}}
