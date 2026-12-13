@@ -1,0 +1,8 @@
+390x640 rest 290/61 two 217/134 reach 4/4
+390x701 rest 290/61 two 217/134 reach 4/4
+390x844 rest 290/61 two 217/134 reach 4/4
+360x800 rest 290/61 two 217/134 reach 4/4
+720x800 rest 305/161 two 356/134 reach 4/4
+800x600 rest 257/161 two 308/134 reach 4/4
+1024x768 rest 201/161 two 228/134 reach 4/4
+1280x800 rest 250/161 two 301/134 reach 4/4

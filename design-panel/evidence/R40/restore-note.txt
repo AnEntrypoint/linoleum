@@ -1,0 +1,2 @@
+NOTE "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files."
+RESTORE {"before":{"banner":true,"warn":"4 device-file scenes could not be saved.","cards":0,"empty":[true]},"after":{"banner":true,"status":"Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.","cards":0}}

@@ -1,0 +1,1 @@
+NOTE {"390x640":{"barW":390,"noteW":374,"noteText":"Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.","clipped":false},"1280x800":{"barW":1280,"noteW":1256,"noteText":"Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.","clipped":false}}

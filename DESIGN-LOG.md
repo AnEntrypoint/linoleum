@@ -2695,3 +2695,35 @@ DECLINED (reason):
 - "Clear" in the selected group sharing a word with the header's "Clear all" (Bringhurst): the group's labels are scoped by the bar; the titles keep the full wording.
 
 Stop test: quiet rounds 0 of 2. R39 had nine blocking items; each has an ADAPT with a measurement, and the structural ones (the 660 px workspace, the autosave overwrite) are replaced. R40 judges the new build. AGENTS.md is 29985 bytes.
+
+
+M88 — Round R40 on c76c721: dispositions, measurements, corrections to M87. Eight seats judged the R39 build; verdicts are in design-panel/R40/. Evidence: design-panel/evidence/R40/ (README.md maps each file). Blocking: two clusters from six seats.
+
+Corrections to M87.
+(1) M87 said "lanes at least 240 px" met the band. It measured the pane, not the timeline inside it: the lanes tools took 180 px at 720 and 130 px at 760 (Debord F4, Shklovsky F3, Mace F2). Fixed below.
+(2) M87 said the restore message "now shows in the banner". That held for the nothing-restored case only; a successful restore's message is in the status line, below the fold at short heights (Debord F5).
+(3) M87's trade-off said edits under the banner are not autosaved, and did not say that Restore replaces them. The banner now says so, and Restore asks first (below).
+(4) M87 described the band rule as "under 700 px tall". It applies at any height from 720 to 1099 px wide (Mace F3); the cost is recorded under DEFERRED.
+
+ADAPT (fixed and measured):
+- Silent work loss under the restore banner (Aristotle F3, Krug F4, Holmes F1; the same loss raised by Shklovsky F4, Cairo and Mace F5). Edits made while the banner stands are not autosaved, and a Restore over them discarded them silently. Now the banner says "Edits made now are not autosaved until you restore or discard this draft.", and Restore asks "Restoring replaces the N scenes on screen with this draft. Continue?" when it would replace scenes on screen. Measured (probe-r41-s3.js): note shown with 4 cards on screen and 2 stored; dismissed keeps 4 cards and the banner; accepted shows 2 cards and clears the banner. The trade-off stays (the stored draft is kept, so the new edits are not saved until Restore or Discard); the banner names it.
+- Lanes tools squeeze the timeline (Debord F4 blocking, Shklovsky F3 blocking, Mace F2 blocking; Bringhurst F3 non-blocking). In the band the tools are one row that scrolls sideways (flex-wrap nowrap, overflow-x auto, items not shrinking). Measured (probe-r41-lanes.js): tools 57 px tall; timeline window 158 px at 720 by 560, 720 by 701, 740 by 600, 760 by 600 and 800 by 600 (R39: 35, 85 and 108 px). The four tool buttons are in the row; the sideways scroll reaches any that clip.
+- Restore note on phones clipped to 54 px ("Nothin...", Aristotle F4): the note takes its own full row. Measured (probe-r41-note.js): 374 px wide at 390 by 640, not clipped; 1256 px at 1280 by 800.
+- AGENTS.md status clause (Mace F4, Aristotle F5): the status line is static at 700 px or less, and at 760 px or less with a draft bar, as index.html:261 has it. The phone sticky clause was shortened to match.
+- Restore replacing scenes (Krug F5): the confirm names the count (above).
+
+DEFERRED (reason):
+- The band rule's page scroll reaches the status row at 701 to 923 px tall (Mace F3: 924 px page at 760 by 800, status at 854 to 924; 868 px at 800 by 800). The content-sized rows are what keep the timeline usable at 720 to 800 (M87 ADAPT); the status row sits at the page bottom. Owner's call whether the status row moves to the top at those heights.
+- Timeline below the first screen at 720 wide and at 600 tall (Cairo, Bringhurst): the monitor column (435 to 460 px at 720 wide) sets it; reach passes after scrolling. Owner's call on the preview size at 720 to 800 wide.
+- Main timeline 90 px wide at 720 (Bringhurst F4): the 240/280 px side panes (M86). Zoom is the mitigation.
+- Discard draft wraps to its own row at 720 by 560 (Mace F6): cosmetic; the bar is 113 px there.
+- A 6 px label overrun in the timeline labels row at 720 (Cairo F6): inside the auto-scrolling lanes container; not clipped.
+- Silent level meter reads as an empty box while idle (Shklovsky F5, Mace): the meter moves only during playback.
+- Phone 390 by 640 with a draft: Fullscreen under the tab bar (M85).
+- Phone list with two selected 217 px (M85).
+
+DECLINED (reason):
+- Fullscreen at 390 by 844 with a draft, 3 px under the sticky status line at scroll top (Krug F6, Aristotle F6): the sticky status chrome is the M83 family; the control is reached after scrolling (centre reach passes).
+- Holmes F2 (restore of a device-file-only draft applies no overlay data): read in restoreDraft, and not run; the restorable test there covers scenes only, so overlay clips alone are not restored.
+
+Stop test: quiet rounds 0 of 2. R40 had two blocking clusters; each has an ADAPT with a measurement. R41 judges the new build. AGENTS.md is 29989 bytes.

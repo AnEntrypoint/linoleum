@@ -1,0 +1,2 @@
+S1 {"d0":{"scenes":2,"skipped":0},"bannerBefore":{"banner":true,"cards":0},"queue":1,"afterAdd":{"banner":true,"cards":4,"status":"kitchen.webm: 4 scenes found, 4 scenes in the stack"},"storedAfterAdd":{"scenes":2,"skipped":0}}
+S2 {"restoreClicked":true,"afterRestore":{"banner":false,"cards":2},"devOnlyBanner":{"banner":true,"text":"Autosaved draft from 12/13/2026, 10:05:19 AM.Restore draftDiscard draft"},"devOnlyRestoreClicked":true,"devOnlyAfter":{"banner":false,"cards":2,"note":null,"status":"Draft restored: 2 scenes restored"}}
