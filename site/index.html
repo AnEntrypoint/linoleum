@@ -88,7 +88,7 @@
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
 .timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
   .timeline-labels span:first-child{padding-left:4px;}
-  .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
+  .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;overflow:hidden;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
   .seg.seg-bc{position:absolute;top:0;height:100%;border-radius:3px;cursor:grab;box-shadow:inset 0 0 0 1px var(--bg);}
 .seg-bc::before{content:"";position:absolute;top:0;bottom:0;left:0;right:-22px;}
@@ -116,7 +116,7 @@
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 4px;font-size:11px;text-wrap:balance;}
+  .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 4px;font-size:12px;text-wrap:balance;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
@@ -1165,7 +1165,7 @@ function copySceneToTrack(sceneId, trackId) {
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   t.order = t.order.concat([copy.id]);
   const place = orderedScenes().findIndex(s => s.id === sceneId) + 1;
-  state.status = `Copied to ${label} as clip ${t.order.length} (Main scene ${place}); its chip says whether it plays`;
+  state.status = `Copied to ${label} as clip ${t.order.length} (Main scene ${place}); a not-played chip marks it if it does not play`;
   render();
 }
 
@@ -3732,7 +3732,7 @@ function TimelineTrack(trackId) {
       <div class="track-label">{trackId === "B" ? "Overlay 1" : "Overlay 2"}<span class="track-note">silent</span>{unplacedClips ? <span class="track-note">{unplacedClips} not played</span> : null}</div>
       <div class="timeline-wrap">
         <div class={`timeline timeline-bc ${state.dragOverBC === trackId ? "drop-ready" : ""}`} role="slider" tabindex={enabledOrderedScenes().length ? "0" : "-1"} aria-disabled={enabledOrderedScenes().length ? "false" : "true"} aria-label={(trackId === "B" ? "Overlay 1" : "Overlay 2") + " timeline, shared sequence position"} aria-valuemin="0" aria-valuemax={totalA.toFixed(1)} aria-valuenow={sequenceTimeNow().now.toFixed(1)} aria-valuetext={fmt(sequenceTimeNow().now) + " of " + fmt(totalA)} title="Click or drag to preview overlays at that point. Focus, then arrow keys step. Drop a scene card here to copy it onto this track" onmousedown={(e) => beginTimelineScrubBC(e, trackId)} ontouchstart={(e) => beginTimelineScrubBC(e, trackId)} onkeydown={timelineBCKeydown} ondragover={(e) => { e.preventDefault(); if (state.dragId != null && getScene(state.dragId) && state.dragOverBC !== trackId) { state.dragOverBC = trackId; render(); } }} ondragleave={() => { if (state.dragOverBC === trackId) { state.dragOverBC = null; render(); } }} ondrop={(e) => { e.preventDefault(); state.dragOverBC = null; if (state.dragId != null && getScene(state.dragId)) copySceneToTrack(state.dragId, trackId); }}>
-          {placed.flatMap(({ s, spans }) => spans.map((p) => (
+          {placed.flatMap(({ s, spans }) => spans.map((p) => ({ s, p }))).sort((a, b) => a.p.start - b.p.start).map(({ s, p }) => (
             <div
               class="seg seg-bc"
               draggable="true"
@@ -3743,7 +3743,7 @@ function TimelineTrack(trackId) {
               style={`left:${(p.start / totalA) * 100}%; width:${(p.len / totalA) * 100}%; background:${colorFor(s)}`}
               title={"Overlay clip " + (list.indexOf(s) + 1) + " · " + fmt(s.trimOut - s.trimIn) + " — drag to reorder, or use the buttons under the lane"}
             ><canvas class="seg-wave" data-wave-source-id={String(s.sourceId)} data-t0={String(s.trimIn)} data-t1={String(s.trimOut)} aria-hidden="true"></canvas><span style={`color:${inkFor(s)}`}>{list.indexOf(s) + 1}</span></div>
-          )))}
+          ))}
         </div>
         {list.length ? (
           <div class="bc-rows">

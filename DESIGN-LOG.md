@@ -2836,3 +2836,31 @@ DECLINED (reason):
 - The note wording "until you restore or discard" (Krug F5 in R42, M91): accurate; not re-argued.
 
 Stop test: quiet rounds 0 of 2. R43's one blocking item is fixed and measured. R44 is the first round that can count as quiet. AGENTS.md is 29977 bytes.
+
+
+M93 — Round R44 on fbf355e: dispositions, measurements, corrections to M92. Eight seats judged the R43 build; verdicts are in design-panel/R44/ and evidence in design-panel/evidence/R44/ (README.md maps each file). Quiet rounds: 0 of 2. Five seats found the same blocking defect (the overlay seam failing after a reorder); it is fixed and measured below.
+
+Corrections to M92.
+(1) "A seam goes to the clip the pointer is over" held only while the overlay list order matched time order. Clicking Move overlay clip 2 up (or down) reversed the DOM order, so the time-left clip's extension painted over the time-right clip's first 22 px (Debord F1, Aristotle F2, Holmes F3, Shklovsky F2, Bringhurst F4).
+(2) The cost line said only a narrow clip loses its left-edge hit area. The extension also takes the 22 px of empty track beside each clip to its right (Cairo F5), and the last clip's extension ran 10 px past the track edge (Cairo F4, Aristotle F3).
+(3) "Selected-state bulk actions are 12 px" was not measured: the 12 px floor was measured only at idle, and the selected buttons were 11 px (Bringhurst F5).
+(4) The copy status "its chip says whether it plays" overstated: the chip marks only a clip that does not play (Aristotle F4, Mace F7). Now stated that way.
+(5) AGENTS.md's "not played" bullet named only the no-own-source case; a clip fully covered by earlier clips is also not played (Aristotle F4, Krug F4).
+(6) M92's DEFERRED list omitted these at-rest phone cases: 390 by 640 with no draft (lanes tools and transport under the tab bar; Tracks opens with no lane in view), 360 by 640 (zoom, CC, Captions under the tab bar; Scenes filter input), 375 by 667 with a draft (Fullscreen 0% visible; Speed, Mute and Loop 67%), 390 by 700 (bulk bar), 390 by 844 (Move scene 1 down) (Holmes F4, Shklovsky F4, Cairo F5, Cairo F7, Mace F4).
+
+ADAPT (fixed and measured):
+- The seam is order-independent: the overlay segment map sorts its spans by start time (.sort on the start), so DOM order is time order whatever the list order, and the right-only extension always sits under the next clip in time. Measured (seam-reorder.txt): after Move overlay clip 2 up, 5 px inside the first clip's right edge hits it and 5 px inside the second clip's left edge hits it, at 1280 by 800 and 720 by 540.
+- The overlay track clips its hit extension at its edge (overflow hidden on .timeline-bc). The lanes overflow is 0 (was 10 px at the track end; Cairo F4).
+- Selected-state bulk actions are 12 px (was 11 px; Bringhurst F5). Measured (fit-and-verify.txt): the two-selected bulk height is 134 px, unchanged; reach passes at every size.
+- The copy status wording (see correction 4).
+- AGENTS.md: the seam rule states the start order; the not-played rule names the covered case.
+
+DEFERRED (reason):
+- Phone controls under the sticky tab bar at rest, with and without a draft (correction 6). Reach passes after scrolling at every size. The sticky tab bar is the M85 and M83 trade; owner's call. The owner should add these rows to the DEFERRED list.
+- Caption cue labels: a cue under about 30 px shows no label, and at 800 by 540 a 37 px word shows 19 px (Holmes F6), with 13 px overflow (Mace F6). The title attribute holds the full text. Owner's call on cue sizing.
+- Overlay 2 and Captions below the window with two or more clips; the labels row overflowing at 720 by 560 with two overlay clips (Shklovsky F3). Under the M91 lane-column DEFERRED entry.
+- Preview height step at 820 to 821 px (M92, Bringhurst F3); the captions and overlay rows at 720 to 800 (M91 and M92).
+
+DECLINED (reason): none.
+
+Stop test: quiet rounds 0 of 2. R44's blocking item (the seam after a reorder) is fixed and measured. R45 is the first round that can count as quiet. AGENTS.md is 29991 bytes.
