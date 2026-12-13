@@ -114,7 +114,7 @@
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;}
+  .bulk-selected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
@@ -234,7 +234,7 @@
   .help-panel kbd{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;color:var(--text);}
   .help-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .help-close{min-height:44px;min-width:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
-  .bulk-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--border);}.bulk-bar>*{flex:0 0 auto;}.bulk-bar button{white-space:nowrap;}.bulk-bar:has(.bulk-selected)>button:not([aria-pressed]){display:none;}
+  .bulk-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--border);}.bulk-bar>*{flex:0 0 auto;}.bulk-bar>.bulk-selected{flex:0 1 100%;min-width:0;}.bulk-bar button{white-space:nowrap;}.bulk-bar:has(.bulk-selected)>button:not([aria-pressed]){display:none;}
   .bulk-bar button{min-height:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .bulk-bar button:disabled{color:var(--sub);cursor:not-allowed;}
   .filter-label{display:inline-flex;align-items:center;gap:6px;}
@@ -254,7 +254,7 @@
 @media (max-width:719px){.statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}}
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
-  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){body:has(.draft-bar) .preview-stage{flex:0 0 96px;}body:has(.draft-bar) .statusbar{position:static;}}
+  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){.pane-scenes{min-height:320px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:nowrap;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -2915,6 +2915,8 @@ function splitSceneAtPlayhead(id) {
   const oi = state.order.indexOf(id);
   const second = { ...s, id: nextId(), trimIn: t, trimOut: s.trimOut, fadeInSec: 0 };
   s.trimOut = t;
+  sanitizeSceneExtras(s);
+  sanitizeSceneExtras(second);
   const si = state.scenes.indexOf(s);
   state.scenes.splice(si + 1, 0, second);
   if (oi >= 0) state.order.splice(oi + 1, 0, second.id); else state.order.push(second.id);
@@ -2969,6 +2971,11 @@ function sceneCardKeydown(e, id) {
       selectRange(state.selectAnchorId, id);
       state.status = plural(state.selectedIds.length, "scene") + " selected";
       render();
+    } else if (state.selectMode) {
+      selectScene(id);
+      toggleSelection(id);
+      state.status = plural(state.selectedIds.length, "scene") + " selected";
+      render();
     } else {
       selectOnly(id);
       selectScene(id);
@@ -3020,11 +3027,9 @@ function timelineBCKeydown(e) {
 const DRAFT_KEY = "linoleum-draft-v1";
 let draftTimer = null;
 let lastDraftJSON = null;
-let draftSuppressed = false;
 function scheduleDraftSave() {
   if (restoringHistory) return;
-  if (draftSuppressed) { draftSuppressed = false; return; }
-  if (draftTimer) clearTimeout(draftTimer);
+    if (draftTimer) clearTimeout(draftTimer);
   draftTimer = setTimeout(saveDraftNow, 400);
 }
 function saveDraftNow() {
@@ -3086,9 +3091,8 @@ function loadDraftOffer() {
 function restoreDraft() {
   const offer = state.draftOffer;
   if (!offer) return;
-  clearStoredDraft();
-  draftSuppressed = true;
   const res = applyProjectData(offer.payload);
+  saveDraftNow();
   state.status = "Draft restored: " + plural(res.mainCount, "scene") + " restored"
     + (res.skippedSources || res.skippedScenes ? " — skipped " + plural(res.skippedSources, "source") + " and " + plural(res.skippedScenes, "scene") + " that did not pass validation" : "")
     + (res.skippedCaptions ? " — skipped " + plural(res.skippedCaptions, "caption cue") : "")
@@ -3460,11 +3464,11 @@ function drawCaptionOnCanvas(ctx, text, canvasW, canvasH) {
   const words = String(text).split(/\s+/).filter(Boolean);
   const lines = [];
   let line = "";
-  for (const w of words) {
-    const trial = line ? line + " " + w : w;
+  for (const tok of captionTokens(ctx, words, maxW)) {
+    const trial = line + (tok.gap && line ? " " : "") + tok.t;
     if (ctx.measureText(trial).width > maxW && line) {
       lines.push(line);
-      line = w;
+      line = tok.t;
       if (lines.length >= 2) { line = ""; break; }
     } else {
       line = trial;

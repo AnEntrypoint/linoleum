@@ -2524,3 +2524,47 @@ Stop test after R34:
 - S3 Two consecutive quiet rounds: 0 of 2.
 - S4 Ambition measured: MET (M6).
 - S5 Every objection applied or declined with a reason: MET for R34 (the three lists above).
+
+
+M83 (round R35 on fe3777e; the fixes below are uncommitted until the R35 commit)
+
+Verdicts: eight seats in design-panel/R35/. Blocking items from them: the desktop selection buttons unreachable with two scenes selected (Debord F5, Krug F1, Shklovsky F3, Mace F3, Bringhurst F2); the phone scene list 90 px at 390 by 640 (Debord F2); the phone transport under the tab bar with scenes and a draft bar at 390 by 701 (Bringhurst F3); the SRT cue burn-in still unwrapped (Cairo F2); a restore followed by a reload losing the restored scenes (Cairo F3); the phone bulk controls covered at rest (Holmes F4, Krug, Cairo F7, Mace); Aristotle's draft-bar OBJECT. Every item is dispositioned below.
+
+Corrections to M82. (1) M82 measured the draft-bar phone transport on the empty stage only; with scenes present it was covered at 390 by 701 (Bringhurst F3). (2) M82 measured the selection bar by its height and Delete, not by pointer reach: two selected at 1280 by 800, Remove selected and Clear selection could not be clicked (Shklovsky, Mace). (3) M82 said every trim write calls sanitizeSceneExtras; split at the playhead did not (Holmes F3, Cairo F8). (4) M82 said the "option C" text was not in DESIGN-LOG.md. It is at line 2231 and 2244 (the owner's A, B or C choice for the 844 transport and status). Left open for the owner. (5) M82 said Enter in Select mode was not reproduced. It was reproduced (Debord F4).
+
+ADAPT (fixed and measured; design-panel/evidence/R35/):
+- Desktop selection actions unreachable: the selection group is bounded to the pane (flex 0 1 100%) and wraps inside it. All four actions (Enable, Leave, Remove, Clear) are reachable by pointer at 1280 by 800 and 1024 by 768 (fix2.json). The bar is 211 px at 1280 by 800 with two selected, the four actions in two rows; the height is recorded for the next round.
+- Phone scene list 90 px at 390 by 640: the phone scene pane is at least 320 px. At 390 by 640 the list is 190 px with the bulk bar at 61 px; at 390 by 844 the list is 190 px as well (fix.json).
+- Phone transport under the tab bar with scenes and a draft bar (Bringhurst F3, the case M82 missed): the draft bar is one row on phones (text truncates), 87 px to about 53 px with scenes present. Measured with scenes and a bar at 390 by 701, 720, 761 and 844 (bannerscenes2.json): no transport button covered at any of them.
+- Restore then reload losing the restored scenes (Cairo F3): restoreDraft saves the restored scenes at once and the suppression flag is gone. Measured: restore, then reload: the stored draft holds the two restored scenes and the banner returns, so Restore still works (fix.json, restoreThenReload). Before the fix a reload showed neither the banner nor the scenes.
+- SRT cue burn-in unwrapped (Cairo F2): drawCaptionOnCanvas breaks overlong tokens with captionTokens and keeps its two-line cap. Units (probe-r35-srt.js): every case (prose, unspaced, CJK, URL) at 1280 by 720 and 720 by 1280 fits the frame, two lines, with the ellipsis where a long cue is cut, as designed.
+- Enter or Space in Select mode replaced the selection (Debord F4): in Select mode they toggle. Measured: two scenes selected by Enter on two cards, status "2 scenes selected" (fix.json, keyboardSelectMode).
+- Split at the playhead skipped the fade rule (Holmes F3, Cairo F8): both halves call sanitizeSceneExtras. Code (index.html, splitSceneAtPlayhead); not run in a probe.
+- Status static under a draft bar at every phone width (Aristotle F2: the status went to y 940 at 390 by 701): the static rule applies only at 760 px tall or less. At 844 the status is sticky again.
+- Phone selection action row (Holmes, Krug, Mace): the bar is one row at rest and wraps with a selection (161 px with two selected at 390 by 844).
+
+DEFERRED (reason):
+- The phone bulk bar at rest scrolls sideways with no cue (Cairo F4): one scrolling row keeps the bar at 61 px; a two-row bar costs about 100 px of the list. Owner choice.
+- The draft bar takes the lanes' height (Bringhurst F4, F5): at 720 by 800 with scenes the lanes go from 116 px to 11 px while the bar shows, and at 800 by 600 the timeline is 2 px. The bar is temporary and dismissible; owner choice whether it should float.
+- 390 by 640 with a draft bar: the tab bar still covers the transport's bottom row (measured; a shorter phone transport is the owner's call).
+- 800 by 600 with a draft bar: the status line covers the transport's bottom row (short desktop window).
+- Phone caption at the 10 px floor misses the 42 percent cap at 390 by 96 (Debord F7): a 96 px preview frame only.
+- The first phone scene card, the status line below the fold at 390 by 640, and the Trim In/Out fields below the fold at 844 (Shklovsky, Krug): the layout order is the owner's (M67, the transport decisions).
+- The lane fade envelope is not drawn (Shklovsky, carried from R34).
+
+DECLINED (reason):
+- Phone bulk controls under the chrome at rest (Holmes F4, Krug, Cairo F7, Mace; blocking in Holmes): measured at rest and after a 200 px scroll (reach.json, bannerscenes2.json): at 390 by 701, 720, 761 and 844 a 200 px scroll brings every bulk control clear. At 360 by 800 Remove silence needs a further scroll (it sits below the viewport). The sticky chrome overlays scrolled content by design (M67). Owner may revisit the rest position.
+- Aristotle F1 (Fullscreen under the tab bar at 390 by 701 and 720 with a draft bar, empty stage): not reproduced on the empty stage (reach.json emptyBanner: clear at 701, 720, 761 and 360 by 800). The scenes-present case was Bringhurst F3, fixed above.
+- Mace F10, stale R33 evidence PNG: the R33 evidence is a dated record; R34 and R35 evidence supersede it.
+- Mace's probe note (probe-r34-hit4.js hard-codes the scroll key): the harness is outside the repository; the scroll pass is in probe-r35-reach.js.
+
+OVERRULE: none new. The meter-zero OVERRULE from M81 stands.
+
+Verification (on the working tree, served to the probes): boot clean (boot-check.js); caption export unchanged (probe-caption.js: captioned alpha 158 against 0; export 7.95 s); labels probe pass (probe-labels.js); select and Delete at 390 by 844, 390 by 640 and 1280 by 800 (probe-r34-select.js, 4 to 2 each, unchanged); transport hit tests (probe-r34-hit4.js and probe-r35-bannerscenes.js); the SRT units (probe-r35-srt.js).
+
+Stop test after R35:
+- S1 Frontier closed or declined: NOT MET. Owner items: the phone bulk bar form (scroll or two rows), the draft bar's height on short screens, the 390 by 640 and 800 by 600 draft cases, the first-card and Trim fold order, the option A, B or C for 844, the rest position of the chrome.
+- S2 Whole round on disk with no blocking item: NOT MET for R35 (the blocking items above are fixed on this build). R36 must re-judge them.
+- S3 Two consecutive quiet rounds: 0 of 2.
+- S4 Ambition measured: MET (M6).
+- S5 Every objection applied or declined with a reason: MET for R35 (the four lists above).
