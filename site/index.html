@@ -72,7 +72,7 @@
   .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;position:sticky;left:0;z-index:2;background:var(--panel);}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
-  .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
+  .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}.bc-row button:disabled{color:var(--sub);cursor:not-allowed;}
   .bc-ticks{position:relative;height:6px;}
   .bc-tick{position:absolute;top:0;height:6px;min-width:3px;border-radius:2px;}
   .bc-note{font-size:12px;color:var(--sub);white-space:nowrap;}
@@ -117,7 +117,7 @@
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .scene-notes{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 4px;font-size:12px;text-wrap:balance;}
+  .bulk-selected{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;}.bulk-selected>.bulk-count{grid-column:1 / -1;}.bulk-bar .bulk-selected>button{white-space:normal;line-height:1.2;padding:0 1px;font-size:12px;text-wrap:balance;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
@@ -1117,6 +1117,8 @@ function moveSceneBCByOffset(trackId, id, delta) {
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   state.status = `${label} clip ${to + 1} — moved ${delta < 0 ? "up" : "down"} in the overlay order`;
   render();
+  const keepFocus = [delta < 0 ? "up" : "down", delta < 0 ? "down" : "up"].map((d) => document.querySelector(`button[aria-label="Move overlay clip ${to + 1} ${d} on ${label}"]:not([disabled])`)).find(Boolean);
+  if (keepFocus) keepFocus.focus();
 }
 
 function toggleSceneBC(trackId, id) {
@@ -1169,7 +1171,7 @@ function copySceneToTrack(sceneId, trackId) {
   const label = trackId === "B" ? "Overlay 1" : "Overlay 2";
   t.order = t.order.concat([copy.id]);
   const place = orderedScenes().findIndex(s => s.id === sceneId) + 1;
-  state.status = `Copied to ${label} as clip ${t.order.length} (Main scene ${place}); a not-played chip marks it if it does not play`;
+  state.status = `Copied to ${label} as clip ${t.order.length} (Main scene ${place}); its chip reads "not played" if it does not play`;
   render();
 }
 
