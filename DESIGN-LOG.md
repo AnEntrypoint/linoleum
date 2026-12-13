@@ -2392,3 +2392,18 @@ Proof:
 Open: the level meter reads zero from about 0.9 s to 2.0 s of preview playback of scene 1, both in the committed build and in this one. The export has audible sound over the same part, so this is not the gain change. The cause is not established; it is listed for the verification pass.
 
 AGENTS.md: the export gain bullet now describes the scheduled gain instead of "the gain node set to 1"; the import queue bullet is condensed to fit the byte margin.
+
+
+M78 (queue item 3, timeline waveform and autosave drafts)
+
+Built, timeline waveform: each Main segment draws its scene's trim range from the peaks the trim panel already caches (waveformData, filled by ensureSourceWaveforms from Timeline). segmentWaveStyle writes an SVG path (96 columns, peak height) as the segment's background image, in the segment's ink colour at 40 percent. The number stays on top. Overlay lanes are unchanged.
+
+Built, autosave drafts: saveDraftNow stores the projectPayload (http(s) sources only) in localStorage linoleum-draft-v1, 800 ms after the last render, and removes the draft when the project is empty. At startup readDraftOffer offers it in a banner with Restore and Discard; scheduleDraftSave waits for that answer, so an empty start cannot overwrite the draft. Restore and load share applyProjectData (loadProjectFile was split to make room).
+
+Proof (probe-timeline-wave2.js and probe-draft.js, 1280 x 800, same origin):
+- Both Main segments carry a computed background-image after the decode (design-panel/evidence/Q3/timeline-waveform-1280.png).
+- Draft: after a project load the draft holds 2 scenes; reload shows the banner; Restore brings back 2 scenes with the status "Project opened: 2 scenes restored"; a second reload shows the banner again; Discard removes the banner and the stored draft, leaving 0 scenes. No page errors. Note: the page's beforeunload prompt has to be accepted in automation.
+
+Limitation kept on purpose: files added from disk are blob URLs and do not survive a reload, so drafts hold only web-address sources (the banner says so).
+
+AGENTS.md: the duplicated trackVideoEl bullet is removed (mainVideoEl() and trackVideoEl() cover it); the trim waveform bullet now covers the timeline; a draft bullet is added; the file is 29990 bytes.

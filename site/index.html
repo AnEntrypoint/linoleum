@@ -71,6 +71,8 @@
   .selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--panel2);border-bottom:1px solid var(--border);}
   .selection-bar button{min-height:44px;padding:0 10px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .selection-count{font-size:12px;color:var(--accent-ink);font-weight:600;}
+.draft-banner{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);font-size:13px;}
+.draft-banner button{min-height:44px;padding:0 12px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
   .scene-label{font-size:12px;font-weight:600;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
   .pane[data-more="1"] > .scroll-cue{display:block;}
@@ -299,6 +301,7 @@ const state = {
   exportCancelRequested: false,
   playbackSpeed: 1,
   timelineZoom: 1,
+  draftOffer: null,
   selectedIds: [],
   selectAnchor: null,
   clearArmed: false,
@@ -2899,6 +2902,9 @@ async function loadProjectFile(file) {
     render();
     return;
   }
+  applyProjectData(data);
+}
+function applyProjectData(data) {
   let skippedSources = 0;
   const sourceIdMap = {};
   const newSources = [];
@@ -3017,7 +3023,34 @@ function sharedPlayheadPct() {
   return Math.min(100, (playedUpTo / total) * 100);
 }
 
+function ensureSourceWaveforms() {
+  for (const s of enabledOrderedScenes()) {
+    const src = sourceFor(s);
+    if (!src || waveformFailed.has(src.id) || waveformData.has(src.id) || waveformCache.has(src.id)) continue;
+    waveformPeaks(src).then((d) => { if (d) waveformData.set(src.id, d); render(); });
+  }
+}
+function segmentWaveStyle(scene) {
+  const src = sourceFor(scene);
+  const d = src && waveformData.get(src.id);
+  if (!d || !(scene.trimOut > scene.trimIn)) return "";
+  const cols = 96;
+  const len = scene.trimOut - scene.trimIn;
+  let path = "";
+  for (let c = 0; c < cols; c++) {
+    const b0 = Math.floor((scene.trimIn + (c / cols) * len) / d.bucketSec);
+    const b1 = Math.max(b0, Math.ceil((scene.trimIn + ((c + 1) / cols) * len) / d.bucketSec) - 1);
+    let p = 0;
+    for (let b = b0; b <= b1 && b < d.peaks.length; b++) p = Math.max(p, d.peaks[b] || 0);
+    const h = Math.max(0.6, p * 46);
+    path += `M${c + 0.5} ${(50 - h).toFixed(2)}V${(50 + h).toFixed(2)}`;
+  }
+  const ink = scene.isSilence ? "#e6e9ef" : (inkFor(scene) || "#000");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${cols} 100' preserveAspectRatio='none'><path d='${path}' stroke='${ink}' stroke-opacity='0.4' stroke-width='0.6' fill='none'/></svg>`;
+  return `;background-image:url("data:image/svg+xml,${encodeURIComponent(svg)}");background-size:100% 100%;background-repeat:no-repeat`;
+}
 function Timeline() {
+  ensureSourceWaveforms();
   const list = orderedScenes();
   const totalReal = list.reduce((a, s) => a + (s.enabled ? (s.trimOut - s.trimIn) : 0), 0);
   const total = totalReal || 1;
@@ -3030,7 +3063,7 @@ function Timeline() {
           const bg = s.isSilence ? "repeating-linear-gradient(135deg, var(--panel2) 0 6px, rgba(139,147,163,.45) 6px 12px)" : colorFor(s);
           const srcName = (sourceFor(s) || {}).name || "unknown source";
           const segTitle = "Scene " + (list.indexOf(s) + 1) + " · " + srcName + " · " + fmt(s.trimOut - s.trimIn) + (s.isSilence ? " · silence" : "") + " — click to select and scrub";
-          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
+          return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}${segmentWaveStyle(s)}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
       <div class="timeline-labels"><span class="tl-times"><span>0:00</span><span>{fmt(totalReal / 2)}</span><span>{fmt(totalReal)} total</span></span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
@@ -3395,6 +3428,7 @@ function App() {
   return (
     <div class="root">
       {state.busy && <div class="progress-bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(state.progress || 0)} style={`width:${state.progress}%`}></div>}
+      {draftBanner()}
       <header class="topbar">
         <div class="brand"><h1>Linoleum</h1></div>
         <div class="import-bar">
@@ -3543,6 +3577,7 @@ function render() {
   ensureTrimWaveform();
   drawTrimWaveform();
   drawOverlayCanvas();
+  scheduleDraftSave();
   followPlayhead();
   syncScrollCues();
 }
@@ -3762,6 +3797,69 @@ function enqueueImports(items) {
   }
 }
 
+const DRAFT_KEY = "linoleum-draft-v1";
+let draftTimer = null;
+let lastDraftJSON = null;
+function readDraftOffer() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    const p = draft && draft.project;
+    if (!p || p.app !== "linoleum" || p.version !== PROJECT_VERSION || !Array.isArray(p.scenes) || !p.scenes.length) return null;
+    return { savedAt: draft.savedAt, project: p };
+  } catch (e) {
+    return null;
+  }
+}
+function scheduleDraftSave() {
+  if (state.draftOffer || state.exporting) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraftNow, 800);
+}
+function saveDraftNow() {
+  const p = projectPayload().payload;
+  const empty = !p.scenes.length && !p.tracksBC.B.scenes.length && !p.tracksBC.C.scenes.length;
+  try {
+    if (empty) {
+      lastDraftJSON = null;
+      localStorage.removeItem(DRAFT_KEY);
+      return;
+    }
+    const json = JSON.stringify(p);
+    if (json === lastDraftJSON) return;
+    lastDraftJSON = json;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), project: p }));
+  } catch (e) {
+    lastDraftJSON = null;
+  }
+}
+function restoreDraft() {
+  const offer = state.draftOffer;
+  if (!offer || exportEditBlocked()) return;
+  state.draftOffer = null;
+  lastDraftJSON = null;
+  applyProjectData(offer.project);
+  scheduleDraftSave();
+}
+function discardDraft() {
+  state.draftOffer = null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  state.status = "Draft discarded";
+  render();
+}
+function draftBanner() {
+  const offer = state.draftOffer;
+  if (!offer) return null;
+  const when = offer.savedAt ? new Date(offer.savedAt).toLocaleString() : "earlier";
+  return (
+    <div class="draft-banner" role="status">
+      <span>Unsaved draft from {when} with {plural(offer.project.scenes.length, "scene")} from web addresses. Files added from disk are not kept in drafts.</span>
+      <button onclick={restoreDraft}>Restore draft</button>
+      <button onclick={discardDraft}>Discard</button>
+    </div>
+  );
+}
 async function readSharedPayload() {
   if (!new URLSearchParams(location.search).has("share")) return;
   const base = new URL("./", location.href).href;
@@ -3812,6 +3910,7 @@ if ("launchQueue" in window) {
 }
 
 loadPrefs();
+  state.draftOffer = readDraftOffer();
 readSharedPayload();
 render();
 </script>

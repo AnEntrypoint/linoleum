@@ -1,0 +1,29 @@
+{
+  "timeline_waveform": {
+    "segs": [
+      {
+        "bgImage": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3",
+        "width": 285
+      },
+      {
+        "bgImage": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3",
+        "width": 285
+      }
+    ],
+    "errs": []
+  },
+  "autosave_draft": {
+    "keyAfterLoad": 2,
+    "bannerAfterReload": "Unsaved draft from 12/13/2026, 3:43:14 AM with 2 scenes from web addresses. Files added from disk are not kept in drafts.Restore draftDiscard",
+    "cardsBeforeRestore": 0,
+    "cardsAfterRestore": 2,
+    "statusRestore": "Project opened: 2 scenes restored",
+    "bannerAfterRestore": false,
+    "bannerAfterSecondReload": true,
+    "bannerAfterDiscard": false,
+    "keyAfterDiscard": null,
+    "cardsAfterDiscard": 0,
+    "errs": []
+  },
+  "floor": "PASS"
+}
