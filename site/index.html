@@ -67,7 +67,7 @@
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
-  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;}
+  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;position:sticky;left:0;z-index:2;background:var(--panel);}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
   .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
@@ -248,7 +248,10 @@
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
   @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
-@media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
+@media (max-width:719px){.statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}}
+  @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
+  @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
+  @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
 <body>
@@ -281,11 +284,11 @@ const IMPORT_MODES = [
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const FRAME_STEP_SEC = 1 / 30;
 function isKnownPlaybackSpeed(v) { return PLAYBACK_SPEEDS.indexOf(v) >= 0; }
-const TIMELINE_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8];
+const TIMELINE_ZOOMS = [1, 1.5, 2, 3, 4, 6, 8, 12, 16];
 function isKnownTimelineZoom(v) { return TIMELINE_ZOOMS.indexOf(v) >= 0; }
 const LABEL_MAX = 60;
 const GAIN_DB_MIN = -24;
-const GAIN_DB_MAX = 6;
+const GAIN_DB_MAX = 12;
 const FADE_MAX_SEC = 3;
 const CAPTION_MAX_CUES = 5000;
 const CAPTION_MAX_SEC = 604800;
@@ -293,9 +296,12 @@ function clampNum(v, lo, hi, fallback) { return isFinite(v) ? Math.max(lo, Math.
 function sanitizeSceneExtras(sc) {
   const dur = isFinite(sc.trimOut) && isFinite(sc.trimIn) ? Math.max(0, sc.trimOut - sc.trimIn) : 0;
   sc.label = typeof sc.label === "string" ? sc.label.trim().slice(0, LABEL_MAX) : "";
+  sc.caption = typeof sc.caption === "string" ? sc.caption.replace(/\s+/g, " ").trim().slice(0, 120) : "";
   sc.gainDb = Math.round(clampNum(sc.gainDb, GAIN_DB_MIN, GAIN_DB_MAX, 0) * 10) / 10;
-  sc.fadeInSec = Math.min(clampNum(sc.fadeInSec, 0, FADE_MAX_SEC, 0), dur / 2);
-  sc.fadeOutSec = Math.min(clampNum(sc.fadeOutSec, 0, FADE_MAX_SEC, 0), dur / 2);
+  sc.fadeInSec = Math.min(clampNum(sc.fadeInSec != null ? sc.fadeInSec : sc.fadeIn, 0, FADE_MAX_SEC, 0), dur / 2);
+  sc.fadeOutSec = Math.min(clampNum(sc.fadeOutSec != null ? sc.fadeOutSec : sc.fadeOut, 0, FADE_MAX_SEC, 0), dur / 2);
+  delete sc.fadeIn;
+  delete sc.fadeOut;
   return sc;
 }
 function formatGainDb(v) { const n = clampNum(v, GAIN_DB_MIN, GAIN_DB_MAX, 0); return (n > 0 ? "+" : "") + n.toFixed(1) + " dB"; }
@@ -1138,6 +1144,7 @@ function copySceneToTrack(sceneId, trackId) {
     thumb: source.thumb,
     fit: source.fit,
     label: source.label || "",
+    caption: source.caption || "",
     gainDb: source.gainDb || 0,
     fadeInSec: source.fadeInSec || 0,
     fadeOutSec: source.fadeOutSec || 0,
@@ -1284,7 +1291,7 @@ function watchSceneBoundary(videoEl, scene, { onFrame, onBoundary }) {
   const step = () => {
     if (cancelled) return;
     if (videoEl === mainVideoEl()) {
-      applyPreviewAudioFor(scene, videoEl);
+      schedulePreviewGain(scene, videoEl, Math.max(0, Math.min(scene.trimOut - scene.trimIn, videoEl.currentTime - scene.trimIn)));
       const seqOff = sequenceOffsetBefore(scene);
       const within = Math.max(0, Math.min(scene.trimOut - scene.trimIn, videoEl.currentTime - scene.trimIn));
       updateCaptionOverlay(seqOff == null ? null : seqOff + within);
@@ -1307,17 +1314,40 @@ let cancelBoundaryWatch = null;
 let meterCtx = null;
 let meterAnalyser = null;
 let meterSourceVideo = null;
+let meterGain = null;
 let meterRAF = null;
 
 function ensureLevelMeter(mainVideo) {
   if (meterSourceVideo === mainVideo) return;
   if (!meterCtx) meterCtx = new (window.AudioContext || window.webkitAudioContext)();
   const source = meterCtx.createMediaElementSource(mainVideo);
+  meterGain = meterCtx.createGain();
   meterAnalyser = meterCtx.createAnalyser();
   meterAnalyser.fftSize = 256;
-  source.connect(meterAnalyser);
+  source.connect(meterGain);
+  meterGain.connect(meterAnalyser);
   meterAnalyser.connect(meterCtx.destination);
   meterSourceVideo = mainVideo;
+}
+function scheduleSceneGain(param, scene, ctx, startAt, offset) {
+  const len = Math.max(0, scene.trimOut - scene.trimIn);
+  const g = sceneGainFactor(scene);
+  const fi = Math.min(clampNum(scene.fadeInSec, 0, FADE_MAX_SEC, 0), len);
+  const fo = Math.min(clampNum(scene.fadeOutSec, 0, FADE_MAX_SEC, 0), len);
+  const t0 = Math.max(0, Math.min(len, offset || 0));
+  const envAt = (t) => g * (fi > 0 && t < fi ? t / fi : 1) * (fo > 0 && t > len - fo ? Math.max(0, (len - t) / fo) : 1);
+  param.cancelScheduledValues(startAt);
+  param.setValueAtTime(envAt(t0), startAt);
+  if (fi > 0 && t0 < fi) param.linearRampToValueAtTime(g, startAt + (fi - t0));
+  if (fo > 0) {
+    const fadeStart = len - fo;
+    if (t0 < fadeStart) param.setValueAtTime(g, startAt + (fadeStart - t0));
+    param.linearRampToValueAtTime(0, startAt + (len - t0));
+  }
+}
+function schedulePreviewGain(scene, videoEl, offset) {
+  try { ensureLevelMeter(videoEl); } catch (e) { return; }
+  if (meterGain && meterCtx) scheduleSceneGain(meterGain.gain, scene, meterCtx, meterCtx.currentTime, offset);
 }
 
 function startLevelMeterLoop() {
@@ -2105,6 +2135,7 @@ async function exportVideo() {
           const holdLastFrame = () => {
             if (!holding) return;
             drawSceneFrame(ctx, exportVideoEl, scene, canvasW, canvasH);
+            drawSceneCaption(ctx, scene, canvasW, canvasH, 0);
             requestAnimationFrame(holdLastFrame);
           };
           holdLastFrame();
@@ -2121,10 +2152,12 @@ async function exportVideo() {
             const absoluteTime = scene.trimIn + Math.max(0, exportVideoEl.currentTime - scene.trimIn);
             await syncExportTracksBC(absoluteTime, scene.sourceId, exportVideoElBC, connectedElBC, gainNodeBC, audioCtx, ctx, canvasW, canvasH);
             gainNode.gain.value = Math.max(0, sceneAudioFactor(scene, Math.max(0, exportVideoEl.currentTime - scene.trimIn)));
+            let cueLift = 0;
             if (state.showCaptions) {
               const cueNow = captionAt(elapsed + sceneElapsed);
-              if (cueNow) drawCaptionOnCanvas(ctx, cueNow.text, canvasW, canvasH);
+              if (cueNow) { drawCaptionOnCanvas(ctx, cueNow.text, canvasW, canvasH); cueLift = canvasH * 0.13; }
             }
+            drawSceneCaption(ctx, scene, canvasW, canvasH, cueLift);
             const pct = Math.min(99, Math.round(((elapsed + sceneElapsed) / totalDur) * 100));
             if (pct !== state.exportProgress) {
               state.exportProgress = pct;
@@ -2161,6 +2194,15 @@ async function exportVideo() {
     state.exporting = false;
     state.exportProgress = 0;
     state.status = "Error: export stopped — " + exportError.message;
+    render();
+    return;
+  }
+  const recordedBytes = chunks.reduce((a, c) => a + c.size, 0);
+  if (recordedBytes < 1024) {
+    state.exporting = false;
+    state.exportProgress = 0;
+    state.status = "Error: export stopped \u2014 nothing was recorded. This usually means a clip is on a host that does not send CORS headers, so the editor cannot read its video. Add the clip from a file, or from a host that allows it";
+    state.exportCuts = cuts;
     render();
     return;
   }
@@ -2492,6 +2534,33 @@ function labelFieldKeydown(e, id) {
     render();
   }
 }
+function commitSceneCaption(id, text) {
+  if (exportEditBlocked()) { render(); return; }
+  const s = getScene(id);
+  if (!s) { render(); return; }
+  const clean = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+  s.caption = clean;
+  const n = orderedScenes().findIndex(x => x.id === id) + 1;
+  state.status = clean ? "Scene " + n + " caption set: " + clean : "Scene " + n + " caption cleared";
+  render();
+}
+function captionFieldKeydown(e, id) {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.dataset.done = "1";
+    commitSceneCaption(id, e.currentTarget.value);
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.dataset.done = "1";
+    const s = getScene(id);
+    e.currentTarget.value = s && s.caption ? s.caption : "";
+    e.currentTarget.blur();
+    state.status = "Caption edit cancelled";
+    render();
+  }
+}
 function setSceneGain(id, v) {
   if (exportEditBlocked()) return;
   const s = getScene(id);
@@ -2504,7 +2573,7 @@ function setSceneGain(id, v) {
   s.gainDb = Math.round(clampNum(v, GAIN_DB_MIN, GAIN_DB_MAX, 0) * 10) / 10;
   sanitizeSceneExtras(s);
   const n = orderedScenes().findIndex(x => x.id === id) + 1;
-  state.status = "Scene " + n + " gain set to " + formatGainDb(s.gainDb) + " (exports exact; preview clamps above 0 dB)";
+  state.status = "Scene " + n + " gain set to " + formatGainDb(s.gainDb) + " (exports exact; preview uses a gain stage)";
   render();
 }
 function setSceneFade(id, edge, v) {
@@ -2547,6 +2616,7 @@ function setTrimPointFromText(sceneId, edge, text) {
     render();
     return false;
   }
+  if (Math.abs(value - (edge === "in" ? s.trimIn : s.trimOut)) < 0.0005) return true;
   if (edge === "in") s.trimIn = value; else s.trimOut = value;
   const mainVideo = mainVideoEl();
   if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = value;
@@ -3036,9 +3106,10 @@ function remapProjectScenes(list, sourceIdMap) {
       fit: ["cover", "contain", "fill"].indexOf(sc.fit) >= 0 ? sc.fit : "cover",
       isSilence: !!sc.isSilence,
       label: typeof sc.label === "string" ? sc.label : "",
+      caption: typeof sc.caption === "string" ? sc.caption : "",
       gainDb: sc.gainDb,
-      fadeInSec: sc.fadeInSec,
-      fadeOutSec: sc.fadeOutSec,
+      fadeInSec: sc.fadeInSec != null ? sc.fadeInSec : sc.fadeIn,
+      fadeOutSec: sc.fadeOutSec != null ? sc.fadeOutSec : sc.fadeOut,
     }));
   }
   return { scenes: scenes, idMap: idMap, skipped: skipped };
@@ -3288,11 +3359,44 @@ function updateCaptionOverlay(seqTime) {
   if (el.textContent !== text) el.textContent = text;
   el.style.display = text ? "" : "none";
 }
-function applyPreviewAudioFor(scene, videoEl) {
-  if (!scene || !videoEl) return;
-  const src = sourceFor(scene);
-  if (src && videoEl.dataset.loadedSourceId !== String(src.id)) return;
-  videoEl.volume = Math.max(0, Math.min(1, sceneAudioFactor(scene, Math.max(0, videoEl.currentTime - scene.trimIn))));
+function wrapCaptionLines(ctx, text, maxW) {
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const w of words) {
+    const trial = line ? line + " " + w : w;
+    if (ctx.measureText(trial).width > maxW && line) {
+      lines.push(line);
+      line = w;
+      if (lines.length >= 3) { line = ""; break; }
+    } else {
+      line = trial;
+    }
+  }
+  if (line && lines.length < 3) lines.push(line);
+  return lines.length ? lines : [String(text)];
+}
+function drawSceneCaption(ctx, scene, canvasW, canvasH, liftPx) {
+  const text = scene && scene.caption ? String(scene.caption).trim() : "";
+  if (!text || !canvasW || !canvasH) return;
+  ctx.save();
+  const size = Math.max(10, Math.round(canvasH * 0.055));
+  ctx.font = "600 " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const padX = Math.round(size * 0.6);
+  const padY = Math.round(size * 0.35);
+  const lines = wrapCaptionLines(ctx, text, canvasW * 0.86 - padX * 2);
+  const lineH = Math.round(size * 1.3);
+  const boxW = Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + padX * 2;
+  const boxH = lines.length * lineH + padY * 2;
+  const x = (canvasW - boxW) / 2;
+  const y = canvasH - boxH - Math.round(canvasH * 0.06) - Math.round(liftPx || 0);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
+  ctx.fillRect(x, y, boxW, boxH);
+  ctx.fillStyle = "#ffffff";
+  lines.forEach((l, i) => ctx.fillText(l, canvasW / 2, y + padY + lineH * (i + 0.5)));
+  ctx.restore();
 }
 function drawCaptionOnCanvas(ctx, text, canvasW, canvasH) {
   if (!text) return;
@@ -3675,6 +3779,11 @@ function TrimPanel() {
           </label>
         </div>
         <div class="field">
+          <label>Caption text
+            <input id={"sceneCaption-" + scene.id} class="trim-input" type="text" maxlength={String(120)} placeholder="Text drawn over the picture" autocomplete="off" aria-label={"Caption text for scene " + place + " — drawn over the picture in preview and exports"} title="Lower-third text drawn over this scene in preview and exports. Press Enter to save" value={scene.caption || ""} onkeydown={(e) => captionFieldKeydown(e, scene.id)} onblur={(e) => { if (e.currentTarget.dataset.done) { delete e.currentTarget.dataset.done; return; } commitSceneCaption(scene.id, e.currentTarget.value); }} />
+          </label>
+        </div>
+        <div class="field">
           <label>Audio waveform</label>
           <canvas id="trimWave" class="trim-wave" width="600" height="44" role="img" aria-label={`Audio waveform for scene ${place} — bright inside the trim, dim outside`} title="Audio peaks for this source from the scene start to the scene end; bright inside the trim, dim outside it"></canvas>
         </div>
@@ -3724,7 +3833,7 @@ function TrimPanel() {
         <div class="field">
           <label>Scene audio gain</label>
           <div class="audio-row">
-            <input type="range" min={String(GAIN_DB_MIN)} max={String(GAIN_DB_MAX)} step="0.5" value={String(scene.gainDb || 0)} aria-label={"Audio gain for scene " + place + " in decibels"} title="Clip gain for this scene. 0 dB is the untouched source level; exports use the exact gain, preview volume clamps above 0 dB" onchange={(e) => setSceneGain(scene.id, parseFloat(e.currentTarget.value))} />
+            <input type="range" min={String(GAIN_DB_MIN)} max={String(GAIN_DB_MAX)} step="0.5" value={String(scene.gainDb || 0)} aria-label={"Audio gain for scene " + place + " in decibels"} title="Clip gain for this scene. 0 dB is the untouched source level; exports and the preview gain stage use the exact gain" onchange={(e) => setSceneGain(scene.id, parseFloat(e.currentTarget.value))} />
             <span class="val audio-val">{formatGainDb(scene.gainDb || 0)}</span>
           </div>
           <div class="audio-hint">Applies to Main audio in preview and export. Overlay clips stay silent.</div>
@@ -4028,8 +4137,6 @@ function render() {
   ensureLaneWaveforms();
   drawLaneWaveforms();
   drawOverlayCanvas();
-  const activeScene = getScene(state.activeSceneId);
-  if (mv1 && activeScene) applyPreviewAudioFor(activeScene, mv1);
   updateCaptionOverlay(state.scenes.length ? (state.isPlaying ? currentSequenceTimeOnA() : sequenceTimeNow().now) : null);
   syncScrollCues();
 }
@@ -4064,6 +4171,15 @@ function drawOverlayCanvas() {
     const scene = orderedScenesBC(trackId).find(s => s.enabled && String(s.sourceId) === shownSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
     if (!scene) continue;
     drawSceneFrame(ctx, v, scene, canvas.width, canvas.height, false);
+  }
+  const shownScene = orderedScenes().find(s => s.enabled && String(s.sourceId) === shownSourceId && absoluteTime >= s.trimIn && absoluteTime < s.trimOut);
+  if (shownScene && shownScene.caption) {
+    let lift = 0;
+    if (state.showCaptions) {
+      const off0 = sequenceOffsetBefore(shownScene);
+      if (off0 != null && captionAt(off0 + Math.max(0, Math.min(shownScene.trimOut - shownScene.trimIn, absoluteTime - shownScene.trimIn)))) lift = canvas.height * 0.13;
+    }
+    drawSceneCaption(ctx, shownScene, canvas.width, canvas.height, lift);
   }
 }
 
