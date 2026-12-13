@@ -1,0 +1,8 @@
+{
+  "probe": "probe-select.js, 1280x800, real Ctrl and Shift clicks through Puppeteer",
+  "result": "{\"cards0\":4,\"barAfterPlain\":null,\"barAfterCtrl\":\"2 selected\",\"selectedCards\":2,\"disabledAfterLeaveOut\":2,\"statusAfterLeaveOut\":\"2 scenes left out of the sequence — Undo (Ctrl+Z) restores them\",\"disabledAfterUndo\":0,\"cardsAfterRemove\":2,\"cardsAfterUndo\":4,\"barAfterShift\":\"4 selected\",\"errs\":[]}",
+  "zoomAndFloor": {
+    "zoomProbeOk": true,
+    "floor": "PASS"
+  }
+}

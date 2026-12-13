@@ -64,9 +64,13 @@
   .pane-lanes{position:relative;padding:0;border-top:1px solid var(--border);overflow:hidden;}
   .lanes-scroll{position:relative;flex:1 1 auto;min-height:0;overflow:auto;}
   .lanes-stage{position:relative;box-sizing:border-box;min-width:100%;padding:6px 12px;}
-  .zoom-tools{display:inline-flex;align-items:center;gap:6px;margin-left:auto;position:sticky;right:0;background:var(--panel);}
+  .zoom-tools{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding-left:12px;position:sticky;right:0;background:var(--panel);}
   .zoom-tools button{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
   .zoom-tools button:disabled{color:var(--sub);cursor:not-allowed;}
+  .scene-card.selected{box-shadow:inset 0 0 0 2px var(--accent-ink);}
+  .selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--panel2);border-bottom:1px solid var(--border);}
+  .selection-bar button{min-height:44px;padding:0 10px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+  .selection-count{font-size:12px;color:var(--accent-ink);font-weight:600;}
   .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
@@ -88,7 +92,8 @@
   .timeline .seg.disabled{opacity:.25;}
   .timeline .seg > span, .seg-bc > span{display:block;padding:0 5px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85);white-space:nowrap;overflow:hidden;line-height:36px;}
 .pane-lanes .shared-playhead{top:6px;bottom:6px;}
-.timeline-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);}
+.timeline-labels{display:flex;align-items:center;font-size:12px;color:var(--sub);}
+.tl-times{display:flex;justify-content:space-between;flex:1;min-width:0;}
   .timeline-labels span:first-child{padding-left:4px;}
   .timeline-bc{position:relative;height:44px;background:var(--panel2);border-radius:4px;flex:0 0 44px;}
   .shared-playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;}
@@ -293,6 +298,8 @@ const state = {
   exportCancelRequested: false,
   playbackSpeed: 1,
   timelineZoom: 1,
+  selectedIds: [],
+  selectAnchor: null,
   clearArmed: false,
   clearArmedAt: 0,
   dragOverBC: null,
@@ -1153,6 +1160,58 @@ function syncTracksBC(sequenceTimeOnA) {
       if (videoEl.paused) videoEl.play().catch(() => {});
     });
   }
+}
+
+function sceneCardClick(e, id) {
+  const list = orderedScenes();
+  if (e.shiftKey && state.selectAnchor != null) {
+    const a = list.findIndex(s => s.id === state.selectAnchor);
+    const b = list.findIndex(s => s.id === id);
+    if (a >= 0 && b >= 0) {
+      const lo = Math.min(a, b);
+      const hi = Math.max(a, b);
+      state.selectedIds = list.slice(lo, hi + 1).map(s => s.id);
+      selectScene(id);
+      return;
+    }
+  }
+  if (e.ctrlKey || e.metaKey) {
+    const base = state.selectedIds.length ? state.selectedIds : (state.activeSceneId != null ? [state.activeSceneId] : []);
+    state.selectedIds = base.includes(id) ? base.filter(x => x !== id) : [...base, id];
+    state.selectAnchor = id;
+    selectScene(id);
+    return;
+  }
+  state.selectedIds = [];
+  state.selectAnchor = id;
+  selectScene(id);
+}
+
+function selectedScenes() {
+  const ids = new Set(state.selectedIds);
+  return orderedScenes().filter(s => ids.has(s.id));
+}
+
+function setSelectedEnabled(enabled) {
+  if (exportEditBlocked()) return;
+  const list = selectedScenes();
+  if (!list.length) return;
+  for (const s of list) s.enabled = enabled;
+  state.status = plural(list.length, "scene") + (enabled ? " put back in the sequence" : " left out of the sequence") + " — Undo (Ctrl+Z) restores " + (enabled ? "the old state" : "them");
+  render();
+}
+
+function removeSelectedScenes() {
+  const ids = state.selectedIds.slice();
+  state.selectedIds = [];
+  state.selectAnchor = null;
+  removeScenesWhere(s => ids.includes(s.id), "selected");
+}
+
+function clearSceneSelection() {
+  state.selectedIds = [];
+  state.selectAnchor = null;
+  render();
 }
 
 function selectScene(id) {
@@ -2795,7 +2854,7 @@ function SceneCard(scene, index) {
   const src = sourceFor(scene);
   return (
     <div
-      class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""} ${state.dragOverId === scene.id && state.dragId !== scene.id ? "dragover" : ""}`}
+      class={`scene-card ${isActive ? "active" : ""} ${!scene.enabled ? "disabled" : ""} ${scene.isSilence ? "silence" : ""} ${state.dragId === scene.id ? "dragging" : ""} ${state.selectedIds.includes(scene.id) ? "selected" : ""} ${state.dragOverId === scene.id && state.dragId !== scene.id ? "dragover" : ""}`}
       title={scene.isSilence ? "Silence: the voice detector scored no speech here" : ""}
       draggable="true"
       tabindex="0"
@@ -2803,7 +2862,7 @@ function SceneCard(scene, index) {
       aria-current={isActive ? "true" : "false"}
       onkeydown={(e) => sceneCardKeydown(e, scene.id)}
       style={`border-left:4px solid ${colorFor(scene)}`}
-      onclick={() => selectScene(scene.id)}
+      onclick={(e) => sceneCardClick(e, scene.id)}
       ondragstart={(e) => { state.dragId = scene.id; state.dragOverId = null; state.dragOverBC = null; e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(scene.id)); } catch (err) {} render(); }}
       ondragend={() => { state.dragId = null; state.dragOverId = null; state.dragOverBC = null; render(); }}
       ondragover={(e) => { e.preventDefault(); if (state.dragOverId !== scene.id) { state.dragOverId = scene.id; render(); } }}
@@ -2872,10 +2931,7 @@ function Timeline() {
           return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
-      <div class="timeline-labels">
-        <span>0:00</span>
-        <span>{fmt(totalReal / 2)}</span>
-        <span>{fmt(totalReal)} total</span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
+      <div class="timeline-labels"><span class="tl-times"><span>0:00</span><span>{fmt(totalReal / 2)}</span><span>{fmt(totalReal)} total</span></span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
       </div>
     </div>
   );
@@ -3274,6 +3330,16 @@ function App() {
           </div>
           {list.length > 0 && (
             <div class="bulk-bar" role="group" aria-label="Bulk scene actions">
+              {selectedScenes().length ? (
+              <div class="selection-bar" role="group" aria-label="Selected scenes">
+                <span class="selection-count">{selectedScenes().length} selected</span>
+                <button title="Leave the selected scenes out of the sequence" onclick={() => setSelectedEnabled(false)}>Leave out</button>
+                <button title="Put the selected scenes back in the sequence" onclick={() => setSelectedEnabled(true)}>Put back</button>
+                <button title="Remove the selected scenes (Undo restores them)" onclick={removeSelectedScenes}>Remove</button>
+                <button title="Clear the selection" onclick={clearSceneSelection}>Clear</button>
+              </div>
+              ) : null}
+
               <button disabled={!list.some(s => !s.enabled)} title="Put every scene back in the sequence" onclick={() => setAllScenesEnabled(true)}>Enable all</button>
               <button disabled={!enabledCount} title="Leave every scene out of the sequence" onclick={() => setAllScenesEnabled(false)}>Leave all out</button>
               <button disabled={!list.some(s => s.isSilence)} title="Remove silence scenes from the stack (Undo restores them)" onclick={() => removeScenesWhere(s => s.isSilence, "silence scenes")}>Remove silence</button>

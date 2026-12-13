@@ -2330,3 +2330,22 @@ Proof (probe-zoom.js, 1280 x 800, Chromium, one overlay clip):
 - No page errors.
 
 Phone: the Main label row is taller with the 44 px buttons, so the phone Tracks view moves the Overlay 1 label from 789 to 816 (probe-tracks.js, 390 x 844). Those labels were already below the tab bar at rest (M63 Krug F4, deferred to the owner's layout decision). The floor is PASS.
+
+
+M70 (queue item 3, multi-select, and the Main label row fix)
+
+Built: Ctrl or Cmd click adds or removes a scene from the selection (the active scene starts it); Shift click selects the range from the last anchor; a plain click clears the selection. The selection bar in the scenes pane shows "N selected" with Leave out, Put back, Remove and Clear. Leave out and Remove use setSelectedEnabled and removeScenesWhere, so each is one undoable step. The selected card has an accent outline. Selection is view state and is not in the undo history.
+
+Proof (probe-select.js, 1280 x 800, real modifier clicks):
+- Plain click: no selection bar.
+- Ctrl click on scene 3 after scene 1: "2 selected", 2 cards outlined.
+- Leave out: 2 scenes disabled, status "2 scenes left out of the sequence — Undo (Ctrl+Z) restores them"; Ctrl+Z: 0 disabled.
+- Remove: 2 cards left; Ctrl+Z: 4 cards.
+- Shift click from scene 1 to scene 4: "4 selected".
+- No page errors. Render: design-panel/evidence/Q3/multi-select-1280.png.
+
+Corrections on the way:
+- The first selection bar sat between two JSX siblings inside the bulk bar's parenthesised block, which does not parse; the app did not boot. It now sits inside the bulk bar as its first child.
+- The Main label row packed its three time labels together once the zoom buttons joined the row. The three times are now one spaced group, and the zoom buttons come after them with a 12 px gap.
+
+The floor is PASS and the zoom probe still passes (M69).
