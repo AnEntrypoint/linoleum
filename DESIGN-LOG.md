@@ -2378,3 +2378,17 @@ Proof:
 - Floor PASS.
 
 Not proved: the caption over a phone-sized preview; the caption is sized from the canvas height, so the proportions match between preview and export, but the phone layout was not measured for it.
+
+
+M77 (queue item 3, per-scene gain and fades)
+
+Built: each scene has a gain (-24 to +12 dB, a range in the trim panel) and a fade in and a fade out (0 to 3 s, number fields). scheduleSceneGain writes the envelope onto a gain node with scheduled ramps from the scene's start offset, so a scene starting mid-way gets the right level. exportVideo schedules it on the export gain node at each scene start (this replaces the gain of 1). preview adds a gain stage (meterGain) between the element and the analyser; playCurrentSegment and previewClip schedule it. Projects keep gainDb, fadeIn and fadeOut and clean them on load. Changes commit on change, so each is one undo step.
+
+Proof:
+- Export, two runs of the same two-scene project, measured with ffmpeg volumedetect: scene 1 at 1.5 to 2.5 s moved by -12.0 dB (defaults vs -12 dB), scene 2 at 5.5 to 6.5 s by 0.0 dB. The fade in (0 to 0.3 s) is 27 dB lower, and the fade out falls off from 3.0 s to 4.0 s by 12.9, 15.7 and 19 dB at 3.0, 3.25 and 3.5 s, which fits the scheduled ramp on top of the -12 dB offset.
+- Preview, through the level meter's bar width (unclipped): -24 dB peak 30 px, -12 dB peak 114 px, ratio 3.8 (an ideal 12 dB step gives 4.0).
+- Trim panel screenshot with the gain and fade fields: design-panel/evidence/Q3/scene-gain-trim.png. Floor PASS.
+
+Open: the level meter reads zero from about 0.9 s to 2.0 s of preview playback of scene 1, both in the committed build and in this one. The export has audible sound over the same part, so this is not the gain change. The cause is not established; it is listed for the verification pass.
+
+AGENTS.md: the export gain bullet now describes the scheduled gain instead of "the gain node set to 1"; the import queue bullet is condensed to fit the byte margin.

@@ -1283,15 +1283,60 @@ let cancelBoundaryWatch = null;
 let meterCtx = null;
 let meterAnalyser = null;
 let meterSourceVideo = null;
+let meterGain = null;
 let meterRAF = null;
 
+function clampLevel(v, lo, hi, dflt) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+}
+function fmtDb(v) {
+  return (v > 0 ? "+" : "") + v + " dB";
+}
+function sceneGainLinear(scene) {
+  return Math.pow(10, (scene.gainDb || 0) / 20);
+}
+function scheduleSceneGain(param, scene, ctx, startAt, offset = 0) {
+  const len = scene.trimOut - scene.trimIn;
+  const g = sceneGainLinear(scene);
+  const fi = Math.min(scene.fadeIn || 0, len);
+  const fo = Math.min(scene.fadeOut || 0, len);
+  const t0 = Math.max(0, Math.min(len, offset));
+  const envAt = (t) => g * (fi > 0 && t < fi ? t / fi : 1) * (fo > 0 && t > len - fo ? Math.max(0, (len - t) / fo) : 1);
+  param.cancelScheduledValues(startAt);
+  param.setValueAtTime(envAt(t0), startAt);
+  if (fi > 0 && t0 < fi) param.linearRampToValueAtTime(g, startAt + (fi - t0));
+  if (fo > 0) {
+    const fadeStart = len - fo;
+    if (t0 < fadeStart) param.setValueAtTime(g, startAt + (fadeStart - t0));
+    param.linearRampToValueAtTime(0, startAt + (len - t0));
+  }
+}
+function schedulePreviewGain(scene, mainVideo, offset) {
+  try { ensureLevelMeter(mainVideo); } catch (e) { return; }
+  if (meterGain && meterCtx) scheduleSceneGain(meterGain.gain, scene, meterCtx, meterCtx.currentTime, offset);
+}
+function setSceneAudio(id, key, value) {
+  const scene = state.scenes.find(s => s.id === id);
+  if (!scene) return;
+  const limits = key === "gainDb" ? [-24, 12, 0] : [0, 3, 0];
+  const next = clampLevel(Math.round(Number(value) * 2) / 2, limits[0], limits[1], limits[2]);
+  if ((scene[key] || 0) === next) return;
+  scene[key] = next;
+  const place = orderedScenes().findIndex(s => s.id === id) + 1;
+  const what = key === "gainDb" ? "gain" : key === "fadeIn" ? "fade in" : "fade out";
+  state.status = `Scene ${place} ${what} ${key === "gainDb" ? fmtDb(next) : next.toFixed(1) + " s"}`;
+  render();
+}
 function ensureLevelMeter(mainVideo) {
   if (meterSourceVideo === mainVideo) return;
   if (!meterCtx) meterCtx = new (window.AudioContext || window.webkitAudioContext)();
   const source = meterCtx.createMediaElementSource(mainVideo);
+  meterGain = meterCtx.createGain();
   meterAnalyser = meterCtx.createAnalyser();
   meterAnalyser.fftSize = 256;
-  source.connect(meterAnalyser);
+  source.connect(meterGain);
+  meterGain.connect(meterAnalyser);
   meterAnalyser.connect(meterCtx.destination);
   meterSourceVideo = mainVideo;
 }
@@ -1362,6 +1407,7 @@ async function playCurrentSegment(startTime = null) {
     if (state.isPlaying) stopPlayback();
   });
   if (!state.isPlaying) return;
+  schedulePreviewGain(scene, mainVideo, target - scene.trimIn);
   render();
 
   if (cancelBoundaryWatch) cancelBoundaryWatch();
@@ -2042,7 +2088,7 @@ async function exportVideo() {
         sourceNode.connect(gainNode);
         connectedEl = exportVideoEl;
       }
-      gainNode.gain.value = 1;
+      scheduleSceneGain(gainNode.gain, scene, audioCtx, audioCtx.currentTime, 0);
 
       exportVideoEl.currentTime = scene.trimIn;
       await new Promise((resolve) => { exportVideoEl.onseeked = resolve; });
@@ -2581,6 +2627,7 @@ async function previewClip(sceneId) {
     return;
   }
   if (state.activeSceneId !== sceneId) { v.pause(); return; }
+  schedulePreviewGain(scene, v, 0);
   state.clipPreviewSceneId = sceneId;
   cancelClipPreviewFn = watchSceneBoundary(v, scene, {
     onBoundary: () => {
@@ -2763,6 +2810,9 @@ function remapProjectScenes(list, sourceIdMap) {
       isSilence: !!sc.isSilence,
       label: typeof sc.label === "string" ? sc.label.replace(/\s+/g, " ").trim().slice(0, 40) : "",
       caption: typeof sc.caption === "string" ? sc.caption.replace(/\s+/g, " ").trim().slice(0, 120) : "",
+      gainDb: clampLevel(sc.gainDb, -24, 12, 0),
+      fadeIn: clampLevel(sc.fadeIn, 0, 3, 0),
+      fadeOut: clampLevel(sc.fadeOut, 0, 3, 0),
     });
   }
   return { scenes: scenes, idMap: idMap, skipped: skipped };
@@ -3166,6 +3216,22 @@ function TrimPanel() {
         <div class="field">
           <label>Caption
             <input id={"sceneCaption-" + scene.id} class="trim-input" type="text" maxlength="120" autocomplete="off" placeholder="Text drawn over the picture" aria-label={"Caption for scene " + place} title="Drawn over the lower part of the picture in preview and export. Press Enter or leave the field to save." value={scene.caption || ""} onchange={(e) => setSceneText(scene.id, "caption", e.target.value, 120, "caption")} />
+          </label>
+        </div>
+        <div class="field">
+          <label>Gain
+            <input id={"sceneGain-" + scene.id} type="range" min="-24" max="12" step="1" value={scene.gainDb || 0} aria-label={"Gain for scene " + place + ", decibels"} title="Gain for this scene's sound, from -24 to +12 dB. Applies to preview and export." onchange={(e) => setSceneAudio(scene.id, "gainDb", e.target.value)} />
+            <span class="level-val">{fmtDb(scene.gainDb || 0)}</span>
+          </label>
+        </div>
+        <div class="field">
+          <label>Fade in (seconds)
+            <input id={"sceneFadeIn-" + scene.id} class="trim-input" type="number" min="0" max="3" step="0.5" value={scene.fadeIn || 0} aria-label={"Fade in for scene " + place + ", seconds"} title="Fade in from silence at the start of this scene, up to 3 seconds" onchange={(e) => setSceneAudio(scene.id, "fadeIn", e.target.value)} />
+          </label>
+        </div>
+        <div class="field">
+          <label>Fade out (seconds)
+            <input id={"sceneFadeOut-" + scene.id} class="trim-input" type="number" min="0" max="3" step="0.5" value={scene.fadeOut || 0} aria-label={"Fade out for scene " + place + ", seconds"} title="Fade out to silence at the end of this scene, up to 3 seconds" onchange={(e) => setSceneAudio(scene.id, "fadeOut", e.target.value)} />
           </label>
         </div>
         <div class="field">

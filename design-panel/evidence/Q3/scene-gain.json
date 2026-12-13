@@ -1,0 +1,60 @@
+{
+  "export_levels_mean_dB": {
+    "note": "ffmpeg volumedetect on two exports of the same two-scene project; A = defaults, B = scene 1 at -12 dB with 1 s fade in and 1 s fade out",
+    "mid_scene1_1_5s": {
+      "A": -22.5,
+      "B": -34.5,
+      "delta": -12
+    },
+    "scene2_5_5s": {
+      "A": -15.5,
+      "B": -15.5,
+      "delta": 0
+    },
+    "fade_in_0_0_3s": {
+      "A": -11.8,
+      "B": -38.8
+    },
+    "fade_out_grid": {
+      "at_s": [
+        2,
+        2.5,
+        2.75,
+        3,
+        3.25,
+        3.5,
+        3.6,
+        3.75
+      ],
+      "A": [
+        -91,
+        -11.7,
+        -11.7,
+        -11.7,
+        -11.6,
+        -21.5,
+        -91,
+        -91
+      ],
+      "B": [
+        -91,
+        -23.7,
+        -23.7,
+        -24.6,
+        -27.3,
+        -40.5,
+        -91,
+        -91
+      ]
+    }
+  },
+  "preview_meter_peak_px": {
+    "note": "level meter bar width sampled over 2.5 s of playback; unclipped runs",
+    "minus24dB_peak": 30,
+    "minus12dB_peak": 114,
+    "ratio": 3.8,
+    "ideal_ratio_12dB": 3.98
+  },
+  "open_observation": "The level meter reads zero from about 0.9 s to 2.0 s of preview playback of scene 1 in both the committed build and this build; not caused by the gain change; cause not established.",
+  "floor": "PASS"
+}
