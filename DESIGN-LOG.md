@@ -2349,3 +2349,18 @@ Corrections on the way:
 - The Main label row packed its three time labels together once the zoom buttons joined the row. The three times are now one spaced group, and the zoom buttons come after them with a 12 px gap.
 
 The floor is PASS and the zoom probe still passes (M69).
+
+
+M75 (queue item 3, scene labels)
+
+Built: a Scene label field at the top of the trim panel (40 characters, whitespace collapsed) that commits on change, so the field keeps focus while typing. The label shows on the card above "Scene N", is part of the card's aria-label and the scene filter, and is saved in projects. remapProjectScenes cleans it on load (non-strings become ""). Labels are not drawn in preview or export. Undo and redo carry them through the normal snapshot path.
+
+Proof (probe-labels.js, 1280 x 800, real clicks, keyboard):
+- Loading a project with "  Opening   shot  " shows "Opening shot" (cleaned).
+- Editing scene 2 to "Intro line" and pressing Tab: both labels shown, status "Scene 2 labelled \"Intro line\"", the field keeps its value.
+- Ctrl+Z after blur removes "Intro line"; Ctrl+Y restores it.
+- The filter "intro" leaves one card.
+- Save project writes labels ["Opening shot", "Intro line"].
+- Screen: design-panel/evidence/Q3/scene-labels-1280.png. Floor PASS.
+
+The first run of the probe failed only in the probe: the filter input's placeholder is "Filter scenes…" (with the ellipsis character). The undo step was ignored while focus sat in the next input; Ctrl+Z is ignored in inputs by design, so the probe now blurs the field first.

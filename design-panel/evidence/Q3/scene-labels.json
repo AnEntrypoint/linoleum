@@ -1,0 +1,32 @@
+{
+  "probe": "probe-labels.js, 1280x800, project with two scenes, real clicks, Ctrl+Z and Ctrl+Y",
+  "result": {
+    "afterLoad": [
+      "Opening shot"
+    ],
+    "cards": 2,
+    "afterEdit": [
+      "Opening shot",
+      "Intro line"
+    ],
+    "statusEdit": "Scene 2 labelled \"Intro line\"",
+    "inputValueAfter": "Intro line",
+    "afterUndo": [
+      "Opening shot"
+    ],
+    "afterRedo": [
+      "Opening shot",
+      "Intro line"
+    ],
+    "filterCards": 1,
+    "savedFiles": [
+      "linoleum-project.json"
+    ],
+    "savedLabels": [
+      "Opening shot",
+      "Intro line"
+    ],
+    "errs": []
+  },
+  "floor": "PASS"
+}

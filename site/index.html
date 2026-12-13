@@ -71,6 +71,7 @@
   .selection-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;background:var(--panel2);border-bottom:1px solid var(--border);}
   .selection-bar button{min-height:44px;padding:0 10px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .selection-count{font-size:12px;color:var(--accent-ink);font-weight:600;}
+  .scene-label{font-size:12px;font-weight:600;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
@@ -2617,11 +2618,22 @@ function removeScenesWhere(predicate, label) {
   state.status = plural(removed.length, "scene") + " (" + label + ") removed — Undo (Ctrl+Z) restores them";
   render();
 }
+function setSceneLabel(id, text) {
+  const scene = state.scenes.find(s => s.id === id);
+  if (!scene) return;
+  const clean = String(text == null ? "" : text).replace(/\s+/g, " ").trim().slice(0, 40);
+  if ((scene.label || "") === clean) return;
+  scene.label = clean;
+  const place = orderedScenes().findIndex(s => s.id === id) + 1;
+  state.status = clean ? `Scene ${place} labelled "${clean}"` : `Scene ${place} label removed`;
+  render();
+}
+
 function sceneMatchesFilter(scene, index) {
   const q = String(state.sceneFilter || "").trim().toLowerCase();
   if (!q) return true;
   const src = sourceFor(scene);
-  const hay = ("scene " + (index + 1) + " " + (src ? src.name : "") + " " + (scene.isSilence ? "silence" : "speech") + " " + (scene.enabled ? "enabled" : "left out")).toLowerCase();
+  const hay = ("scene " + (index + 1) + " " + (scene.label || "") + " " + (src ? src.name : "") + " " + (scene.isSilence ? "silence" : "speech") + " " + (scene.enabled ? "enabled" : "left out")).toLowerCase();
   return q.split(/[ ]+/).every(part => hay.includes(part));
 }
 function sceneCardKeydown(e, id) {
@@ -2712,6 +2724,7 @@ function remapProjectScenes(list, sourceIdMap) {
       thumb: thumb,
       fit: ["cover", "contain", "fill"].indexOf(sc.fit) >= 0 ? sc.fit : "cover",
       isSilence: !!sc.isSilence,
+      label: typeof sc.label === "string" ? sc.label.replace(/\s+/g, " ").trim().slice(0, 40) : "",
     });
   }
   return { scenes: scenes, idMap: idMap, skipped: skipped };
@@ -2858,7 +2871,7 @@ function SceneCard(scene, index) {
       title={scene.isSilence ? "Silence: the voice detector scored no speech here" : ""}
       draggable="true"
       tabindex="0"
-      aria-label={`Scene ${index + 1}${src ? ", " + src.name : ""}, ${fmt(dur)}${scene.isSilence ? ", silence" : ""}${scene.enabled ? "" : ", left out"}${isActive ? ", active" : ""} — press Enter to select`}
+      aria-label={`Scene ${index + 1}${scene.label ? ", " + scene.label : ""}${src ? ", " + src.name : ""}, ${fmt(dur)}${scene.isSilence ? ", silence" : ""}${scene.enabled ? "" : ", left out"}${isActive ? ", active" : ""} — press Enter to select`}
       aria-current={isActive ? "true" : "false"}
       onkeydown={(e) => sceneCardKeydown(e, scene.id)}
       style={`border-left:4px solid ${colorFor(scene)}`}
@@ -2871,6 +2884,7 @@ function SceneCard(scene, index) {
     >
       <div class="thumb" aria-hidden="true" style={scene.thumb ? `background-image:url(${scene.thumb})` : ""}></div>
       <div class="meta">
+        {scene.label && <div class="scene-label" title={scene.label}>{scene.label}</div>}
         <div class="idx">Scene {index + 1}{state.sources.length > 1 && src ? ` · ${src.name}` : ""}{scene.isSilence ? " · silence" : ""}</div>
         <div class="dur">{fmt(dur)}</div>
         {cutNote(scene)}
@@ -3106,6 +3120,11 @@ function TrimPanel() {
     <div class="trim-panel">
       <div class="trim-header">{`Trim · Scene ${place} of ${total}`}</div>
       <div class="trim-body">
+        <div class="field">
+          <label>Scene label
+            <input id={"sceneLabel-" + scene.id} class="trim-input" type="text" maxlength="40" autocomplete="off" placeholder="Name this scene" aria-label={"Label for scene " + place} title="Shown on the scene card. Press Enter or leave the field to save." value={scene.label || ""} onchange={(e) => setSceneLabel(scene.id, e.target.value)} />
+          </label>
+        </div>
         <div class="field">
           <label>In point
             <input id={"trimIn-" + scene.id} class="trim-input" type="text" inputmode="decimal" autocomplete="off" aria-label={"In point for scene " + place + " — seconds like 12.5 or minutes like 1:02.5"} title="Type seconds (12.5) or m:ss.s (1:02.5), then press Enter" value={fmt(scene.trimIn)} onkeydown={(e) => commitTrimKeydown(e, scene.id, "in")} onblur={(e) => { if (e.currentTarget.dataset.committed) { delete e.currentTarget.dataset.committed; return; } commitTrimInput(e, scene.id, "in"); }} />
