@@ -1,0 +1,41 @@
+{
+  "phone390x844": {
+    "before": 4,
+    "errors": [],
+    "selectBtnBefore": "false",
+    "selectBtnOn": "true",
+    "selectedText": null,
+    "bulkBarH": 161,
+    "paneH": 254,
+    "afterDelete": 2,
+    "statusAfterDelete": "2 scenes (selected scenes) removed — Undo (Ctrl+Z) restores them",
+    "zoomReadout": null,
+    "errorsEnd": []
+  },
+  "phone390x640": {
+    "before": 4,
+    "errors": [],
+    "selectBtnBefore": "false",
+    "selectBtnOn": "true",
+    "selectedText": null,
+    "bulkBarH": 161,
+    "paneH": 254,
+    "afterDelete": 2,
+    "statusAfterDelete": "2 scenes (selected scenes) removed — Undo (Ctrl+Z) restores them",
+    "zoomReadout": null,
+    "errorsEnd": []
+  },
+  "desktop1280x800": {
+    "before": 4,
+    "errors": [],
+    "selectBtnBefore": "false",
+    "selectBtnOn": "true",
+    "selectedText": null,
+    "bulkBarH": 111,
+    "paneH": 254,
+    "afterDelete": 2,
+    "statusAfterDelete": "2 scenes (selected scenes) removed — Undo (Ctrl+Z) restores them",
+    "zoomReadout": null,
+    "errorsEnd": []
+  }
+}

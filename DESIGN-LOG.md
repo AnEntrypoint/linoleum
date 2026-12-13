@@ -2475,3 +2475,52 @@ Stop test (after R33 and the merge):
 - S3 Two consecutive quiet rounds: 0 of 2.
 - S4 Ambition measured: MET (M6).
 - S5 Dotted edges applied or declined with reason: MET for R33 (every objection above has a disposition and a reason).
+
+
+M82 (round R34 on the merged build a7eb3fd; the fixes below are uncommitted until the R34 commit)
+
+Verdicts: eight seats in design-panel/R34/ (Debord, Krug, Holmes, Cairo, Shklovsky, Bringhurst, Mace, Aristotle). Aristotle's first run wrote no verdict and was relaunched; its second verdict (OBJECT on the phone transport under a draft bar, 390 by 701 to 844) is answered below. Every R34 objection is dispositioned here with a measurement or a reason.
+
+Measured method. probe-r34-hit.js and probe-r34-hit4.js hit-test every transport and bulk-bar button at 13 sizes, with the scenes restored and with the draft bar showing (the states a user meets). probe-r34-select.js taps each card the way a finger does (scroll it to the middle, then tap). probe-r34-units3.js runs the caption wrap and the fade clamp as extracted from the build. Results: design-panel/evidence/R34/.
+
+ADAPT (fixed and measured):
+- Captions with unspaced or CJK text lost characters past the frame (Krug F6, Holmes F4, Cairo longWord120 blocking or raised). captionTokens breaks a word wider than the frame at character boundaries. Units: 120 characters of an unspaced word, CJK and a URL each keep every character and fit the width at 1280x720 and 720x1280.
+- The transport covered by the lanes row in the 720 to 1099 px band and at 1280 with a draft bar (Bringhurst F1, F2; Aristotle; Holmes). The monitor row sizes to its content (grid rows auto) and 720 to 1099 px uses 240 and 280 px side panes. Restored stack, no transport button covered at 1280x800, 1280x720, 1024x768, 1000x800, 768x1024 or 800x600. Before the fix, the band had 7 transport buttons covered at 1024 and 7 at 800 by 600.
+- Phone transport under the sticky status with a draft bar (Aristotle late OBJECT, blocking; Krug F7 for 390 by 720). A draft bar now shrinks the preview to 96 px and makes the status static on phones; the preview is 96 px at 760 px tall or less. Clear at 390 by 701, 720, 761 and 844 with the draft bar showing.
+- Phone bulk bar too tall: 111 px at rest, leaving 40 px for the scene list at 390 by 640 (Debord F1 blocking; Cairo F5; Mace F5). The bulk bar is one scrolling row on phones: 61 px at rest, list 114 px at 390 by 640.
+- Desktop two-selected bulk bar 311 px cutting the first card (Cairo F3, Shklovsky F3, Mace F6, Bringhurst F3). While a selection exists the bar shows only its selection actions, at every width: 111 px at 1280 by 800 with two selected.
+- Phone selection group scrolling sideways with no cue (Aristotle). The group wraps; 161 px with two selected. Delete takes four scenes to two at 390 by 844, 390 by 640 and 1280 by 800 (probe-r34-select.js, finger-style taps).
+- Fades overlap after a trim (Holmes F5; Aristotle F6). Every trim write (drag, Set In/Out, nudge, typed point) calls sanitizeSceneExtras. Units: a 2 s trim with 2 s fades clamps to 1 s each; a 4 s scene keeps its 1 s fades.
+- Fade slider read 0:00.0, a timestamp beside a gain in dB (Krug F8). It now reads seconds (1.0 s).
+- Holmes F8: the R33 select probe read .selection-count, which the build does not render, so its counts were wrong; probe-r34-select.js replaces it.
+- Holmes F9: M81 says a 2x fade ramps over "0.5 s of audio time". It ramps over 0.5 s of wall time, which is 1 s of source. The behaviour is correct; this record corrects the wording.
+- Bringhurst F9: M81 cited merged/ probes that were not on disk. Their results are now in design-panel/evidence/R34/.
+
+DEFERRED (reason):
+- Phone with a draft bar at 390 by 640: the tab bar covers the transport's bottom row (measured). Clearing it needs a shorter phone transport, a layout choice for the owner. The draft bar is temporary and dismissible.
+- Desktop 800 by 600 with a draft bar: the status line covers the transport's bottom row. A short-window case; owner.
+- Phone status line below the fold at 390 by 640 (Debord, Aristotle F7, Mace F5): the sticky status is the queue item 1 decision (M67); changing it is the owner's call.
+- The first scene card is below the fold on the first phone view (746 px at 640, 869 at 844; Shklovsky): a pane-order choice; owner.
+- restoreDraft replaces the open work with no confirmation, and edits made while the banner is open rewrite the stored draft (Cairo). Asking before replacing non-empty work is a behaviour change; owner.
+- Preview gain at live playback (Holmes F6, Bringhurst F10): the 2x ramp is measured at function level (units3); gainPreview did not play, so live gain is not re-measured.
+- Trim In/Out fields below the fold at 844 (Krug F9): not measured this round.
+- Keyboard Enter in Select mode replacing the selection (Debord): not reproduced this round.
+
+DECLINED (reason):
+- Mace F3, touch route to multi-select under the sticky status at 390 by 844 at rest (blocking). The sticky status overlays the scrolled scene pane by design (M67). Measured: after a 200 px scroll, Select scenes, Enable all, Leave all out and Remove silence are clear at 390 by 844 and 390 by 640 (hit-probe-scroll200.json). Owner may revisit the rest position.
+- Mace F8, R33 meter under Fullscreen at 1280: not reproduced; the meter sits beside the button on the same row.
+- Aristotle, "Leave all out" clipped to "Leave all ou" at 1280 by 720: not reproduced. Every bulk button has clientWidth equal to scrollWidth (probe-r34-clip.js).
+- Aristotle, zoom bar over the second transport row at 1280 by 720: clear after the grid fix (hit-probe-restored-and-draft.json).
+- Shklovsky, unreconciled 78 px bulk-bar figure in phone-bulk-and-gain.json: a dated R33 run, superseded here (61 px at rest, 161 px with a selection).
+- Mace F9, "option C" in the design log: the text is not in DESIGN-LOG.md. The option lines are at 1720 (option B, not run) and 1742 (deferred items). The wording is left as it stands for R35 to check.
+
+OVERRULE: none new. The meter-zero OVERRULE from M81 stands (silencedetect 1.12 to 2.40 s).
+
+Verification after the fixes: boot clean (boot-check.js); caption export on the merged build (probe-caption.js: captioned alpha 158 against 0 uncaptioned, export 7.95 s within 0.1 s); labels probe pass; select 4 to 2 at three sizes; hit tests as listed above; units3 as listed above. The layout-build.json and merged evidence are cited in M81; this round's evidence is design-panel/evidence/R34/.
+
+Stop test after R34:
+- S1 Frontier closed or declined: NOT MET. Owner items above (phone status placement, first card order, restore confirmation, phone transport height with a draft bar, 800 by 600 with a draft bar, cross-origin import warning, export timing outliers, fades on the lanes, idle meter).
+- S2 Whole round on disk with no blocking item: NOT MET for R34 (eight verdicts on disk; the blocking items above are fixed on this build). R35 must re-judge them.
+- S3 Two consecutive quiet rounds: 0 of 2.
+- S4 Ambition measured: MET (M6).
+- S5 Every objection applied or declined with a reason: MET for R34 (the three lists above).

@@ -114,7 +114,7 @@
   .scene-card.multi-selected{outline:2px solid var(--accent2);outline-offset:-1px;}
   .scene-label{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
   .label-input{width:100%;min-height:44px;margin-top:4px;background:var(--panel);border:1px solid var(--accent);color:var(--text);border-radius:6px;padding:0 8px;font-size:14px;}
-  .bulk-selected{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .bulk-selected{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;}
   .bulk-count{font-size:12px;font-weight:700;color:var(--accent-ink);padding:0 4px;}
   .audio-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .audio-row input[type="range"]{flex:1;min-width:0;accent-color:var(--accent);height:44px;}
@@ -202,13 +202,14 @@
   .mode-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;}
   .mode-btn:hover{border-color:var(--accent);}
   @media (min-width:720px){
-    .workspace{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"scenes monitor trim" "scenes lanes trim" "status status status";}
+    .workspace{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"scenes monitor trim" "scenes lanes trim" "status status status";}
     .pane-scenes{grid-area:scenes;border-right:1px solid var(--border);}
     .monitor{grid-area:monitor;flex:none;min-height:0;}
     .pane-lanes{grid-area:lanes;}
     .pane-trim{grid-area:trim;border-left:1px solid var(--border);}
     .statusbar{grid-area:status;}
   }
+  @media (min-width:720px) and (max-width:1099px){.workspace{grid-template-columns:240px minmax(0,1fr) 280px;}}
   @media (max-width:719px){
     .workspace > .pane{display:none;}
     .workspace[data-pane="scenes"] > .pane-scenes,
@@ -233,7 +234,7 @@
   .help-panel kbd{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:0 5px;font-family:inherit;font-size:12px;color:var(--text);}
   .help-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .help-close{min-height:44px;min-width:44px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
-  .bulk-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--border);}
+  .bulk-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--border);}.bulk-bar>*{flex:0 0 auto;}.bulk-bar button{white-space:nowrap;}.bulk-bar:has(.bulk-selected)>button:not([aria-pressed]){display:none;}
   .bulk-bar button{min-height:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
   .bulk-bar button:disabled{color:var(--sub);cursor:not-allowed;}
   .filter-label{display:inline-flex;align-items:center;gap:6px;}
@@ -249,11 +250,11 @@
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){.bulk-bar:has(.bulk-selected)>button:not([aria-pressed]){display:none;}.bulk-selected{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.pane-foot{display:none;}}@media (max-width:719px){.bulk-bar{flex-wrap:nowrap;overflow-x:auto;}.bulk-bar:has(.bulk-selected){flex-wrap:wrap;overflow-x:visible;}.bulk-selected{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
 @media (max-width:719px){.statusbar{position:sticky;bottom:57px;z-index:4;height:62px;}}
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
-  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}
+  @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}@media (max-width:719px){body:has(.draft-bar) .preview-stage{flex:0 0 96px;}body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -2309,6 +2310,7 @@ function beginTrimDrag(handle, sceneId) {
       scene.trimOut = Math.max(t, scene.trimIn + 0.05);
       scene.trimOut = Math.min(scene.end, scene.trimOut);
     }
+    sanitizeSceneExtras(scene);
     const mainVideo = mainVideoEl();
     if (mainVideo) {
       mainVideo.currentTime = handle === "in" ? scene.trimIn : scene.trimOut;
@@ -2384,6 +2386,7 @@ function setTrimPoint(sceneId, edge) {
   if (!s || !mainVideo || !parkedOnScene(s) || state.isPlaying) return;
   if (edge === "in") s.trimIn = Math.max(s.start, Math.min(mainVideo.currentTime, s.trimOut - MIN_TRIM_STEP));
   else s.trimOut = Math.min(s.end, Math.max(mainVideo.currentTime, s.trimIn + MIN_TRIM_STEP));
+  sanitizeSceneExtras(s);
   state.status = `${edge === "in" ? "In" : "Out"} point set to ${fmt(edge === "in" ? s.trimIn : s.trimOut)}`;
   render();
 }
@@ -2405,6 +2408,7 @@ function nudgeTrimPoint(sceneId, edge, delta) {
   if (!s) return;
   if (edge === "in") s.trimIn = Math.max(s.start, Math.min(s.trimIn + delta, s.trimOut - MIN_TRIM_STEP));
   else s.trimOut = Math.min(s.end, Math.max(s.trimOut + delta, s.trimIn + MIN_TRIM_STEP));
+  sanitizeSceneExtras(s);
   const mainVideo = mainVideoEl();
   if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = edge === "in" ? s.trimIn : s.trimOut;
   state.status = (edge === "in" ? "In" : "Out") + " point set to " + fmt(edge === "in" ? s.trimIn : s.trimOut);
@@ -2611,14 +2615,14 @@ function setSceneFade(id, edge, v) {
   const s = getScene(id);
   if (!s) return;
   if (!isFinite(v)) {
-    state.status = "Error: unknown fade " + v + " — kept " + fmt(edge === "in" ? (s.fadeInSec || 0) : (s.fadeOutSec || 0));
+    state.status = "Error: unknown fade " + v + " — kept " + (edge === "in" ? (s.fadeInSec || 0) : (s.fadeOutSec || 0)).toFixed(1) + " s";
     render();
     return;
   }
   if (edge === "in") s.fadeInSec = v; else s.fadeOutSec = v;
   sanitizeSceneExtras(s);
   const n = orderedScenes().findIndex(x => x.id === id) + 1;
-  state.status = "Scene " + n + " fade " + edge + " set to " + fmt(edge === "in" ? s.fadeInSec : s.fadeOutSec);
+  state.status = "Scene " + n + " fade " + edge + " set to " + (edge === "in" ? s.fadeInSec : s.fadeOutSec).toFixed(1) + " s";
   render();
 }
 function parseTimeText(text) {
@@ -2648,6 +2652,7 @@ function setTrimPointFromText(sceneId, edge, text) {
   }
   if (Math.abs(value - (edge === "in" ? s.trimIn : s.trimOut)) < 0.0005) return true;
   if (edge === "in") s.trimIn = value; else s.trimOut = value;
+  sanitizeSceneExtras(s);
   const mainVideo = mainVideoEl();
   if (mainVideo && parkedOnScene(s) && !state.isPlaying) mainVideo.currentTime = value;
   state.status = (edge === "in" ? "In" : "Out") + " point set to " + fmt(value);
@@ -3392,18 +3397,29 @@ function updateCaptionOverlay(seqTime) {
   if (el.textContent !== text) el.textContent = text;
   el.style.display = text ? "" : "none";
 }
+function captionTokens(ctx, words, maxW) {
+  const out = [];
+  for (const word of words) {
+    if (ctx.measureText(word).width <= maxW) { out.push({ t: word, gap: true }); continue; }
+    let piece = "";
+    let first = true;
+    for (const ch of word) {
+      const trial = piece + ch;
+      if (piece && ctx.measureText(trial).width > maxW) { out.push({ t: piece, gap: first }); first = false; piece = ch; }
+      else piece = trial;
+    }
+    if (piece) out.push({ t: piece, gap: first });
+  }
+  return out;
+}
 function wrapCaptionLines(ctx, text, maxW) {
   const words = String(text).split(/\s+/).filter(Boolean);
   const lines = [];
   let line = "";
-  for (const w of words) {
-    const trial = line ? line + " " + w : w;
-    if (ctx.measureText(trial).width > maxW && line) {
-      lines.push(line);
-      line = w;
-    } else {
-      line = trial;
-    }
+  for (const tok of captionTokens(ctx, words, maxW)) {
+    const trial = line + (tok.gap && line ? " " : "") + tok.t;
+    if (line && ctx.measureText(trial).width > maxW) { lines.push(line); line = tok.t; }
+    else line = trial;
   }
   if (line) lines.push(line);
   return lines.length ? lines : [String(text)];
@@ -3880,12 +3896,12 @@ function TrimPanel() {
           <div class="audio-row">
             <span class="fade-name">In</span>
             <input type="range" min="0" max={String(FADE_MAX_SEC)} step="0.1" value={String(scene.fadeInSec || 0)} aria-label={"Fade in, seconds, for scene " + place} title="Fade this scene's audio in over the first seconds of its trim" onchange={(e) => setSceneFade(scene.id, "in", parseFloat(e.currentTarget.value))} />
-            <span class="val audio-val">{fmt(scene.fadeInSec || 0)}</span>
+            <span class="val audio-val">{(scene.fadeInSec || 0).toFixed(1)} s</span>
           </div>
           <div class="audio-row">
             <span class="fade-name">Out</span>
             <input type="range" min="0" max={String(FADE_MAX_SEC)} step="0.1" value={String(scene.fadeOutSec || 0)} aria-label={"Fade out, seconds, for scene " + place} title="Fade this scene's audio out over the last seconds of its trim" onchange={(e) => setSceneFade(scene.id, "out", parseFloat(e.currentTarget.value))} />
-            <span class="val audio-val">{fmt(scene.fadeOutSec || 0)}</span>
+            <span class="val audio-val">{(scene.fadeOutSec || 0).toFixed(1)} s</span>
           </div>
         </div>
         <div class="trim-actions">

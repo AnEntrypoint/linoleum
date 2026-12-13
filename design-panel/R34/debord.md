@@ -1,0 +1,18 @@
+# Critic: Debord, round R34
+
+Observed:
+- Build: HEAD a7eb3fd, clean tree. The 8767 server returns site/index.html identical to the repo file.
+- Probes at HEAD, read-only, outputs in /config/tmp/claude-1000/s/584290413727/scratchpad/r34/debord/: layout-390x640.json, layout-390x844.json, layout-1280x800.json (probe-r33-layout.js); select-390x844.json, select-1280x800.json (probe-r33-select.js); bulk-390x844.json, bulk-1280x800.json, bulk-390x640.json (probe-r34-bulk.js, written there); pane-390x640.json (probe-r34-pane.js); caption-fit.json (probe-r34-caption.js).
+- Renders in that directory: layout-390x640.png, layout-390x844.png, layout-1280x800.png, pane-390x640.png, bulk-1280x800.png.
+- Code: site/index.html:246, 252, 253-256, 2446-2495, 2953-2972, 3395-3437, 1336-1358, 2718-2722, 4078-4091.
+
+Findings:
+F1 [praise] R33 F2 is fixed. caption-fit.json: all 120 characters draw (fullText true) at 1280x720 (40 px, 3 lines), 720x1280 (52 px, 6 lines), 1080x1080 and 960x720. The 390x96 phone preview falls to the 10 px floor (index.html:3425-3426): readable in export, barely in the preview.
+F2 [defect] Blocking. At 390x640 the scene list is a sliver at rest. bulk-390x640.json base: bulk bar 111 px, list 40 px. pane-390x640.json: listH 40, scrollH 1064; pane-390x640.png shows only the "Scene 1" header. At 390x844 the list is 140 px (bulk-390x844.json base). The cause is the wrapping bar (index.html:252, .bulk-bar flex-wrap under 719 px). DESIGN-LOG M61 items 2 and 4 recorded a one-row bar of 61 px, a 112 px list at 390 and a 160 px list at 640. None holds at HEAD. This is R33 F3 at the height M61 said it fixed.
+F3 [praise] Phone selection works at 844. Two taps give "2 selected", a 120 px bar, and only Select scenes visible among the generic buttons (bulk-390x844.json selectMode2Tap). Delete takes 4 to 2 at 390 and 1280 (select-390x844.json, select-1280x800.json, afterDelete). The 228 px bar from R33 is gone.
+F4 [defect] Non-blocking. In Select mode, keyboard Enter does not add to a selection: it selects one card (index.html:2968). The group vanishes and the status reads "Scene 3 selected" (afterEnterOnCard3 in bulk-390x844.json and bulk-1280x800.json). The button title (index.html:4078) says "touch and keyboard". Ctrl or Cmd+Enter does toggle (index.html:2957-2961).
+F5 [defect] Non-blocking. Two selected scenes squeeze the desktop list: at 1280x800 the bar grows from 161 to 311 px and the list from 250 to 100 px (bulk-1280x800.json selectMode2Tap). bulk-1280x800.png shows one card cut. The group wraps onto three rows (index.html:4083-4091).
+F6 [defect] Non-blocking. The status line is below the fold at rest on short phones. index.html:256 makes it static under 700 px tall, so it sits at y 802 in a 640 px viewport (layout-390x640.json status). Export and error messages (aria-live, index.html:4156) need a scroll to read.
+F7 [praise] R33 F6, F7 and F9 are fixed. At 1280 the transport is 680 px with no overflow (layout-1280x800.json). At 390x640 it sits at 409 to 582, above the tab bar at 583, and every button hit-tests to itself (layout-390x640.json). layout-1280x800.png shows the trim waveform drawn.
+F8 [praise] R33 F5 is fixed: placeholders use --sub (index.html:246). #8b93a3 on the field background #1e222b is 5.16:1 (my WCAG calculation from index.html:22).
+F9 [claim] The R33 evidence predates the merge. select.json and phone-bulk-and-gain.json read .selection-count, which HEAD lacks (the build uses .bulk-count, index.html:4085), and report bars of 178 and 78 px. M81 gives 120 px, which matches bulk-390x844.json. The R34 probes are the current record.

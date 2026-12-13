@@ -1,0 +1,20 @@
+# Critic: Holmes, round R34
+
+Observed:
+- Build: site/index.html at HEAD a7eb3fd (index.html:3395-3437 wrapCaptionLines and drawSceneCaption; :2380-2389 setTrimPoint; :2604 and :2619 the only sanitizeSceneExtras calls on edits; :1336-1362 scheduleSceneGain, retimePreviewGain, schedulePreviewGain; :312-322 sceneFadeFactor; :3824-3825 Audio waveform; :4083-4086 bulk-count). Both local servers serve a copy with sha1 218612c5, the same as the repo file.
+- Records: AGENTS.md:114-115; DESIGN-LOG.md:2444, 2449, 2455, 2458.
+- Probes and renders in /config/tmp/claude-1000/s/584290413727/scratchpad/r34/holmes/: units-head.json, caption-tokens.json, envelope-head.json, fade-trim.json (.png), layout-390x640.json (.png), layout-1280x800.json (.png), phone-taps.json, phone-taps2.json (.png), phone-select-gain.json, select-390x640.json. Feature-probes: design-panel/evidence/R33/feature-probes.json.
+
+Findings:
+F1 [praise] R33 F5 is closed. At 1280x800 Fullscreen sits at x 358-446 and the meter at x 458-528, both hit self (layout-1280x800.json; render layout-1280x800.png).
+F2 [praise] R33 F6 is closed. Gain and both fade sliders are 44 px on the 390x844 Trim tab (phone-select-gain.json, rangeInputs).
+F3 [praise] R33 F3 holds for spaced text. units-head.json draws 120 of 120 characters at 1280x720 (3 lines), 720x1280 (6), 1080x1080 (5) and 960x720 (4).
+F4 [defect] Blocking. An unbroken caption token is clipped. wrapCaptionLines cannot split a word, and the loop at :3419-3427 tests line count and height, never width. In caption-tokens.json a 120-character URL stays one line at the starting size: about 4,790 px wide on a 720 px frame (about 4,070 px off-canvas) and about 2,740 px on a 1280 px frame (1,456 px off-canvas). AGENTS.md:115 ("no words drop") and DESIGN-LOG.md:2444 ("All 120 characters draw") are false for this input. It is the R33 F3 failure again: a silent cut. Fix: check width per line and break over-wide tokens.
+F5 [defect] Fades can overlap after a trim. R33 F4's set-time case is fixed (:2604, :2619), but setTrimPoint, nudgeTrimPoint and setTrimPointFromText never clamp. Live (fade-trim.json): fades 2.0 and 2.0 on a 4.0 s scene, Out set to 0:02.0, trimmed duration 0:02.0, both fades still read 2.0. The two envelopes then disagree (envelope-head.json overlapAfterTrim). Preview holds full gain from 0.1 s to 2.9 s (scheduleSceneGain). Export peaks at 0.52 at 1.5 s (sceneFadeFactor takes the min of the two ramps, used at :2121 and :2172). DESIGN-LOG.md:2455 ("cannot overlap") holds only at set time. Non-blocking.
+F6 [claim] The preview-meter OVERRULE (DESIGN-LOG.md:2458) rests on meter-diagnosis.json, which shows 1.2-2.3 s silent and the first second audible (peak 0.69 at 0.06 s). feature-probes.json gainPreview reports CFirst1s 0 and DFirst1s 0 while its button reads "Play sequence", so that probe may never have played and is no evidence either way. Non-blocking: name the probe the overrule rests on, or re-run with playback confirmed.
+F7 [praise] Phone transport at 390x640: transport y 409-582, tab bar 583-640, every button hit self (layout-390x640.json; layout-390x640.png). Two selected on the phone: bar 120 px, selection group shown, Delete takes 4 to 2 (phone-taps2.json bulk2 and afterDelete), as M81 says.
+F8 [claim] The R33 select probe is unreliable at 390x640. select-390x640.json reports afterDelete 3 because its element clicks miss. Mouse clicks at the scrolled centre give "2 scenes selected" (phone-taps.json a3). Its selector .selection-count is stale; index.html:4085 uses .bulk-count. Fix the probe before citing it.
+F9 [claim] DESIGN-LOG.md:2449 says a one-second fade-out at 2x "ramps over 0.5 s of audio time". units-head.json gain.fadeOutAt2x ramps from 11.5 to 12 on context time: 0.5 s of wall time, which is 1 s of source. The behaviour is right; the wording is wrong.
+F10 [praise] R33 F12 is closed. The trim waveform paints at HEAD (layout-1280x800.png; index.html:3824-3825). R33 F7 and F8 stay declined or deferred with reasons, as M81 records, and are not re-argued.
+
+Verdict: F4 blocks. F5 and F6 need a fix or a record correction; the rest are non-blocking.
