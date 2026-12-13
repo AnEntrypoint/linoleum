@@ -1,0 +1,29 @@
+{
+  "note": "probe-r33-select: Select scenes on, two taps, Delete on the selection",
+  "desktop1280": {
+    "before": 4,
+    "errors": [],
+    "selectBtnBefore": "false",
+    "selectBtnOn": "true",
+    "selectedText": "2 selected",
+    "bulkBarH": 278,
+    "paneH": 254,
+    "afterDelete": 2,
+    "statusAfterDelete": "2 scenes (selected) removed — Undo (Ctrl+Z) restores them",
+    "zoomReadout": "100%",
+    "errorsEnd": []
+  },
+  "phone390_2selected_before_hide": {
+    "before": 4,
+    "errors": [],
+    "selectBtnBefore": "false",
+    "selectBtnOn": "true",
+    "selectedText": "2 selected",
+    "bulkBarH": 178,
+    "paneH": 254,
+    "afterDelete": 2,
+    "statusAfterDelete": "2 scenes (selected) removed — Undo (Ctrl+Z) restores them",
+    "zoomReadout": "100%",
+    "errorsEnd": []
+  }
+}

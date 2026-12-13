@@ -1,0 +1,609 @@
+{
+  "note": "probe-r33-layout at HEAD 6415dbf plus the R33 build (uncommitted at measurement); range server 8768; kitchen clip split",
+  "phone640": {
+    "vh": 640,
+    "vw": 390,
+    "transport": {
+      "x": 0,
+      "y": 409,
+      "r": 390,
+      "b": 582,
+      "w": 390,
+      "h": 173
+    },
+    "status": {
+      "x": 0,
+      "y": 802,
+      "r": 390,
+      "b": 864,
+      "w": 390,
+      "h": 62
+    },
+    "tabbar": {
+      "x": 0,
+      "y": 583,
+      "r": 390,
+      "b": 640,
+      "w": 390,
+      "h": 57
+    },
+    "meter": {
+      "x": 112,
+      "y": 545,
+      "r": 182,
+      "b": 559,
+      "w": 70,
+      "h": 14
+    },
+    "meterHit": "self",
+    "btns": [
+      {
+        "label": "Previous scene",
+        "rect": {
+          "x": 12,
+          "y": 418,
+          "r": 63,
+          "b": 462,
+          "w": 51,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 29,
+        "lines": null
+      },
+      {
+        "label": "Next scene",
+        "rect": {
+          "x": 131,
+          "y": 418,
+          "r": 184,
+          "b": 462,
+          "w": 53,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 31,
+        "lines": null
+      },
+      {
+        "label": "Step one frame back",
+        "rect": {
+          "x": 196,
+          "y": 418,
+          "r": 271,
+          "b": 462,
+          "w": 75,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 53,
+        "lines": null
+      },
+      {
+        "label": "Step one frame forward",
+        "rect": {
+          "x": 283,
+          "y": 418,
+          "r": 355,
+          "b": 462,
+          "w": 72,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 50,
+        "lines": null
+      },
+      {
+        "label": "Mute preview sound",
+        "rect": {
+          "x": 200,
+          "y": 474,
+          "r": 256,
+          "b": 518,
+          "w": 56,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 34,
+        "lines": null
+      },
+      {
+        "label": "Loop playback",
+        "rect": {
+          "x": 268,
+          "y": 474,
+          "r": 322,
+          "b": 518,
+          "w": 54,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 32,
+        "lines": null
+      },
+      {
+        "label": "Fullscreen preview",
+        "rect": {
+          "x": 12,
+          "y": 530,
+          "r": 100,
+          "b": 574,
+          "w": 88,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 66,
+        "lines": null
+      }
+    ],
+    "scrollY": 0,
+    "docH": 921,
+    "errors": []
+  },
+  "phone640Rerun": {
+    "vh": 640,
+    "vw": 390,
+    "transport": {
+      "x": 0,
+      "y": 409,
+      "r": 390,
+      "b": 582,
+      "w": 390,
+      "h": 173
+    },
+    "status": {
+      "x": 0,
+      "y": 802,
+      "r": 390,
+      "b": 864,
+      "w": 390,
+      "h": 62
+    },
+    "tabbar": {
+      "x": 0,
+      "y": 583,
+      "r": 390,
+      "b": 640,
+      "w": 390,
+      "h": 57
+    },
+    "meter": {
+      "x": 112,
+      "y": 545,
+      "r": 182,
+      "b": 559,
+      "w": 70,
+      "h": 14
+    },
+    "meterHit": "self",
+    "btns": [
+      {
+        "label": "Previous scene",
+        "rect": {
+          "x": 12,
+          "y": 418,
+          "r": 63,
+          "b": 462,
+          "w": 51,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 29,
+        "lines": null
+      },
+      {
+        "label": "Next scene",
+        "rect": {
+          "x": 131,
+          "y": 418,
+          "r": 184,
+          "b": 462,
+          "w": 53,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 31,
+        "lines": null
+      },
+      {
+        "label": "Step one frame back",
+        "rect": {
+          "x": 196,
+          "y": 418,
+          "r": 271,
+          "b": 462,
+          "w": 75,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 53,
+        "lines": null
+      },
+      {
+        "label": "Step one frame forward",
+        "rect": {
+          "x": 283,
+          "y": 418,
+          "r": 355,
+          "b": 462,
+          "w": 72,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 50,
+        "lines": null
+      },
+      {
+        "label": "Mute preview sound",
+        "rect": {
+          "x": 200,
+          "y": 474,
+          "r": 256,
+          "b": 518,
+          "w": 56,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 34,
+        "lines": null
+      },
+      {
+        "label": "Loop playback",
+        "rect": {
+          "x": 268,
+          "y": 474,
+          "r": 322,
+          "b": 518,
+          "w": 54,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 32,
+        "lines": null
+      },
+      {
+        "label": "Fullscreen preview",
+        "rect": {
+          "x": 12,
+          "y": 530,
+          "r": 100,
+          "b": 574,
+          "w": 88,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 66,
+        "lines": null
+      }
+    ],
+    "scrollY": 0,
+    "docH": 921,
+    "errors": [],
+    "trimInfo": {
+      "parentCls": "monitor",
+      "parentW": 390,
+      "parentDisplay": "flex",
+      "transportW": 390,
+      "transportScrollW": 390,
+      "transportClientW": 390,
+      "monitorCls": "monitor"
+    }
+  },
+  "phone844": {
+    "vh": 844,
+    "vw": 390,
+    "transport": {
+      "x": 0,
+      "y": 532,
+      "r": 390,
+      "b": 705,
+      "w": 390,
+      "h": 173
+    },
+    "status": {
+      "x": 0,
+      "y": 725,
+      "r": 390,
+      "b": 787,
+      "w": 390,
+      "h": 62
+    },
+    "tabbar": {
+      "x": 0,
+      "y": 787,
+      "r": 390,
+      "b": 844,
+      "w": 390,
+      "h": 57
+    },
+    "meter": {
+      "x": 112,
+      "y": 668,
+      "r": 182,
+      "b": 682,
+      "w": 70,
+      "h": 14
+    },
+    "meterHit": "self",
+    "btns": [
+      {
+        "label": "Previous scene",
+        "rect": {
+          "x": 12,
+          "y": 541,
+          "r": 63,
+          "b": 585,
+          "w": 51,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 29,
+        "lines": null
+      },
+      {
+        "label": "Next scene",
+        "rect": {
+          "x": 131,
+          "y": 541,
+          "r": 184,
+          "b": 585,
+          "w": 53,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 31,
+        "lines": null
+      },
+      {
+        "label": "Step one frame back",
+        "rect": {
+          "x": 196,
+          "y": 541,
+          "r": 271,
+          "b": 585,
+          "w": 75,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 53,
+        "lines": null
+      },
+      {
+        "label": "Step one frame forward",
+        "rect": {
+          "x": 283,
+          "y": 541,
+          "r": 355,
+          "b": 585,
+          "w": 72,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 50,
+        "lines": null
+      },
+      {
+        "label": "Mute preview sound",
+        "rect": {
+          "x": 200,
+          "y": 597,
+          "r": 256,
+          "b": 641,
+          "w": 56,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 34,
+        "lines": null
+      },
+      {
+        "label": "Loop playback",
+        "rect": {
+          "x": 268,
+          "y": 597,
+          "r": 322,
+          "b": 641,
+          "w": 54,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 32,
+        "lines": null
+      },
+      {
+        "label": "Fullscreen preview",
+        "rect": {
+          "x": 12,
+          "y": 653,
+          "r": 100,
+          "b": 697,
+          "w": 88,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 66,
+        "lines": null
+      }
+    ],
+    "scrollY": 0,
+    "docH": 1144,
+    "errors": []
+  },
+  "desktop1280": {
+    "vh": 800,
+    "vw": 1280,
+    "transport": {
+      "x": 280,
+      "y": 395,
+      "r": 960,
+      "b": 512,
+      "w": 680,
+      "h": 117
+    },
+    "status": {
+      "x": 0,
+      "y": 730,
+      "r": 1280,
+      "b": 800,
+      "w": 1280,
+      "h": 70
+    },
+    "tabbar": {
+      "x": 0,
+      "y": 0,
+      "r": 0,
+      "b": 0,
+      "w": 0,
+      "h": 0
+    },
+    "meter": {
+      "x": 458,
+      "y": 475,
+      "r": 528,
+      "b": 489,
+      "w": 70,
+      "h": 14
+    },
+    "meterHit": "self",
+    "btns": [
+      {
+        "label": "Previous scene",
+        "rect": {
+          "x": 292,
+          "y": 404,
+          "r": 343,
+          "b": 448,
+          "w": 51,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 29,
+        "lines": null
+      },
+      {
+        "label": "Next scene",
+        "rect": {
+          "x": 411,
+          "y": 404,
+          "r": 464,
+          "b": 448,
+          "w": 53,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 31,
+        "lines": null
+      },
+      {
+        "label": "Step one frame back",
+        "rect": {
+          "x": 476,
+          "y": 404,
+          "r": 551,
+          "b": 448,
+          "w": 75,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 53,
+        "lines": null
+      },
+      {
+        "label": "Step one frame forward",
+        "rect": {
+          "x": 563,
+          "y": 404,
+          "r": 635,
+          "b": 448,
+          "w": 72,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 50,
+        "lines": null
+      },
+      {
+        "label": "Mute preview sound",
+        "rect": {
+          "x": 835,
+          "y": 404,
+          "r": 891,
+          "b": 448,
+          "w": 56,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 34,
+        "lines": null
+      },
+      {
+        "label": "Loop playback",
+        "rect": {
+          "x": 292,
+          "y": 460,
+          "r": 346,
+          "b": 504,
+          "w": 54,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 32,
+        "lines": null
+      },
+      {
+        "label": "Fullscreen preview",
+        "rect": {
+          "x": 358,
+          "y": 460,
+          "r": 446,
+          "b": 504,
+          "w": 88,
+          "h": 44
+        },
+        "hit": "self",
+        "overflowX": false,
+        "textW": 66,
+        "lines": null
+      }
+    ],
+    "scrollY": 0,
+    "docH": 800,
+    "errors": [],
+    "trimInfo": {
+      "parentCls": "monitor",
+      "parentW": 680,
+      "parentDisplay": "flex",
+      "transportW": 680,
+      "transportScrollW": 680,
+      "transportClientW": 680,
+      "monitorCls": "monitor"
+    }
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "note": "preview meter zero window (R33 items Aristotle F9, Shklovsky F5, Mace F9). The meter follows its analyser; the analyser input is silent because the source is silent. ffmpeg silencedetect and volumedetect on assets/kitchen.webm",
+  "hookedAnalyserAndGain": [
+    {
+      "wall": 3,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": null,
+      "peak": null,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 126,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 248,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 369,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 491,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 613,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 737,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 859,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 981,
+      "t": 0,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1105,
+      "t": 0.06,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.688,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1227,
+      "t": 0.19,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.672,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1348,
+      "t": 0.3,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.602,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1470,
+      "t": 0.43,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.602,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1591,
+      "t": 0.55,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.719,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1713,
+      "t": 0.67,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.711,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1836,
+      "t": 0.79,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.648,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 1957,
+      "t": 0.92,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.727,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2079,
+      "t": 1.03,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.758,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2202,
+      "t": 1.16,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2324,
+      "t": 1.28,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2446,
+      "t": 1.41,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2568,
+      "t": 1.52,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2690,
+      "t": 1.65,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2812,
+      "t": 1.77,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 2936,
+      "t": 1.89,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3057,
+      "t": 2.02,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3178,
+      "t": 2.14,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3302,
+      "t": 2.27,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3424,
+      "t": 2.38,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3546,
+      "t": 2.51,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.594,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3669,
+      "t": 2.63,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.781,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3790,
+      "t": 2.75,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.781,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 3912,
+      "t": 2.87,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.836,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 4035,
+      "t": 3,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.656,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 4157,
+      "t": 3.11,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.945,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 4278,
+      "t": 3.24,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.797,
+      "ctx": null,
+      "rs": 4
+    },
+    {
+      "wall": 4402,
+      "t": 3.36,
+      "vol": 1,
+      "muted": false,
+      "gainParam": 1,
+      "peak": 0.789,
+      "ctx": null,
+      "rs": 4
+    }
+  ],
+  "sourceSilence": {
+    "silenceFrom": 1.130313,
+    "silenceTo": 2.403271,
+    "mean1_2_3_dB": [
+      "0.5-1.1: mean -11.5 max -0.9",
+      "1.2-2.3: mean -87.3 max -71.2",
+      "2.5-3.5: mean -11.6 max 0.0"
+    ]
+  },
+  "earlierClaimsCorrected": [
+    "R32 M-notes said export had sound at 1.5 to 2.5 s (mean -22.5 dB); the source is silent there, so that figure is not supported and is not relied on.",
+    "Shklovsky F5 (-18.8 dB mean over 0.9 to 2.0 s) averaged the audible 0.9 to 1.13 s part with the silence."
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "note": "probe-r33-units: the functions drawSceneCaption and scheduleSceneGain taken from site/index.html and run in a blank page",
+  "result": {
+    "caption": [
+      {
+        "canvas": "1280x720",
+        "lines": 3,
+        "drawnChars": 120,
+        "text": 120,
+        "complete": true
+      },
+      {
+        "canvas": "720x1280",
+        "lines": 6,
+        "drawnChars": 120,
+        "text": 120,
+        "complete": true
+      },
+      {
+        "canvas": "1080x1080",
+        "lines": 5,
+        "drawnChars": 120,
+        "text": 120,
+        "complete": true
+      },
+      {
+        "canvas": "960x720",
+        "lines": 4,
+        "drawnChars": 120,
+        "text": 120,
+        "complete": true
+      }
+    ],
+    "gain": {
+      "fadeOutAt1x": [
+        [
+          "set",
+          1,
+          10
+        ],
+        [
+          "set",
+          1,
+          13
+        ],
+        [
+          "ramp",
+          0,
+          14
+        ]
+      ],
+      "fadeOutAt2x": [
+        [
+          "set",
+          1,
+          10
+        ],
+        [
+          "set",
+          1,
+          11.5
+        ],
+        [
+          "ramp",
+          0,
+          12
+        ]
+      ],
+      "overlap": [
+        [
+          "set",
+          0,
+          10
+        ],
+        [
+          "ramp",
+          1,
+          11
+        ],
+        [
+          "set",
+          1,
+          11
+        ],
+        [
+          "ramp",
+          0,
+          12
+        ]
+      ],
+      "overlapEnd": [
+        [
+          "ramp",
+          0,
+          12
+        ]
+      ]
+    }
+  }
+}

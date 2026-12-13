@@ -57,7 +57,7 @@
   .overlay-canvas{position:absolute;inset:0;max-width:100%;max-height:100%;margin:auto;pointer-events:none;}
   .offscreen-track-video{display:none;}
   .empty-hint{color:var(--sub);font-size:14px;text-align:center;padding:24px;}
-  .transport{display:flex;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
+  .transport{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--border);flex-shrink:0;}
   .play-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px;}
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
@@ -228,15 +228,15 @@
   .filter-label{display:inline-flex;align-items:center;gap:6px;}
   .filter-input{min-height:44px;width:140px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 8px;font-size:16px;}
   .filter-clear{min-height:44px;min-width:44px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
-  .transport-btn{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
+  .transport-btn{white-space:nowrap;flex-shrink:0;min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;}
   .transport-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);}
   .transport-btn:disabled{color:var(--sub);cursor:not-allowed;}
   .transport-time{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap;}
-  .trim-input{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .trim-input::placeholder,.filter-input::placeholder{color:var(--sub);font-weight:400;}.gain-range{width:100%;min-height:44px;}.bulk-bar button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-ink);}.trim-input{display:block;width:100%;min-height:44px;margin-top:4px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:0 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;}
   .timeline{touch-action:pan-y;}
   .timeline .seg:hover{outline:1px solid #fff;outline-offset:-1px;}
   .empty-hint .btn{display:inline-flex;margin-top:10px;}
-  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}@media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}@media (max-height:700px){.preview-stage{flex:0 0 120px;}}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
+  @media (max-width:719px){.transport{flex-wrap:wrap;}.filter-input{width:140px;}.empty-hint .btn{display:none;}.import-queue{max-height:max(45%,186px);flex:0 0 auto;}.bulk-bar{flex-wrap:wrap;}.selection-bar{flex-wrap:nowrap;overflow-x:auto;}@media (max-width:719px){.bulk-bar:has(.selection-bar)>button{display:none;}}.pane-foot{display:none;}}@media (max-width:719px){body{overflow:auto;}.workspace{flex:none;}.monitor{flex:0 0 auto;}.preview-stage{min-height:180px;}@media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}@media (max-height:700px){.preview-stage{flex:0 0 120px;}}@media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}.pane-scenes{height:clamp(220px,calc(100vh - 430px),320px);}.pane-lanes{height:260px;}.tabbar{position:sticky;bottom:0;z-index:5;}.workspace>.monitor{order:-1}}
 @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -303,6 +303,7 @@ const state = {
   timelineZoom: 1,
   draftOffer: null,
   selectedIds: [],
+  selectMode: false,
   selectAnchor: null,
   clearArmed: false,
   clearArmedAt: 0,
@@ -1166,6 +1167,17 @@ function syncTracksBC(sequenceTimeOnA) {
   }
 }
 
+function toggleSceneSelected(id) {
+  const base = state.selectedIds.length ? state.selectedIds : (state.activeSceneId != null ? [state.activeSceneId] : []);
+  state.selectedIds = base.includes(id) ? base.filter(x => x !== id) : [...base, id];
+  state.selectAnchor = id;
+  selectScene(id);
+}
+function toggleSelectMode() {
+  state.selectMode = !state.selectMode;
+  state.status = state.selectMode ? "Select mode on: tap scenes to add or remove them from the selection" : "Select mode off: tap a scene to select it";
+  render();
+}
 function sceneCardClick(e, id) {
   const list = orderedScenes();
   if (e.shiftKey && state.selectAnchor != null) {
@@ -1179,11 +1191,8 @@ function sceneCardClick(e, id) {
       return;
     }
   }
-  if (e.ctrlKey || e.metaKey) {
-    const base = state.selectedIds.length ? state.selectedIds : (state.activeSceneId != null ? [state.activeSceneId] : []);
-    state.selectedIds = base.includes(id) ? base.filter(x => x !== id) : [...base, id];
-    state.selectAnchor = id;
-    selectScene(id);
+  if (state.selectMode || e.ctrlKey || e.metaKey) {
+    toggleSceneSelected(id);
     return;
   }
   state.selectedIds = [];
@@ -1294,30 +1303,39 @@ function clampLevel(v, lo, hi, dflt) {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
 }
 function fmtDb(v) {
-  return (v > 0 ? "+" : "") + v + " dB";
+  return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + " dB";
 }
 function sceneGainLinear(scene) {
   return Math.pow(10, (scene.gainDb || 0) / 20);
 }
-function scheduleSceneGain(param, scene, ctx, startAt, offset = 0) {
+function scheduleSceneGain(param, scene, ctx, startAt, offset = 0, rate = 1) {
   const len = scene.trimOut - scene.trimIn;
   const g = sceneGainLinear(scene);
-  const fi = Math.min(scene.fadeIn || 0, len);
-  const fo = Math.min(scene.fadeOut || 0, len);
+  const fade0In = Math.max(0, scene.fadeIn || 0);
+  const fade0Out = Math.max(0, scene.fadeOut || 0);
+  const fadeScale = fade0In + fade0Out > len ? len / (fade0In + fade0Out) : 1;
+  const fi = Math.min(fade0In * fadeScale, len);
+  const fo = Math.min(fade0Out * fadeScale, len);
   const t0 = Math.max(0, Math.min(len, offset));
+  const at = (t) => startAt + (t - t0) / rate;
   const envAt = (t) => g * (fi > 0 && t < fi ? t / fi : 1) * (fo > 0 && t > len - fo ? Math.max(0, (len - t) / fo) : 1);
   param.cancelScheduledValues(startAt);
   param.setValueAtTime(envAt(t0), startAt);
-  if (fi > 0 && t0 < fi) param.linearRampToValueAtTime(g, startAt + (fi - t0));
+  if (fi > 0 && t0 < fi) param.linearRampToValueAtTime(g, at(fi));
   if (fo > 0) {
     const fadeStart = len - fo;
-    if (t0 < fadeStart) param.setValueAtTime(g, startAt + (fadeStart - t0));
-    param.linearRampToValueAtTime(0, startAt + (len - t0));
+    if (t0 < fadeStart) param.setValueAtTime(g, at(fadeStart));
+    param.linearRampToValueAtTime(0, at(len));
   }
 }
 function schedulePreviewGain(scene, mainVideo, offset) {
   try { ensureLevelMeter(mainVideo); } catch (e) { return; }
-  if (meterGain && meterCtx) scheduleSceneGain(meterGain.gain, scene, meterCtx, meterCtx.currentTime, offset);
+  if (meterGain && meterCtx) scheduleSceneGain(meterGain.gain, scene, meterCtx, meterCtx.currentTime, offset, mainVideo.playbackRate || 1);
+}
+function retimePreviewGain(mv) {
+  const scene = getScene(state.activeSceneId);
+  if (!scene || !mv || mv.paused) return;
+  schedulePreviewGain(scene, mv, mv.currentTime - scene.trimIn);
 }
 function setSceneAudio(id, key, value) {
   const scene = state.scenes.find(s => s.id === id);
@@ -1593,7 +1611,14 @@ function drawTrimWaveform() {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, w, h);
   const d = waveformData.get(src.id);
-  if (!d) return;
+  if (!d) {
+    ctx.fillStyle = "#8b93a3";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(waveformFailed.has(src.id) ? "No readable sound in this source" : "Reading the sound…", w / 2, h / 2);
+    return;
+  }
   const start = scene.start;
   const span = Math.max(0.001, scene.end - scene.start);
   for (let b = 0; b < d.peaks.length; b++) {
@@ -1899,20 +1924,25 @@ function wrapCaptionLines(ctx, text, maxW) {
     else { lines.push(line); line = word; }
   }
   if (line) lines.push(line);
-  return lines.slice(0, 3);
+  return lines;
 }
 function drawSceneCaption(ctx, scene, canvasW, canvasH) {
   const text = scene && scene.caption ? String(scene.caption).trim() : "";
   if (!text || !canvasW || !canvasH) return;
-  const size = Math.max(10, Math.round(canvasH * 0.055));
+  let size = Math.max(10, Math.round(canvasH * 0.055));
   ctx.save();
-  ctx.font = `600 ${size}px system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const padX = Math.round(size * 0.6);
-  const padY = Math.round(size * 0.35);
-  const lines = wrapCaptionLines(ctx, text, canvasW * 0.86 - padX * 2);
-  const lineH = Math.round(size * 1.3);
+  let padX, padY, lineH, lines;
+  for (;;) {
+    ctx.font = "600 " + size + "px system-ui, sans-serif";
+    padX = Math.round(size * 0.6);
+    padY = Math.round(size * 0.35);
+    lines = wrapCaptionLines(ctx, text, canvasW * 0.86 - padX * 2);
+    lineH = Math.round(size * 1.3);
+    if (size <= 10 || lines.length * lineH + padY * 2 <= canvasH * 0.42) break;
+    size = Math.max(10, size - 2);
+  }
   const boxW = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
   const boxH = lines.length * lineH + padY * 2;
   const x = (canvasW - boxW) / 2;
@@ -2497,7 +2527,10 @@ function setPlaybackSpeed(v) {
   }
   state.playbackSpeed = v;
   const mv = mainVideoEl();
-  if (mv) mv.playbackRate = v;
+  if (mv) {
+    mv.playbackRate = v;
+    retimePreviewGain(mv);
+  }
   persistPrefs();
   state.status = "Playback speed " + v + "×";
   render();
@@ -2735,7 +2768,8 @@ function sceneCardKeydown(e, id) {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
     e.stopPropagation();
-    selectScene(id);
+    if (e.ctrlKey || e.metaKey) toggleSceneSelected(id);
+    else selectScene(id);
   }
 }
 function eventClientX(ev) {
@@ -2913,6 +2947,7 @@ async function loadProjectFile(file) {
   applyProjectData(data);
 }
 function applyProjectData(data) {
+  state.draftOffer = null;
   let skippedSources = 0;
   const sourceIdMap = {};
   const newSources = [];
@@ -3074,7 +3109,7 @@ function Timeline() {
           return <div class={`seg ${s.isSilence ? "silence" : ""}`} title={segTitle} style={`width:${w}%; background:${bg}${segmentWaveStyle(s)}`}><span style={s.isSilence ? "" : `color:${inkFor(s)}`}>{s.isSilence ? "Silence" : i + 1}</span></div>;
         })}
       </div>
-      <div class="timeline-labels"><span class="tl-times"><span>0:00</span><span>{fmt(totalReal / 2)}</span><span>{fmt(totalReal)} total</span></span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
+      <div class="timeline-labels"><span class="tl-times"><span>0:00</span><span>{fmt(totalReal / 2)}</span><span>{fmt(totalReal)} total</span></span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{Math.round(state.timelineZoom * 100)}%</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
       </div>
     </div>
   );
@@ -3261,7 +3296,7 @@ function TrimPanel() {
         </div>
         <div class="field">
           <label>Gain
-            <input id={"sceneGain-" + scene.id} type="range" min="-24" max="12" step="1" value={scene.gainDb || 0} aria-label={"Gain for scene " + place + ", decibels"} title="Gain for this scene's sound, from -24 to +12 dB. Applies to preview and export." onchange={(e) => setSceneAudio(scene.id, "gainDb", e.target.value)} />
+            <input id={"sceneGain-" + scene.id} class="gain-range" type="range" min="-24" max="12" step="1" value={scene.gainDb || 0} aria-label={"Gain for scene " + place + ", decibels"} title="Gain for this scene's sound, from -24 to +12 dB. Applies to preview and export." onchange={(e) => setSceneAudio(scene.id, "gainDb", e.target.value)} />
             <span class="level-val">{fmtDb(scene.gainDb || 0)}</span>
           </label>
         </div>
@@ -3479,6 +3514,7 @@ function App() {
           <div class="help-head"><h2>Help and keyboard shortcuts</h2><button class="help-close" aria-label="Close help" onclick={() => toggleHelp(false)}>Close</button></div>
           <ul>
             <li><kbd>Space</kbd> play or stop the sequence · <kbd>Left</kbd> <kbd>Right</kbd> previous or next scene</li>
+            <li>Several scenes: <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> click (or Enter with them held), <kbd>Shift</kbd> click for a range, or Select scenes on the bulk bar for touch. Delete removes the selection.</li>
             <li><kbd>Alt</kbd> + <kbd>Up</kbd> <kbd>Down</kbd> move the selected scene · <kbd>I</kbd> / <kbd>O</kbd> set in or out point at the preview</li>
             <li><kbd>M</kbd> mute or unmute · <kbd>F</kbd> fullscreen preview · <kbd>?</kbd> this help · <kbd>Esc</kbd> closes help</li>
             <li><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</li>
@@ -3510,6 +3546,7 @@ function App() {
               </div>
               ) : null}
 
+              <button aria-pressed={state.selectMode ? "true" : "false"} title="Tap scenes to add or remove them from the selection (touch and keyboard)" onclick={toggleSelectMode}>Select scenes</button>
               <button disabled={!list.some(s => !s.enabled)} title="Put every scene back in the sequence" onclick={() => setAllScenesEnabled(true)}>Enable all</button>
               <button disabled={!enabledCount} title="Leave every scene out of the sequence" onclick={() => setAllScenesEnabled(false)}>Leave all out</button>
               <button disabled={!list.some(s => s.isSilence)} title="Remove silence scenes from the stack (Undo restores them)" onclick={() => removeScenesWhere(s => s.isSilence, "silence scenes")}>Remove silence</button>
@@ -3719,6 +3756,9 @@ window.addEventListener("keydown", (e) => {
     const i = list.findIndex(s => s.id === state.activeSceneId);
     const next = list[i + (e.key === "ArrowRight" ? 1 : -1)];
     if (next) selectScene(next.id);
+  } else if (e.key === "Delete" && selectedScenes().length) {
+    e.preventDefault();
+    removeSelectedScenes();
   } else if (e.key === "Delete") {
     if (!current) return;
     e.preventDefault();

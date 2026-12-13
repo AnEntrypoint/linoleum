@@ -2426,3 +2426,49 @@ Found, not fixed, for the owner to decide: the preview's sound and level meter g
 Preview meter zeros at about 1 to 2 s on a same-origin, range-less server (seen in the committed build too): the audio decoder keeps running (decoded bytes rise through the window, more slowly, which fits quieter source audio), so this is not a playback stall. Not heard, so the level is unverified by ear.
 
 AGENTS.md: the export failure bullet now covers empty recordings; the byte count is 29984.
+
+
+M80 (R33: the eight-seat round after M79; every objection resolved by measurement)
+
+Round R33 (design-panel/R33): eight verdicts, all on disk. Blocking items: captions cut to three lines outside 16:9 (Debord, Cairo, Holmes, Aristotle); the status bar covering the transport at 390 by 640 (Aristotle, Shklovsky); the selection bar taking the phone scene list (Debord, Cairo, Mace); transport labels running past their buttons at 1280 (Aristotle, Bringhurst, Holmes, Mace). The blocking items are fixed on this build (evidence/R33: layout-build.json, feature-probes.json, units.json, select.json).
+
+ADAPT (fixed, measured):
+- Captions: wrapCaptionLines keeps every line, and drawSceneCaption lowers the font until the wrapped text fits 42 percent of the frame height. units.json draws all 120 characters at 1280x720 (3 lines), 720x1280 (6), 1080x1080 (5) and 960x720 (4). The 16:9 export proof (caption7 in feature-probes.json) is unchanged: captioned alpha 158 against 0 plain, export 7.94 s.
+- Status bar at 390 by 640: under 700 px tall on a phone the preview caps at 96 px and the status line is no longer sticky. Transport 409 to 582 above the tab bar at 583; every transport button hit-tests to itself (layout-build.json phone640). The status line now sits below the transport and is reached by scrolling at that height. The 390 by 844 and 360 by 800 layouts are unchanged (status 725 to 787).
+- Transport labels at 1280: the buttons no longer shrink or wrap their labels, and the transport row wraps. Every button hit-tests to itself and none overflows (desktop1280 in layout-build.json).
+- Selection bar on phones: the selection row does not wrap (it scrolls), and while a selection is active the other bulk buttons are hidden. Two selected, the bulk bar is 78 px (it was 228 px with three selected in R33; 111 px with no selection).
+- Touch and keyboard selection: the Select scenes button on the bulk bar sets state.selectMode, so taps toggle selection. Ctrl or Cmd with Enter also toggles. select.json: two taps give "2 selected".
+- Delete with a selection removes the whole selection (select.json: 4 scenes to 2, with the Undo status).
+- Fades that overlap are scaled to the clip length (units.json: fades of 1.5 s each in a 2 s clip become 1 s each).
+- Preview gain at playback speed: the envelope is timed at the playback rate, and a speed change re-times it (units.json: a 1 s fade-out at 2x ramps over 0.5 s of audio time).
+- Gain slider: class gain-range, 44 px tall (CSS only); measured on the Trim tab at 390 by 844 (gaintab390.json).
+- Duplicate "1×": the zoom readout shows a percentage (select.json reads 100%).
+- Blank trim waveform: the canvas writes why (no readable sound, or still reading).
+- Placeholder contrast: the trim and filter placeholders use --sub, 5.16:1 on the panel (computed from the colour tokens).
+- Minus sign: gain shows U+2212 (gainExport in feature-probes.json: "−12 dB").
+- Draft banner under a loaded project: applyProjectData clears state.draftOffer, so autosave resumes. draft probe still restores, reloads and discards as before.
+- Help lists the selection keys.
+- The layout decision is recorded here: the phone Scenes tab is option B (R32), as AGENTS.md states. The M63 wording still says C; this record supersedes it.
+
+OVERRULE (measured):
+- Preview meter zero from about 0.9 to 2.4 s (Aristotle F9, Shklovsky F5, Mace F9). The meter follows its analyser; the analyser's input is silent because the source is. ffmpeg silencedetect on assets/kitchen.webm finds silence from 1.13 s to 2.40 s, and the window 1.2 to 2.3 s measures -87 dB mean. With the analyser and gain hooked from the harness, the gain stays at 1, the element is unmuted at volume 1, and the peak is 0 over exactly that window (meter-diagnosis.json). The earlier note that export had sound over 1.5 to 2.5 s (-22.5 dB) is not supported by this silence and is withdrawn. Shklovsky's -18.8 dB figure averaged the audible 0.9 to 1.13 s part with the silence.
+
+DEFERRED (reason):
+- Caption size in the phone preview (Bringhurst F4): preview and export share one size rule (0.055 of the frame height). Shrinking the phone preview alone would make it differ from the export. Owner choice.
+- Gain row with an inline slider (Bringhurst): the M77 layout puts Gain on one row to save height on the trim panel. Owner choice.
+- Export timing outliers, the 0.13 s loaded cut and the -0.077 s phone export (Holmes F7, Aristotle F9 carried over): no new export-timing run was made in this round. Still open.
+- Fades on the lanes and trim waveform (Shklovsky F6): not shown there yet. Proposed next: draw the fade ramps on the trim waveform.
+- Idle meter unlabelled (Shklovsky F7): already an owner item.
+
+DECLINED (reason):
+- "M71 to M74 have no records" (Aristotle F8, Holmes F8): these are harness run labels cited in the export-timing records (m71 is the unloaded phone export of M68), not feature records. Nothing is missing.
+- scene-labels.json says "labelled" where the build says "label set to" (Shklovsky F8): a dated run output, not a claim about the build. Left as recorded.
+
+Evidence refreshed: the trim-waveform screenshot in evidence/Q3 predates the draw (Mace F10, Krug). A fresh 1280 capture of the timeline and trim panel is in evidence/R33/timeline-and-trim-1280.png.
+
+Stop test (after R33):
+- S1 Frontier closed or declined: NOT MET. Open for the owner: the cross-origin import warning; the export-timing outliers; the caption size on the phone preview; the gain row layout; the idle meter; the overlay row at 360 px; fades on the lanes.
+- S2 Whole round on disk, no blocking item: NOT MET for R33 (eight verdicts on disk, eight blocking items raised and fixed here; the fixes are not yet re-judged by a round). R34 must re-judge them.
+- S3 Two consecutive quiet rounds: 0 of 2.
+- S4 Ambition measured: MET (M6).
+- S5 Dotted edges applied or declined with reason: MET for R33 (every objection above has a disposition and a reason).

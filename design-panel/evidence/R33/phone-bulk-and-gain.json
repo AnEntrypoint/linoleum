@@ -1,0 +1,18 @@
+{
+  "dom390": {
+    "bulkBarH_2selected_390": 78,
+    "visibleBulkButtons": 0,
+    "selectionCount": "2 selected",
+    "paneListTop": 209,
+    "gainRangeH": 0,
+    "helpHasSelection": true,
+    "helpHasSelectHint": "Several scenes: Ctrl or Cmd click (or Enter with them held), Shift click for a range, or Select scenes on the bulk bar for touch.",
+    "bulkBarH_noSelection_390": 111
+  },
+  "gainRangeOnTrimTab390": {
+    "found": true,
+    "h": 44,
+    "w": 366,
+    "top": 940
+  }
+}
