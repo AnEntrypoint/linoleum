@@ -424,21 +424,24 @@ function cleanSnapshotTrack(t) {
 function applyHistorySnapshot(snap) {
   const sameMain = JSON.stringify([state.scenes, state.order]) === JSON.stringify([snap.scenes, snap.order]);
   restoringHistory = true;
-  const safeSnap = snap && typeof snap === "object" ? snap : {};
-  state.scenes = cleanSnapshotScenes(safeSnap.scenes);
-  state.order = cleanSnapshotOrder(safeSnap.order, state.scenes);
-  const activeIds = new Set(state.scenes.map(sc => sc.id));
-  state.activeSceneId = activeIds.has(safeSnap.activeSceneId) ? safeSnap.activeSceneId : (state.order[0] || null);
-  state.tracksBC = {
-    B: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.B),
-    C: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.C),
-  };
-  lastSnapshotJSON = JSON.stringify(snapshotUndoSlice());
-  pruneSelection();
-  if (state.editingLabelId != null && !getScene(state.editingLabelId)) state.editingLabelId = null;
-  if (!sameMain) state.exportCuts = {};
-  render();
-  restoringHistory = false;
+  try {
+    const safeSnap = snap && typeof snap === "object" ? snap : {};
+    state.scenes = cleanSnapshotScenes(safeSnap.scenes);
+    state.order = cleanSnapshotOrder(safeSnap.order, state.scenes);
+    const activeIds = new Set(state.scenes.map(sc => sc.id));
+    state.activeSceneId = activeIds.has(safeSnap.activeSceneId) ? safeSnap.activeSceneId : (state.order[0] || null);
+    state.tracksBC = {
+      B: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.B),
+      C: cleanSnapshotTrack(safeSnap.tracksBC && safeSnap.tracksBC.C),
+    };
+    lastSnapshotJSON = JSON.stringify(snapshotUndoSlice());
+    pruneSelection();
+    if (state.editingLabelId != null && !getScene(state.editingLabelId)) state.editingLabelId = null;
+    if (!sameMain) state.exportCuts = {};
+    render();
+  } finally {
+    restoringHistory = false;
+  }
 }
 
 function cutNote(scene) {
@@ -2293,9 +2296,9 @@ function drawScrubPreview() {
 function beginTrimDrag(handle, sceneId) {
   if (exportEditBlocked()) return;
   stopClipPreview();
-  state.trimDragHandle = handle;
   const scene = getScene(sceneId);
   if (!scene) return;
+  state.trimDragHandle = handle;
 
   let pendingFrac = null;
   let rafScheduled = false;
@@ -2356,6 +2359,7 @@ function beginTrimDrag(handle, sceneId) {
     window.removeEventListener("mouseup", onUp);
     window.removeEventListener("touchmove", onMove);
     window.removeEventListener("touchend", onUp);
+    window.removeEventListener("touchcancel", onUp);
     const mainVideo = mainVideoEl();
     if (mainVideo && mainVideo.videoWidth) {
       const w = 160, h = Math.round(160 * (mainVideo.videoHeight / mainVideo.videoWidth));
@@ -2372,6 +2376,7 @@ function beginTrimDrag(handle, sceneId) {
   window.addEventListener("mouseup", onUp);
   window.addEventListener("touchmove", onMove, { passive: false });
   window.addEventListener("touchend", onUp);
+  window.addEventListener("touchcancel", onUp);
 }
 
 const NUDGE_STEP = 0.1;
@@ -2831,8 +2836,7 @@ function clearAllScenes() {
   historyIndex = -1;
   lastSnapshotJSON = null;
   restoringHistory = true;
-  render();
-  restoringHistory = false;
+  try { render(); } finally { restoringHistory = false; }
   lastSnapshotJSON = JSON.stringify(snapshotUndoSlice());
   state.status = "Cleared — every scene, overlay clip and loaded file removed. Choose a video to begin again.";
   render();
