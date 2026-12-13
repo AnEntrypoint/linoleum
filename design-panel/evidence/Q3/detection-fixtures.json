@@ -1,0 +1,33 @@
+{
+  "cuts": {
+    "fixture": "cuts.webm: 18 s, six 3 s segments (testsrc2, smptebars, mandelbrot, life, gradients, cellauto), hard cuts at 3, 6, 9, 12, 15 s",
+    "seekPath": {
+      "runs": 2,
+      "cutsFound": [
+        3,
+        6,
+        9,
+        12,
+        15,
+        18
+      ],
+      "note": "five cuts found exactly on both runs; the last 18 s is the end of the clip"
+    },
+    "earlierPlaybackPathRuns": "served without byte ranges: cuts at 3.1, 6.4, 9.1, 12.0 (one run) and 3.4, 6.1, 9.1, 12.0 (another); cut at 15 missed; the seek path is the deterministic one"
+  },
+  "pan": {
+    "fixture": "pan.webm: 12 s, testsrc2 cropped 640x360 moving 50 px per second, no true cut",
+    "seekPath": {
+      "cutsFound": [
+        3.5,
+        12
+      ]
+    },
+    "note": "one false cut at 3.5 s"
+  },
+  "constants": {
+    "detection": "constants unchanged: two fixtures give 5 of 5 cuts and one false cut, too few to tune without overfitting",
+    "speech": "not measured: no labelled speech fixture",
+    "webkit": "not retried: no WebKit binary on this machine; stays unproven"
+  }
+}

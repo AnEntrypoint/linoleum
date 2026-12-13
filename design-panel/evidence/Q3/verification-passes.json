@@ -1,0 +1,34 @@
+{
+  "pass1": {
+    "groups": [
+      "status844/800/640",
+      "exportStatus844",
+      "tie360",
+      "tracks",
+      "zoom",
+      "select",
+      "labels",
+      "captionField",
+      "draft",
+      "timelineWave",
+      "caption",
+      "gainExport",
+      "gainPreview",
+      "detectCuts",
+      "detectPan"
+    ],
+    "floor": "PASS",
+    "boot": "clean",
+    "fixed": "empty export (110-byte file, no error) on a cross-origin clip"
+  },
+  "pass2": {
+    "groups": [
+      "caption2",
+      "xorigin2",
+      "gainExport2",
+      "status844b"
+    ],
+    "floor": "PASS",
+    "crossOriginExport": "error shown, no file, Download enabled"
+  }
+}

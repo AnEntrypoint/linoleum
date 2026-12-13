@@ -2407,3 +2407,22 @@ Proof (probe-timeline-wave2.js and probe-draft.js, 1280 x 800, same origin):
 Limitation kept on purpose: files added from disk are blob URLs and do not survive a reload, so drafts hold only web-address sources (the banner says so).
 
 AGENTS.md: the duplicated trackVideoEl bullet is removed (mainVideoEl() and trackVideoEl() cover it); the trim waveform bullet now covers the timeline; a draft bullet is added; the file is 29990 bytes.
+
+
+M79 (queue item 4, detection measurement; verification passes; empty-export fix)
+
+Item 4, unproven gaps:
+- WebKit: no WebKit binary on this machine (no MiniBrowser, epiphany, or Playwright WebKit), so it is retried by no one and stays unproven.
+- Detection constants: measured on two generated fixtures (design-panel/evidence/Q3/detection-fixtures.json). cuts.webm (six 3 s segments, hard cuts at 3, 6, 9, 12, 15 s) gives cuts at exactly 3, 6, 9, 12 and 15 s on the seek path, twice. pan.webm (one continuous 12 s pan, no cut) gives one false cut at 3.5 s. Two clips are too few to tune MIN_ABS and SPIKE_MULT without overfitting them, so the constants stay as they are.
+- Speech constants: not measured. No labelled speech fixture exists here.
+- Harness fault found on the way: Python http.server does not answer byte-range requests, so Chromium cannot seek and falls back to the playback sweep, whose cuts move by about 0.3 s between runs. Detection measurements now run through a small range-capable server (scratch, outside the repo).
+
+Verification passes (two passes; floor PASS and a clean boot on both): phone status at 390x844, 360x800 and 390x640; export status; tie text fit; the Tracks view; zoom; multi-select; labels; caption field and export; gain in export and preview; the draft cycle; the timeline waveform; detection on both fixtures.
+
+Found and fixed in the second look: a clip on a host that sends no CORS headers exported an empty 110-byte file with no error, because the editor cannot read its frames or sound from it. exportVideo now stops with an error when less than 1 KB is recorded, names the likely cause, and re-enables Download (probe-xorigin.js). The same-origin export still produces a 7.9 s file with its captions and gain.
+
+Found, not fixed, for the owner to decide: the preview's sound and level meter go silent for such a clip (the element is routed through createMediaElementSource, which silences cross-origin media without CORS). The meter reads zero there; I did not listen to the output. The import could warn up front, or the editor could refuse such hosts. Neither is in the queue.
+
+Preview meter zeros at about 1 to 2 s on a same-origin, range-less server (seen in the committed build too): the audio decoder keeps running (decoded bytes rise through the window, more slowly, which fits quieter source audio), so this is not a playback stall. Not heard, so the level is unverified by ear.
+
+AGENTS.md: the export failure bullet now covers empty recordings; the byte count is 29984.
