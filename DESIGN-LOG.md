@@ -2314,3 +2314,19 @@ Dispositions:
 - Krug F1, F8, F9 and Aristotle F2, F4, F5: praise; no action.
 
 AGENTS.md is kept under 30000 bytes (queue item 5).
+
+
+M69 (queue item 3, timeline zoom)
+
+Built: a zoom control on the Main label row (1x, 2x, 4x, 8x, 16x; buttons 44 px, pinned to the row's right edge). The lanes now sit in a .lanes-stage whose width is calc(110px + (100% - 110px) * zoom) inside .lanes-scroll, which scrolls both ways. The shared playhead stays in the stage with its formula unchanged, so its percentage now refers to the zoomed lane. Track labels are sticky at the left edge.
+
+Proof (probe-zoom.js, 1280 x 800, Chromium, one overlay clip):
+- Zoom 1: stage 680 px, Main lane 378 to 948, playhead at 378. Identical to the pre-change baseline (design-panel/evidence/Q3/zoom.json, baselineBeforeZoom).
+- Zoom 4: stage 2390 px, Main lane 378 to 2658 (2280 px = 4 x 570).
+- Zoom 2 after zoom out: Main lane 378 to 1518 (1140 px = 2 x 570).
+- Pointer at a quarter of the 2x lane: playhead at 663, expected 663.
+- Playback at 4x: the scroller followed the playhead (scrollLeft 1944, playhead inside the viewport).
+- Labels pinned: track label at 280 to 356 and zoom buttons at 846 to 960 while the scroller is at 280 to 960.
+- No page errors.
+
+Phone: the Main label row is taller with the 44 px buttons, so the phone Tracks view moves the Overlay 1 label from 789 to 816 (probe-tracks.js, 390 x 844). Those labels were already below the tab bar at rest (M63 Krug F4, deferred to the owner's layout decision). The floor is PASS.

@@ -62,12 +62,16 @@
   .play-btn.play{background:var(--accent);border-color:var(--accent);color:#fff;}
   .level-meter{width:70px;height:14px;border-radius:3px;border:1px solid var(--border);flex-shrink:0;}
   .pane-lanes{position:relative;padding:0;border-top:1px solid var(--border);overflow:hidden;}
-  .lanes-scroll{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 12px;}
+  .lanes-scroll{position:relative;flex:1 1 auto;min-height:0;overflow:auto;}
+  .lanes-stage{position:relative;box-sizing:border-box;min-width:100%;padding:6px 12px;}
+  .zoom-tools{display:inline-flex;align-items:center;gap:6px;margin-left:auto;position:sticky;right:0;background:var(--panel);}
+  .zoom-tools button{min-height:44px;min-width:44px;padding:0 10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;font-weight:600;cursor:pointer;}
+  .zoom-tools button:disabled{color:var(--sub);cursor:not-allowed;}
   .scroll-cue{display:none;flex:0 0 auto;padding:3px 12px;font-size:12px;color:var(--sub);text-align:center;border-top:1px solid var(--border);}
   .pane[data-more="1"] > .scroll-cue{display:block;}
   .track-row{display:flex;align-items:center;gap:10px;padding:4px 0;min-height:44px;flex-shrink:0;}
   .track-row + .track-row{border-top:1px solid var(--border);}
-  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;}
+  .track-label{width:76px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--sub);text-align:left;align-self:flex-start;position:sticky;left:0;z-index:2;background:var(--panel);}
   .track-note{display:block;font-weight:400;}
   .bc-rows{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
   .bc-row{display:flex;flex-direction:column;gap:3px;position:relative;z-index:1;}
@@ -288,6 +292,7 @@ const state = {
   exportCuts: {},
   exportCancelRequested: false,
   playbackSpeed: 1,
+  timelineZoom: 1,
   clearArmed: false,
   clearArmedAt: 0,
   dragOverBC: null,
@@ -2870,7 +2875,7 @@ function Timeline() {
       <div class="timeline-labels">
         <span>0:00</span>
         <span>{fmt(totalReal / 2)}</span>
-        <span>{fmt(totalReal)} total</span>
+        <span>{fmt(totalReal)} total</span><span class="zoom-tools"><button disabled={state.timelineZoom <= 1} title="Zoom the timeline out" aria-label="Zoom timeline out" onclick={() => setTimelineZoom(state.timelineZoom / 2)}>−</button><span aria-live="polite">{state.timelineZoom}×</span><button disabled={state.timelineZoom >= 16} title="Zoom the timeline in" aria-label="Zoom timeline in" onclick={() => setTimelineZoom(state.timelineZoom * 2)}>+</button></span>
       </div>
     </div>
   );
@@ -3311,11 +3316,12 @@ function App() {
         </section>
 
         <section class="pane pane-lanes">
-          <div class="lanes-scroll">
+          <div class="lanes-scroll"><div class="lanes-stage" style={`width:calc(110px + (100% - 110px) * ${state.timelineZoom})`}>
           {TimelineTrack("A")}
           {TimelineTrack("B")}
           {TimelineTrack("C")}
           <div class="shared-playhead" style={`left:calc(98px + (100% - 110px) * ${sharedPlayheadPct()} / 100)`}></div>
+          </div>
           </div>
           <div class="scroll-cue" aria-hidden="true">More below ↓</div>
         </section>
@@ -3343,7 +3349,27 @@ function render() {
   ensureTrimWaveform();
   drawTrimWaveform();
   drawOverlayCanvas();
+  followPlayhead();
   syncScrollCues();
+}
+
+function setTimelineZoom(z) {
+  const zoom = Math.max(1, Math.min(16, z));
+  if (zoom === state.timelineZoom) return;
+  state.timelineZoom = zoom;
+  render();
+  const wrap = document.querySelector(".lanes-scroll");
+  const head = document.querySelector(".shared-playhead");
+  if (wrap && head) wrap.scrollLeft = Math.max(0, head.offsetLeft - wrap.clientWidth / 2);
+}
+
+function followPlayhead() {
+  const wrap = document.querySelector(".lanes-scroll");
+  const head = document.querySelector(".shared-playhead");
+  if (!wrap || !head || state.timelineZoom === 1 || !state.isPlaying) return;
+  const x = head.offsetLeft;
+  const view = wrap.clientWidth;
+  if (x < wrap.scrollLeft + 24 || x > wrap.scrollLeft + view - 24) wrap.scrollLeft = Math.max(0, x - view * 0.3);
 }
 
 function syncScrollCues() {

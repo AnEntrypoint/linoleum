@@ -1,0 +1,44 @@
+{
+  "baselineBeforeZoom": "PROBE30 {\"vw\":1280,\"vh\":800,\"lanesScroll\":[280,480,960,730],\"lanesStage\":null,\"paneLanes\":[280,479,960,730],\"playhead\":[378,486,380,724],\"mainTimeline\":[378,490,948,534],\"playheadLeftStyle\":\"calc(0% + 98px)\",\"timelineScroll\":[[570,570],[570,570],[570,570]]}",
+  "zoomAfter": "probe-zoom.js at 1280x800 (same HEAD base plus zoom): zoom 1, zoom 4, zoom back to 2, pointer click at a quarter of the 2x lane, playback follow at 4x, pinned labels",
+  "measurements": {
+    "z1": {
+      "stageW": 680,
+      "mainTimeline": [
+        378,
+        948
+      ]
+    },
+    "z4": {
+      "stageW": 2390,
+      "mainTimeline": [
+        378,
+        2658
+      ],
+      "width": 2280
+    },
+    "z2": {
+      "mainTimeline": [
+        378,
+        1518
+      ],
+      "width": 1140
+    },
+    "pointerAt25pct": {
+      "headX": 663,
+      "expectX": 663
+    },
+    "followAt4x": {
+      "scrollLeft": 1944,
+      "headInView": true
+    },
+    "pinned": {
+      "labelLeft": 280,
+      "zoomRight": 960,
+      "scrollerRight": 960
+    },
+    "pageErrors": []
+  },
+  "phoneTracksAfter": "probe-tracks.js 390x844: Overlay 1 label 816 to 850 (was 789 to 823 before the zoom buttons were added to the Main label row; the phone Tracks view was already below the tab bar at rest, see M63)",
+  "floor": "PASS"
+}
