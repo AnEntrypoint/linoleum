@@ -257,7 +257,7 @@
   @media (max-height:820px){.preview-stage{flex:0 0 150px;min-height:0;}}
   @media (max-height:700px){.preview-stage{flex:0 0 120px;}}
   @media (max-width:719px) and (max-height:700px){.preview-stage{flex:0 0 96px;}.statusbar{position:static;}}@media (max-width:719px) and (max-height:760px){.preview-stage{flex:0 0 96px;}}
-  @media (min-width:720px) and (max-height:700px){body{overflow:auto;}.workspace{flex:0 0 660px;height:660px;grid-template-rows:auto minmax(240px,1fr) auto;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
+  @media (min-width:720px) and (max-width:1099px),(min-width:720px) and (max-height:700px){body{overflow:auto;}.workspace{flex:1 0 auto;grid-template-rows:auto minmax(240px,1fr) auto;}.pane-scenes,.pane-trim,.pane-lanes{contain:size;}}@media (min-width:720px) and (max-height:700px){.preview-stage{flex:0 0 auto;min-height:120px;}}@media (max-width:719px){.pane-scenes{min-height:420px;}body:has(.draft-bar) .preview-stage{flex:0 0 96px;}.draft-bar{flex-wrap:wrap;row-gap:0;padding:4px 8px;}.draft-bar>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.draft-bar>.btn{flex:0 0 auto;}.draft-bar>.draft-warn{flex:1 1 100%;order:2;white-space:normal;overflow:visible;}}@media (max-width:719px) and (max-height:760px){body:has(.draft-bar) .statusbar{position:static;}}
   @media (forced-colors: active){.seg,.scene-card,.btn,.point-row button,.tabbar button,.mode-btn,.transport-btn,.bulk-bar button,.trim-input,.filter-input,.help-panel,.url-input,.timeline,.timeline-bc,.play-btn,.ratio-select,.filter-clear,.help-close,.fit-btn,.trim-actions button,.bc-clip button,.trim-wave,.handle,.cc-seg,.caption-overlay,.lanes-tools>button,.label-input,.draft-bar,.queue-files summary,.mode-help summary{border:1px solid CanvasText;}.scene-card.active{outline:2px solid CanvasText;outline-offset:-2px;}}
 </style>
 </head>
@@ -3039,6 +3039,7 @@ function scheduleDraftSave() {
 }
 function saveDraftNow() {
   draftTimer = null;
+  if (state.draftOffer) return;
   try {
     if (!state.scenes.length) return;
     const built = projectPayload();
@@ -3096,10 +3097,12 @@ function loadDraftOffer() {
 function restoreDraft() {
   const offer = state.draftOffer;
   if (!offer) return;
-  const res = applyProjectData(offer.payload);
+  const restorable = Array.isArray(offer.payload.scenes) && offer.payload.scenes.length > 0;
+  const res = restorable ? applyProjectData(offer.payload) : { mainCount: 0 };
   if (!res.mainCount) {
-    state.draftOffer = offer;
-    state.status = "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.";
+    const note = "Nothing restored: the draft has no scenes that survive a reload. Discard it or re-add the files.";
+    state.draftOffer = { ...offer, note };
+    state.status = note;
     render();
     return;
   }
@@ -3587,8 +3590,8 @@ function SceneCard(scene, index) {
         </div>
       </div>
       <div class="actions">
-        {!scene.isSilence && <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>}
-        {!scene.isSilence && <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>}
+        {!scene.isSilence && <button title="Copy this scene to Overlay 1" aria-label={`Copy scene ${index + 1} to Overlay 1`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "B"); }}>To Overlay 1</button>}
+        {!scene.isSilence && <button title="Copy this scene to Overlay 2" aria-label={`Copy scene ${index + 1} to Overlay 2`} onclick={(e) => { e.stopPropagation(); copySceneToTrack(scene.id, "C"); }}>To Overlay 2</button>}
         <button title="Name this scene — shows on the card, in Trim, and in the filter" aria-label={`${scene.label ? "Edit" : "Add"} label for scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); beginLabelEdit(scene.id); }}>{scene.label ? "Edit label" : "Label"}</button>
         <button title="Duplicate this scene right after itself" aria-label={`Duplicate scene ${index + 1}`} onclick={(e) => { e.stopPropagation(); duplicateScene(scene.id); }}>Duplicate</button>
         <button title={scene.enabled ? "Leave this scene out of the sequence" : "Put this scene back in the sequence"} class={!scene.enabled ? "off" : ""}
@@ -4066,6 +4069,7 @@ function App() {
       {state.draftOffer && (
         <div class="draft-bar" role="region" aria-label="Autosaved draft available">
           <span>{"Autosaved draft from " + new Date(state.draftOffer.savedAt).toLocaleString() + "."}</span>
+          {state.draftOffer.note && <span class="draft-note">{state.draftOffer.note}</span>}
           {!!state.draftOffer.skippedSceneCount && <span class="draft-warn" title="Browser file references do not survive a reload, so these scenes must be added again.">{plural(state.draftOffer.skippedSceneCount, "device-file scene") + " could not be saved."}</span>}
           <button class="btn primary" onclick={restoreDraft}>Restore draft</button>
           <button class="btn outline" onclick={discardDraft}>Discard draft</button>

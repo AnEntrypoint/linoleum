@@ -2662,3 +2662,36 @@ DECLINED (reason):
 - Phone selected row at page top below the fold (Aristotle F6): the same decision.
 
 Stop test: quiet rounds 0 of 2. Blocking items answered: Cairo and Shklovsky by ADAPT; Mace's cap by a measured, owner-owned choice. R39 must judge all three again. AGENTS.md is 29845 bytes.
+
+
+M87 — Round R39 on 5ad4dcd: dispositions, measurements, corrections to M86. Eight seats judged the R38 build; all eight verdicts are in design-panel/R39/. Evidence: design-panel/evidence/R39/ (README.md maps each file). Blocking: nine items from six seats. Each is ADAPT below, with a measurement.
+
+Corrections to M86.
+(1) M86 deferred the 760 by 600 Fullscreen case as a 3 px overlap. It was a full cover (Fullscreen 0 percent clear; Aristotle, Debord, Cairo, Shklovsky). Fixed in this round.
+(2) M86 said the 240 px lanes minimum held. It held only at 700 px and below; at 701 px the lanes row was 17 px at 720 and 760 wide (Shklovsky F1). Fixed.
+(3) M86's fixed 660 px short-height workspace is replaced: the rows follow their content (see ADAPT).
+(4) M86 said AGENTS.md reworded the list minimum (Holmes F4). It had not; the multi-select bullet now names only the four-column group.
+(5) M86's 301 px list at 1280 by 800 is a run figure: Holmes and Cairo measured 277 px, this round 301 px. The list height depends on the scene count and the pane, so read it as a range.
+(6) M86's Previous and Next disabled in the empty state is confirmed (Krug, Mace, Shklovsky agree; the buttons are disabled in code).
+
+ADAPT (fixed and measured):
+- Transport and lanes at 720-1099 px wide and under 700 px tall (Aristotle F3, Debord F4, Cairo F4, Holmes F1, Shklovsky F1 and F2, Bringhurst F3). The workspace is no longer a fixed 660 px: from 720 to 1099 px wide, or under 700 px tall, the page scrolls and the rows follow their content, with the lanes row at least 240 px (minmax(240px,1fr)); the scenes, lanes and trim panes are contained (contain: size) so their content does not size the rows. Measured (probe-r39-band.js, 15 sizes from 720 by 540 to 1280 by 600): transport clear at all 15, lanes 240 px at every band size, status at the page bottom. With a device-file draft (probe-r39-band-draft-scroll.js, 7 sizes, each control scrolled into view): 7 of 7 at each. The earlier blocked reports were the control's centre below the fold (elementFromPoint null), not a cover.
+- Empty stage hiding the draft banner (Debord F3, Mace F6): under 700 px tall on desktop the stage is min-height 120 px and grows to its hint. Measured (probe-r39-banner.js): Restore draft and Discard draft hit at 720 by 560, 720 by 600, 730 by 600, 739 by 600, 760 by 600 and 800 by 600.
+- Autosave overwrote a restorable draft while the restore banner was up (Krug F6, blocking): saveDraftNow returns while a draft offer is pending, so the stored draft survives until Restore or Discard. Measured (dbg-s1.js): after a device-file scene is added, the stored draft holds its 2 restorable scenes (the seat measured 0 on 5ad4dcd). Trade-off: edits made while the banner is up are not autosaved until Restore or Discard.
+- Restore with no scenes that survive a reload cleared the working stack and restored overlay clips and captions while saying nothing was restored (Krug F7, Holmes F2): restoreDraft applies a draft only when its payload has scenes; otherwise the offer stays with a note. Measured (probe-r38-restore.js): cards 0 after, banner kept, note rendered in the banner (.draft-note, Krug F8 and Debord F5's restore message, which sat below the fold).
+- Overlay labels "To Overlay 1" wrapped to a one-word line (Bringhurst F5): non-breaking spaces in the two labels.
+- AGENTS.md: the preview-cap bullet now states the CSS (96 px under 719 px wide at 760 px tall or less, or with a draft bar; status static only at 700 px or less) (Mace F3, Holmes F4).
+- Parse, selection, SRT, caption, labels, banner, unit and boot probes unchanged on the new build (verify.json, parse.txt, probe-r35-fix, probe-r35-bannerscenes, probe-r35-srt, probe-r34-units3, probe-caption, probe-labels, boot-check): all exit 0. The 390 by 640 phone draft Fullscreen is the M85 deferral.
+
+DEFERRED (reason):
+- Status line below the fold at short heights (Debord F5, Mace F4): the status row is the bottom of the workspace, so at 600 px tall it sits near y 830 to 900 and needs a scroll. Its restore message now shows in the banner. Moving the status row is a layout change for the owner.
+- Preview caption clamp hides text (Holmes F5, Aristotle F2, Bringhurst F4): at 720 to 759 px the four-line clamp hides about 51 px of a 121-character caption; a 500-character cue shows about 80 of 420 px in the preview (Shklovsky). Export shows every line. Owner's call whether the preview shows full text and scrolls.
+- Preview picture width (Mace F5): the side panes set the picture at 200 px at 720 px and 213 px at 800 px; the SRT box covers about 80 percent of the picture height at 800 by 600. Owner's call; the panes are the M86 design.
+- Phone 390 by 640 with a draft: Fullscreen under the tab bar (M85; this round measured it: blocked by tab-main).
+- Phone list with two selected is 217 px, not a whole card (M85).
+
+DECLINED (reason):
+- Empty hint covering disabled Previous and Next (Holmes F7, Mace F6, Shklovsky F7): the two buttons are disabled in that state, so no action is lost; the banner's own buttons are measured reachable.
+- "Clear" in the selected group sharing a word with the header's "Clear all" (Bringhurst): the group's labels are scoped by the bar; the titles keep the full wording.
+
+Stop test: quiet rounds 0 of 2. R39 had nine blocking items; each has an ADAPT with a measurement, and the structural ones (the 660 px workspace, the autosave overwrite) are replaced. R40 judges the new build. AGENTS.md is 29985 bytes.

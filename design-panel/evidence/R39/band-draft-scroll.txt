@@ -1,0 +1,7 @@
+720x560 banner true barH 61 blocked [] offscreen [] ok 7/7
+740x600 banner true barH 61 blocked [] offscreen [] ok 7/7
+760x600 banner true barH 61 blocked [] offscreen [] ok 7/7
+760x700 banner true barH 61 blocked [] offscreen [] ok 7/7
+800x600 banner true barH 61 blocked [] offscreen [] ok 7/7
+1024x768 banner true barH 61 blocked [] offscreen [] ok 7/7
+1280x800 banner true barH 61 blocked [] offscreen [] ok 7/7
