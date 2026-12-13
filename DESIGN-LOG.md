@@ -2727,3 +2727,35 @@ DECLINED (reason):
 - Holmes F2 (restore of a device-file-only draft applies no overlay data): read in restoreDraft, and not run; the restorable test there covers scenes only, so overlay clips alone are not restored.
 
 Stop test: quiet rounds 0 of 2. R40 had two blocking clusters; each has an ADAPT with a measurement. R41 judges the new build. AGENTS.md is 29989 bytes.
+
+
+M89 — Round R41 on a9745ad: dispositions, measurements, corrections to M88. Eight seats judged the R40 build; verdicts are in design-panel/R41/. Evidence: design-panel/evidence/R41/ (README.md maps each file). Blocking: four items from four seats (Cairo F1, Holmes F2, Aristotle F3, Shklovsky F2).
+
+Corrections to M88.
+(1) M88's "four of four tool buttons are in the row" was a viewport test. At 720 to 865 wide the CC and Captions controls sit outside the 200 to 280 px row at rest (Aristotle F3, Krug F4, Mace F3, Shklovsky F3, Bringhurst F3, Holmes F4).
+(2) M88's 240 px lanes minimum showed Main and Overlay 1 only; Overlay 2 and the captions lane started below the window (Shklovsky F2, Mace F4).
+(3) M88 said a restore over edits made under the banner was named there. Captions and overlay clips were not counted (Cairo F1, Holmes F2, Krug F6).
+(4) M88's phone Fullscreen case: it is reached at start and centre; it is under the tab bar only at the block end (Aristotle F6).
+(5) M88's pending note takes a full row: the draft bar was 112 px tall on desktop (Bringhurst F5).
+(6) AGENTS.md's phone status clause said sticky under 719 px without the static case (Aristotle F5).
+
+ADAPT (fixed and measured):
+- Unsaved work counted across tracks and captions (Cairo F1 and Holmes F2, blocking; Krug F6 overlay clips; Holmes F3 captions-only autosave): one definition, unsavedWorkCount (scenes, overlay B and C, captions). It drives the banner note, the restore confirm (it names the items), the autosave gate, and the reload warning. A draft with only captions is kept on load and restores its cues. Measured (probe-r42-caps.js, captions-under-banner.txt): a caption import under the banner shows the note; Restore dismissed keeps 2 cues and the banner; accepted shows 2 cards, clears the banner, and the confirm reads "2 items". A captions-only draft stored 2 cues; the reload offered it; Restore brought the cues back. The combined run stored nothing for the captions-only block; that did not reproduce in a fresh browser (cause unknown, recorded).
+- Lanes window too short for Overlay 2 and captions (Shklovsky F2, Mace F4, blocking): the band's lanes minimum is 300 px (was 240). Measured (probe-r41-lanes.js, lanes-window.txt): lanes scroll window 218 px at 720 to 740 wide (was 158); the lanes pane 300 px at every band size (probe-r39-band.js). Overlay 2 and captions start inside the window at 720 by 800 (Mace's offsets 148 and 201 against a 243 px window). Trade-off: the page is about 60 px taller in the band (954 px at 720 by 540).
+- Caption controls clipped at rest (Aristotle F3, blocking; Krug F4, Mace F3, Shklovsky F3, Bringhurst F3, Holmes F4): the tools row keeps its one-row scroll, and from 720 to 1099 px it carries a fade at its right edge and a thin scrollbar. Measured (probe-r42-fade.js, lanes-fade.txt, lanes-800x600.png): the fade is applied at 800 by 600 (scrollWidth 486, clientWidth 280) and not at 1280 by 800, where the row fits. The screenshot shows the fade over the CC and Captions controls and the Overlay lanes in the pane.
+- The pending note inline on desktop, its own row on phones (Bringhurst F5): measured (probe-r41-note.js): 518 px inline at 1280 by 800; 374 px on its own row at 390 by 640.
+- AGENTS.md: the band minimum (300 px), the tools fade, the phone status clause ("unless static"), and the unsaved-work wording (scenes, clips or captions).
+
+DEFERRED (reason):
+- Phone status line below the fold at 390 by 640 (Aristotle F4): the status row is static at 700 px tall or less (index.html:259), so it lies below the phone's transport; a sticky status would cover the transport at these heights (M83). Owner's call.
+- Main ruler labels touch at 720 wide and "total" wraps (Debord F5, Bringhurst F4): the labels sit in the 200 px column the side panes leave (M86). Owner's call on the side-pane widths.
+- Status row below the fold at 701 to 923 px tall in the band (Mace F5; M88): the page scroll is the trade-off in M87 and M88.
+- Discard wraps to its own row at 720 by 560 (Mace F5): cosmetic.
+- Phone 390 by 640 with a draft: Fullscreen under the tab bar at block end (M85; M88 correction 4).
+- Phone list with two selected 217 px (M85).
+
+DECLINED (reason): none.
+
+Residual: the captions-only block of probe-r42-caps.js stored nothing in the combined run and stored 2 cues alone; the cause is unexplained. The probe is the record.
+
+Stop test: quiet rounds 0 of 2. R41 had four blocking items; each has an ADAPT with a measurement. R42 judges the new build. AGENTS.md is 29987 bytes.

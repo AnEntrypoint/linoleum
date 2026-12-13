@@ -1,0 +1,1 @@
+FADE {"800x600":{"mask":"linear-gradient(to right, rgb(0, 0, 0) calc(100% - 28px), rgba(0, 0, 0, 0))","overflowX":"auto","scrollW":486,"clientW":280},"1280x800":{"mask":"none","overflowX":"visible","scrollW":680,"clientW":680}}
