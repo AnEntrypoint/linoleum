@@ -2270,3 +2270,24 @@ M66 (round 8: QoL expansion - waveform, preview speed/frame-step, clear-all, pas
 
 Round 8 built the missing everyday controls of a multi-track editor and proved them in Chromium (16 + 10 harness steps, all PROVEN on the final tree): a Trim-panel audio waveform from a raw per-source decode (bright inside the trim, dim outside; fetch/CORS failures quarantined blank in waveformFailed with no retry - the first regression run caught the canvas keeping the previous scene's peaks, fixed by clearing before the ready check); preview playback speed 0.5x-2x (selector plus J/K/L, persisted in prefs, reapplied per render and per play call, export's own element untouched at 1x - with 1.5x preview speed active the 4 s fixture export still took a realtime 5.0 s); frame-step buttons and the ,/. keys (1/30 s, clamped in the trim); Ctrl/Cmd+D duplicate and Home/End scene jumps; paste of files or an https URL into the page through the same enqueueImports as drops; dragging a Main card onto an Overlay lane to copy it (trusted mouse drag proven, drop-ready outline); a two-click Clear all that revokes blob URLs, empties scenes, overlays and the queue and truncates history so Undo cannot resurrect revoked sources (arm expiry, post-clear re-import and a save/clear/reopen project round-trip proven); a beforeunload prompt while scenes or queue items exist (observed firing on reload); export filenames from the first scene's source stem. The regression pack re-proved play-at-speed, trim drag, timeline scrub, Overlay copy/toggle/remove, URL import, Find speech and project load with zero page errors, and at 390x844 the new transport controls fit with no horizontal overflow. AGENTS.md gained three rules by condensing duplicates, at 29619 bytes (the limit's source is still owner-side). Still UNPROVEN and unchanged: iOS Safari/WebKit, installed-PWA OS launch, human visual review, and detection/speech constant optimality. Deferred unbuilt: timeline zoom (would break the proven shared-playhead geometry), multi-select and scene labels (would rework proven card interactions), captions, per-scene gain/fades, timeline waveform and autosave drafts. Evidence under runs/zero-trust-gui-r8-2026-12-12/ (gitignored); tracked proof is the root AUDIT-ZERO-TRUST.json/yaml/log.
 
+
+
+M67 (queue item 1: phone status line, blocking, Cairo R32 F3)
+
+Cause: .statusbar is the last child of .workspace (index.html:3325), so on phones it sat below the scene list. Measured on HEAD 1cd0533 (design-panel/evidence/Q1/status-probes.json): 1025 to 1095 at 390 x 844, 1009 to 1079 at 360 x 800, 925 to 995 at 390 x 640, below the fold.
+
+Change (phones only): .statusbar is sticky, bottom 57 px (the tab bar's height), 62 px tall. The preview is capped at 150 px under 820 px tall and 120 px under 700 px, after the existing 180 px minimum, so the transport's buttons stay clear of the status bar.
+
+Measured after the change (probe-status.js, unloaded, the waiting-file state):
+- 390 x 844: status bar 725 to 787 above the tab bar at 787; transport 532 to 705 in view.
+- 360 x 800: status bar 681 to 743 above the tab bar at 743; transport 463 to 636 in view.
+- 390 x 640: status bar 521 to 583 above the tab bar at 583; transport 433 to 606, Play row in view.
+
+Text in view (probe-export-status.js, export finished): "File is 0:15.98 long..." on one line at each size, inside the bar. Tie text (probe-tie-fit.js, two realistic strings with two-digit scene names): two lines, not clipped, inside the bar at each size.
+
+Corrections found on the way:
+- A 70 px bar made the floor's M8 (fixed and sticky bars at most 15 percent of the viewport) fail at 800 px: 127 px is 16 percent.
+- A 56 px bar clipped the two-line tie text: the status span got 28 px, and it needs 34 px. 62 px fits both, and M8 passes.
+- The 640 px case is above 15 percent (119 of 640 px is 19 percent). M8 is measured at the floor's own viewports (800 px fold and 390 x 844), so it passes; the 640 px case is kept because the queue asks for the status line there.
+
+Floor: PASS. AGENTS.md 29998 bytes, under the 30000 limit.

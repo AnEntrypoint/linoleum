@@ -1,0 +1,21 @@
+{
+  "build": "phone statusbar sticky bottom 57px, height 62px; preview 150 px under 820 px tall, 120 px under 700 px",
+  "before": "statusbar 1025-1095 at 390x844, 1009-1079 at 360x800, 925-995 at 390x640 (below the fold; page scrolls)",
+  "after": {
+    "390x844": "PROBE30 {\"vh\":844,\"scrollable\":true,\"docH\":1144,\"statusbar\":[725,787],\"status\":[739,755],\"statusText\":\"nature.webm is waiting: choose how to add it\",\"transport\":[532,705],\"preview\":[313,532],\"tabbar\":[787,844],\"paneScenes\":[705,1025],\"firstCard\":[930,1184],\"docOvf\":0}",
+    "360x800": "PROBE30 {\"vh\":800,\"scrollable\":true,\"docH\":1075,\"statusbar\":[681,743],\"status\":[695,711],\"statusText\":\"nature.webm is waiting: choose how to add it\",\"transport\":[463,636],\"preview\":[313,463],\"tabbar\":[743,800],\"paneScenes\":[636,956],\"firstCard\":[861,1115],\"docOvf\":0}",
+    "390x640": "PROBE30 {\"vh\":640,\"scrollable\":true,\"docH\":945,\"statusbar\":[521,583],\"status\":[535,551],\"statusText\":\"nature.webm is waiting: choose how to add it\",\"transport\":[433,606],\"preview\":[313,433],\"tabbar\":[583,640],\"paneScenes\":[606,826],\"firstCard\":[830,1084],\"docOvf\":0}"
+  },
+  "exportAfter": {
+    "390x844": "EXPORT {\"vh\":844,\"statusbar\":[725,787],\"status\":[739,755],\"statusText\":\"File is 0:15.98 long; the edit is 0:16.01, within 0.1 s.\",\"statusLines\":1,\"statusScrollH\":17,\"statusClientH\":17,\"tabbar\":[787,844]}",
+    "360x800": "EXPORT {\"vh\":800,\"statusbar\":[681,743],\"status\":[695,711],\"statusText\":\"File is 0:15.98 long; the edit is 0:16.01, within 0.1 s.\",\"statusLines\":1,\"statusScrollH\":17,\"statusClientH\":17,\"tabbar\":[743,800]}",
+    "390x640": "EXPORT {\"vh\":640,\"statusbar\":[521,583],\"status\":[535,551],\"statusText\":\"File is 0:15.94 long; the edit is 0:16.01, within 0.1 s.\",\"statusLines\":1,\"statusScrollH\":17,\"statusClientH\":17,\"tabbar\":[583,640]}"
+  },
+  "tieFit": {
+    "360x800": "TIE [{\"txt\":\"Downloaded 33.36 s file, 4 sho\",\"vh\":800,\"barTop\":681,\"barBottom\":743,\"textTop\":686,\"textBottom\":720,\"clip\":false,\"lines\":2},{\"txt\":\"Downloaded 33.36 s file, 8 sho\",\"vh\":800,\"barTop\":681,\"barBottom\":743,\"textTop\":686,\"textBottom\":720,\"clip\":false,\"lines\":2}]",
+    "390x640": "TIE [{\"txt\":\"Downloaded 33.36 s file, 4 sho\",\"vh\":640,\"barTop\":521,\"barBottom\":583,\"textTop\":526,\"textBottom\":560,\"clip\":false,\"lines\":2},{\"txt\":\"Downloaded 33.36 s file, 8 sho\",\"vh\":640,\"barTop\":521,\"barBottom\":583,\"textTop\":526,\"textBottom\":560,\"clip\":false,\"lines\":2}]",
+    "390x844": "TIE [{\"txt\":\"Downloaded 33.36 s file, 4 sho\",\"vh\":844,\"barTop\":725,\"barBottom\":787,\"textTop\":730,\"textBottom\":764,\"clip\":false,\"lines\":2},{\"txt\":\"Downloaded 33.36 s file, 8 sho\",\"vh\":844,\"barTop\":725,\"barBottom\":787,\"textTop\":730,\"textBottom\":764,\"clip\":false,\"lines\":2}]"
+  },
+  "floor": "PASS (M8: sticky and fixed bars at most 15 percent of the viewport height)",
+  "note": "A 56 px bar clipped the two-line tie text (status span got 28 px); 70 px made M8 fail at 800 px (127 px = 16 percent). 62 px fits both."
+}
