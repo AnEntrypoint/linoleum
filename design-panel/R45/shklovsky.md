@@ -1,0 +1,17 @@
+# Critic: Shklovsky, round R45
+
+Observed:
+- HEAD dcf32c8, read-only. Probes and output in /config/tmp/claude-1000/s/584290413727/scratchpad/r45/shklovsky: probe-r45-shk.js (results.json: 14 sizes, base and reorder states, phone tabs), probe-r45-seam2.js (seam-v2.json: 10 sizes x base, reorderedUp, restored), probe-r45-states.js (states.json), probe-r45-bulk.js (bulk.json, bulk-720x540.png), plus harness probe-r44-cap.js. PNGs: shk-1280x800-reordered.png, shk-720x540-reordered.png, shk-390x844-reordered.png.
+- My first seam pass read "false" at several sizes; the timeline was below the viewport there (a scroll artifact of my probe). The figures cited here use the timeline scrolled into view.
+- Overlay spans start-sorted at site/index.html:3735; right-only extension at :94; overflow hidden on .timeline-bc.
+
+Findings:
+F1 [praise] R44 F2 (seam after reorder) is fixed. seam-v2.json: at all ten sizes (1280x800 to 390x844) in base, after Move overlay clip 2 up, and after restore, domSorted is true, a point 5 px inside the time-left clip hits it, and a point 5 px inside the time-right clip hits it (30 of 30 states).
+F2 [praise] R44 F1 holds. results.json reach: 1280x800 to 720x540, 68 of 68 enabled controls reachable (10 disabled); phone tab sweeps failN 0 (390x640 Tracks n 39, ok 34). No item unreachable after scrolling.
+F3 [defect] Non-blocking. Overlay arrows at the ends look enabled. index.html:3762-3763 sets disabled on the first clip's up and the last clip's down, but no rule styles disabled .bc-row buttons (the :disabled rules at :42, :106, :138, :168, :241, :247 cover other controls). states.json "1280x800 bcRowBtns": the disabled up has color rgb(232, 234, 237) and opacity 1, the same as an enabled up. AGENTS.md:86 says disabled controls drop to the sub colour and lose opacity. A click on the disabled arrow does nothing and says nothing. Fix: one rule, .bc-row button:disabled{color:var(--sub);cursor:not-allowed;}. The owner may elevate this to blocking.
+F4 [defect] Non-blocking, cosmetic. Selected bulk bar, 720 to 1024 px: "Remove" scrollWidth 52 against clientWidth 49 (bulk.json "720x540" btns[3], same at 720x600, 800x600, 1024x768). bulk-720x540.png shows the word whole, so the overflow is 3 px and not a visible clip. Accept or tighten the padding.
+F5 [claim] M93 correction 3 holds: selected bulk buttons are 12 px (states.json "1280x800 bulkSelected", "720x540 bulkSelected"; 44 px tall).
+F6 [claim] DEFERRED items stand and were not re-argued. Overlay row controls beyond the 200 px lanes window at 720 (shk-720x540-reordered.png: row 1 shows only Leave out; reach passes after scroll) and the Main ruler "0:00:04.00:08.0 total" packed at 720 (same PNG; M86 family) are the lane-column trade. Caption cue at 720x540 still has no readable label: probe-r44-cap.js clientW 9, scrollW 37, ellipsis; at 1280x800 clientW 69 equals scrollW 69 (M92 ADAPT holds).
+F7 [claim] Not re-measured: R44 F4 (phone Tracks with no lane in view at 390x640; M93 correction 6 DEFERRED) and the 820 px preview step (M92 DEFERRED). In the 700 to 923 band at 1280 the lanes stay 242 px (results.json geo), and no new control is cut there.
+
+Stop test: no Blocking item this round. R44's blocker is fixed and measured (F1). F3 is the one new defect that breaks a stated rule (AGENTS.md:86); F4 is cosmetic. Quiet count: 1 of 2 if the owner accepts F3 as non-blocking; 0 if it is elevated.
